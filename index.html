@@ -635,19 +635,41 @@ footer{background:var(--burgundy-dark);color:rgba(255,255,255,.75);padding:70px 
     appId: "1:807266380870:web:6b1491702ba67be6396e47"
   };
   firebase.initializeApp(firebaseConfig);
+  window._isLocalDev = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if(window._isLocalDev) firebase.auth().useEmulator('http://127.0.0.1:9099', {disableWarnings:true});
+  // Resolves with whoever is already signed in on this site (a staff member
+  // coming from the ops app, or nobody). Visitors are NOT signed in
+  // anonymously on page load any more — only when they actually submit the
+  // contact form (see ensureVisitorAuth), and never on top of a staff session.
   window._fbAuthReady = new Promise(function(resolve){
-    firebase.auth().onAuthStateChanged(function(user){ if(user) resolve(user); });
+    var off = firebase.auth().onAuthStateChanged(function(user){ off(); resolve(user || null); });
   });
-  firebase.auth().signInAnonymously().catch(function(e){ console.error("Anon auth failed", e); });
 })();
 </script>
 <script>
-const fbUrl='https://rawaee-alafkar-default-rtdb.firebaseio.com';
+const fbUrl=window._isLocalDev?'http://127.0.0.1:9000':'https://rawaee-alafkar-default-rtdb.firebaseio.com';
+function dbUrl(path,tok){
+  const qs=[];
+  if(window._isLocalDev)qs.push('ns=rawaee-alafkar-default-rtdb');
+  if(tok)qs.push('auth='+encodeURIComponent(tok));
+  return `${fbUrl}/${path}.json${qs.length?'?'+qs.join('&'):''}`;
+}
+async function ensureVisitorAuth(){
+  const u=await window._fbAuthReady;
+  if(firebase.auth().currentUser)return firebase.auth().currentUser;
+  if(u)return u;
+  const cred=await firebase.auth().signInAnonymously();
+  return cred.user;
+}
 async function fbReq(path,method='GET',data=null){
-  if(window._fbAuthReady) await window._fbAuthReady;
-  let authQS='';
-  try{ if(firebase.auth().currentUser){ const tok=await firebase.auth().currentUser.getIdToken(); authQS='?auth='+tok; } }catch(e){}
-  const r=await fetch(`${fbUrl}/${path}.json${authQS}`,{method,headers:{'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined});
+  // Public paths (portal_*, publicTracking) are readable without signing in;
+  // writes need an identity (a visitor's anonymous one, or a staff login).
+  let tok=null;
+  try{
+    const u=method==='GET'?((await window._fbAuthReady)&&firebase.auth().currentUser):await ensureVisitorAuth();
+    if(u)tok=await u.getIdToken();
+  }catch(e){}
+  const r=await fetch(dbUrl(path,tok),{method,headers:{'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined});
   if(!r.ok)throw new Error('HTTP '+r.status);
   return r.json();
 }
@@ -842,37 +864,36 @@ setInterval(()=>{ if(testimonialsData.length>1) shiftTestimonial(1); },7000);
    falling back to a single full-collection fetch only when those return nothing
    (missing index, or a stored phone/ID format the indexed query can't express) —
    mirrors the same fallback tracking.html already relies on. */
-function fbEqualToUrl(orderBy,value){
-  return `${fbUrl}/orders.json?orderBy=${encodeURIComponent('"'+orderBy+'"')}&equalTo=${encodeURIComponent(JSON.stringify(value))}`;
+// Customers can no longer read /orders. Staff publish a minimal copy of each
+// active order to publicTracking/{orderId} (one id at a time, not listable),
+// plus publicTrackingByPhone/{sha256(phone)} → order ids. See the ops app's
+// _publicTrackingRecord() for exactly which fields are published.
+async function fbPublicGet(path){
+  try{const r=await fetch(dbUrl(path));if(!r.ok)return null;return await r.json();}catch(e){return null;}
 }
-async function fbAuthQS(sep){
-  try{
-    if(window._fbAuthReady) await window._fbAuthReady;
-    if(firebase.auth().currentUser){ const tok=await firebase.auth().currentUser.getIdToken(); return sep+'auth='+tok; }
-  }catch(e){}
-  return '';
+function trackingKey(v){return String(v||'').trim().replace(/[.#$\[\]\/]/g,'_').slice(0,120);}
+async function trackingPhoneHash(raw){
+  const p=normalizeSaudiPhone(raw);
+  if(!/^05\d{8}$/.test(p))return null;
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('rawaee-track:'+p));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
 }
-async function fbTrackQuery(orderBy,value){
-  try{
-    const res=await fetch(fbEqualToUrl(orderBy,value)+await fbAuthQS('&'));
-    if(!res.ok)return{};
-    return (await res.json())||{};
-  }catch(e){ return {}; }
-}
-async function fbTrackPrefixQuery(orderBy,prefix){
-  try{
-    const url=`${fbUrl}/orders.json?orderBy=${encodeURIComponent('"'+orderBy+'"')}&startAt=${encodeURIComponent(JSON.stringify(prefix))}&endAt=${encodeURIComponent(JSON.stringify(prefix+''))}`;
-    const res=await fetch(url+await fbAuthQS('&'));
-    if(!res.ok)return{};
-    return (await res.json())||{};
-  }catch(e){ return {}; }
-}
-async function fbTrackAll(){
-  try{
-    const res=await fetch(`${fbUrl}/orders.json`+await fbAuthQS('?'));
-    if(!res.ok)return{};
-    return (await res.json())||{};
-  }catch(e){ return {}; }
+async function lookupPublicTracking(raw){
+  const k=trackingKey(raw);
+  if(k){
+    let rec=await fbPublicGet('publicTracking/'+encodeURIComponent(k));
+    if(!rec&&k!==k.toUpperCase())rec=await fbPublicGet('publicTracking/'+encodeURIComponent(k.toUpperCase()));
+    if(rec)return rec;
+  }
+  const h=await trackingPhoneHash(raw);
+  if(h){
+    const ids=await fbPublicGet('publicTrackingByPhone/'+h);
+    for(const tid of Object.keys(ids||{})){
+      const rec=await fbPublicGet('publicTracking/'+encodeURIComponent(tid));
+      if(rec)return rec;
+    }
+  }
+  return null;
 }
 function cleanPhoneDigits(v){
   let s=toEnglishDigits(v).replace(/\D/g,'');
@@ -918,26 +939,9 @@ async function searchTrackOrder(){
   const btn=document.getElementById('trackSearchBtn');
   btn.disabled=true;const origLabel=btn.innerHTML;btn.innerHTML='<i class="ti ti-loader-2"></i> جاري البحث...';
   try{
-    const normalizedPhone=normalizeSaudiPhone(raw);
-    const rawDigits=cleanPhoneDigits(raw);
-    let merged={};
-    Object.assign(merged,await fbTrackQuery('$key',raw));
-    Object.assign(merged,await fbTrackQuery('id',raw));
-    Object.assign(merged,await fbTrackQuery('phone',raw));
-    if(normalizedPhone&&normalizedPhone!==raw)Object.assign(merged,await fbTrackQuery('phone',normalizedPhone));
-    Object.assign(merged,await fbTrackPrefixQuery('id',raw));
-    let found=Object.entries(merged).find(([key,o])=>trackOrderMatches(key,o,raw,normalizedPhone,rawDigits));
-    if(!found){
-      // Indexed queries came back empty — could be a missing DB index, a prefix
-      // that startAt/endAt can't express past the first character run, or a stored
-      // phone in a different format than what equalTo can match exactly. Fall back
-      // to a single full-collection fetch and match locally, so a legitimate client
-      // still finds their order (same fallback tracking.html already relies on).
-      const all=await fbTrackAll();
-      found=Object.entries(all).find(([key,o])=>trackOrderMatches(key,o,raw,normalizedPhone,rawDigits));
-    }
-    if(!found){setTrackError('لم يتم العثور على طلب مطابق. تحقق من رقم الطلب أو الجوال.');return;}
-    renderTrackResult(found[0],found[1]);
+    const rec=await lookupPublicTracking(raw);
+    if(!rec){setTrackError('لم يتم العثور على طلب جارٍ مطابق. تحقق من رقم الطلب أو الجوال.');return;}
+    renderTrackResult(rec.id,rec);
   }catch(e){
     setTrackError('تعذّر الاتصال بالخادم، حاول مرة أخرى.');
   }finally{
@@ -1018,22 +1022,19 @@ async function submitLeadForm(btn){
 }
 
 /* ============================================================ ADMIN SESSION DETECTION (mirrors index.html's secure check) */
-const SESSION_KEY='rawaee_session_v8';
-function isHashedPass(s){return /^[0-9a-f]{64}$/i.test(s||'');}
-async function makeSessionToken(u,p){
-  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u+':'+p));
-  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
-}
 window._isAdmin=false;
+// Admin = signed in to the ops app on this same site with a staff record of
+// type 'admin' (staff/{uid}, admin-written and enforced by the database
+// rules — the editor's writes to portal_* are rejected for anyone else).
 async function checkAdminSession(){
   try{
-    const sess=localStorage.getItem(SESSION_KEY);
-    if(!sess)return;
-    const s=JSON.parse(sess);
-    const users=await fbGet('users')||{};
-    const rec=users[s.uname];
-    const stillValid=rec&&s.tok&&(isHashedPass(rec.pass)?s.tok===rec.pass:s.tok===await makeSessionToken(s.uname,rec.pass));
-    if(stillValid&&rec.type==='admin'){
+    try{localStorage.removeItem('rawaee_session_v8');}catch(e){}
+    const u=await window._fbAuthReady;
+    if(!u||u.isAnonymous)return;
+    const tok=await u.getIdToken();
+    const r=await fetch(dbUrl('staff/'+encodeURIComponent(u.uid),tok));
+    const st=r.ok?await r.json():null;
+    if(st&&st.type==='admin'){
       window._isAdmin=true;
       document.getElementById('admin-fab').classList.add('show');
     }

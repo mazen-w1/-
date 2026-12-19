@@ -1791,6 +1791,7 @@ input:focus,select:focus,textarea:focus{box-shadow:inset 0 1px 3px rgba(74,14,23
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 (function(){
   var firebaseConfig = {
@@ -1803,21 +1804,22 @@ input:focus,select:focus,textarea:focus{box-shadow:inset 0 1px 3px rgba(74,14,23
     appId: "1:807266380870:web:6b1491702ba67be6396e47"
   };
   firebase.initializeApp(firebaseConfig);
+  // Local development: talk to the Firebase Emulator Suite instead of
+  // production whenever the page itself is served from localhost.
+  window._isLocalDev = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if(window._isLocalDev){
+    firebase.auth().useEmulator('http://127.0.0.1:9099', {disableWarnings:true});
+    firebase.database().useEmulator('127.0.0.1', 9000);
+  }
+  // Staff sign-in is session-scoped by design (closing the tab/browser
+  // signs out), matching the previous sessionStorage-only behaviour.
+  window._fbPersistenceReady = firebase.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(function(){});
+  // Resolves once Firebase has restored (or failed to restore) the signed-in
+  // staff member. No anonymous sign-in any more: every database path the ops
+  // app uses now requires a real staff account (see database.rules.json).
   window._fbAuthReady = new Promise(function(resolve){
-    firebase.auth().onAuthStateChanged(function(user){
-      if(user) resolve(user);
-    });
-    // Safety net: if anonymous sign-in never completes (provider disabled,
-    // a network hiccup at boot, etc.) this promise must not stay pending
-    // forever — every fbGet/fbPatch/fbPush/fbDelete call in the app awaits
-    // it first (see fbReq()), so a permanently-unresolved promise would
-    // silently freeze the very first load AND every 60s background refresh
-    // with no error at all. Resolving after a few seconds lets requests
-    // proceed (unauthenticated if truly necessary) and turns any real
-    // permission problem into a normal, per-request fetch failure instead.
-    setTimeout(function(){resolve(null);},5000);
+    var off = firebase.auth().onAuthStateChanged(function(user){ off(); resolve(user || null); });
   });
-  firebase.auth().signInAnonymously().catch(function(e){ console.error("Anon auth failed", e); });
 })();
 </script>
 <style>
@@ -1910,6 +1912,7 @@ input:focus,select:focus,textarea:focus{box-shadow:inset 0 1px 3px rgba(74,14,23
           <i class="ti ti-bell"></i>
           <div class="notif-dot" id="notif-count" style="display:none">0</div>
         </div>
+        <div class="notif-bell" onclick="openChangePassword(false)" title="تغيير كلمة المرور"><i class="ti ti-key"></i></div>
         <div class="user-chip" onclick="logout()">
           <div class="u-avatar" id="hd"></div>
           <div><div class="u-name" id="hn"></div><div class="u-role" id="hr"></div></div>
@@ -2020,7 +2023,7 @@ input:focus,select:focus,textarea:focus{box-shadow:inset 0 1px 3px rgba(74,14,23
       <input type="file" id="eu-photo-input" accept="*/*" style="display:none" onchange="handleEuPhoto(this)"/>
       <div style="text-align:center;font-size:11px;color:var(--text-3);margin-top:-8px;">اضغط على الصورة لتغييرها</div>
       <div class="fg"><label>الاسم الكامل</label><input id="eu-name"/></div>
-      <div class="fg"><label>كلمة المرور الجديدة</label><input type="password" id="eu-pass" placeholder="اتركه فارغاً للإبقاء" autocomplete="new-password"/></div>
+      <div class="fg"><label>كلمة مرور مؤقتة جديدة (اختياري)</label><input type="password" id="eu-pass" placeholder="اتركه فارغاً للإبقاء" autocomplete="new-password"/><div style="font-size:10.5px;color:var(--text-3);margin-top:4px;">يتطلب حذف دخول الموظف القديم من Firebase Console أولاً، وسيُطلب منه تغييرها عند الدخول.</div></div>
       <div class="fg"><label>الدور الوظيفي</label>
         <select id="eu-role">
           <option value="follower">متابع</option><option value="receiver">مستقبل العميل</option>
@@ -2043,9 +2046,9 @@ input:focus,select:focus,textarea:focus{box-shadow:inset 0 1px 3px rgba(74,14,23
       </div>
       <input type="file" id="nu-photo-input" accept="*/*" style="display:none" onchange="handleNuPhoto(this)"/>
       <div style="text-align:center;font-size:11px;color:var(--text-3);margin-top:-8px;">اضغط لإضافة صورة</div>
-      <div class="fg"><label>اسم المستخدم (لتسجيل الدخول) *</label><input id="nu-uname" placeholder="بالإنجليزية بدون مسافات"/></div>
+      <div class="fg"><label>اسم المستخدم (لتسجيل الدخول) *</label><input id="nu-uname" placeholder="بدون مسافات (عربي أو إنجليزي)"/></div>
       <div class="fg"><label>الاسم الكامل *</label><input id="nu-name" placeholder="الاسم باللغة العربية"/></div>
-      <div class="fg"><label>كلمة المرور *</label><input type="password" id="nu-pass" autocomplete="new-password"/></div>
+      <div class="fg"><label>كلمة مرور مؤقتة * (8 أحرف على الأقل)</label><input type="password" id="nu-pass" autocomplete="new-password"/></div>
       <div class="fg"><label>الدور الوظيفي</label>
         <select id="nu-role">
           <option value="follower">متابع</option><option value="receiver">مستقبل العميل</option>
@@ -2056,6 +2059,18 @@ input:focus,select:focus,textarea:focus{box-shadow:inset 0 1px 3px rgba(74,14,23
       </div>
       <div class="fg"><label>لون بطاقة الموظف</label><div class="color-picker-row" id="nu-color-row"></div></div>
       <button class="btn btn-brand" style="width:100%;justify-content:center;" onclick="saveNewUser()"><i class="ti ti-plus"></i> إضافة موظف</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="change-pass-modal">
+  <div class="modal-box" dir="rtl" style="max-width:420px;">
+    <div class="modal-header"><span class="modal-title"><i class="ti ti-key"></i> تغيير كلمة المرور</span><button class="btn-close" id="cp-close" onclick="closeModal('change-pass-modal')">×</button></div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div id="cp-forced-note" class="ro-notice" style="display:none;background:#FFF7ED;border-color:#FDBA74;color:#9A3412"><i class="ti ti-shield-lock"></i> لحماية حسابك، يجب تعيين كلمة مرور جديدة قبل المتابعة.</div>
+      <div class="fg"><label>كلمة المرور الحالية</label><input type="password" id="cp-current" autocomplete="current-password"/></div>
+      <div class="fg"><label>كلمة المرور الجديدة (8 أحرف على الأقل)</label><input type="password" id="cp-new" autocomplete="new-password"/></div>
+      <div class="fg"><label>تأكيد كلمة المرور الجديدة</label><input type="password" id="cp-confirm" autocomplete="new-password"/></div>
+      <button class="btn btn-brand" style="width:100%;justify-content:center;" onclick="submitChangePassword()"><i class="ti ti-check"></i> حفظ كلمة المرور</button>
     </div>
   </div>
 </div>
@@ -2106,6 +2121,16 @@ input:focus,select:focus,textarea:focus{box-shadow:inset 0 1px 3px rgba(74,14,23
 function esc(s){
   return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+// URL allow-list for anything placed in src/href/onclick: hosted https files,
+// blob: previews, and inline data: files — never javascript:, never HTML data URIs.
+function safeUrl(u){
+  const s=String(u??'').trim();
+  return(/^https:\/\//i.test(s)||/^blob:/i.test(s)||/^data:(?!text\/html)[\w.+-]+\/[\w.+-]+[;,]/i.test(s))?s:'';
+}
+// A value embedded as a JavaScript string argument inside an HTML on* attribute.
+// esc() alone is not enough there: the browser decodes &#39; back to ' before
+// running the handler. JSON-quote first, then HTML-escape.
+function jsAttr(v){return esc(JSON.stringify(String(v??'')));}
 // Values rendered inside inline event-handler attributes (onclick="fn('${...}')")
 // are encodeURIComponent()'d at the call site so a client name/phone containing a
 // quote or angle bracket can't break out of the JS string or the HTML attribute —
@@ -2219,14 +2244,13 @@ function fileLinkHtml(name,url,label){
   const clickAction=(isImg||isPdf||isVid)
     ?`openFilePreviewLightbox(this.href,'${encodeURIComponent(nm)}',${isPdf});`
     :`forceDownloadFile(gdriveDownloadUrl(this.href),this.getAttribute('download'));`;
-  return `<a href="${url}" download="${esc(nm)}" class="file-download-link" title="${esc(nm)}" onclick="event.preventDefault();event.stopPropagation();${clickAction}notifyFileAccess('${encodeURIComponent(nm)}')">
+  return `<a href="${esc(safeUrl(url))}" download="${esc(nm)}" class="file-download-link" title="${esc(nm)}" onclick="event.preventDefault();event.stopPropagation();${clickAction}notifyFileAccess('${encodeURIComponent(nm)}')">
     <i class="ti ${icon}"></i>
     <span class="file-link-name">${label?esc(label)+' — ':''}${esc(nm)}</span>
-    ${ext?`<span class="file-link-ext">${ext}</span>`:''}
+    ${ext?`<span class="file-link-ext">${esc(ext)}</span>`:''}
     ${size?`<span class="file-link-size">${size}</span>`:''}
   </a>`;
 }
-function isHashedPass(s){return /^[0-9a-f]{64}$/i.test(s||'');}
 window.addEventListener('unhandledrejection',function(e){
   console.error('Unhandled rejection:',e.reason);
   try{toast('⚠️ حدث خطأ غير متوقع، حاول مجدداً');}catch(_){}
@@ -2238,16 +2262,43 @@ window.onerror=function(msg,src,line,col,err){
 // ============================================================
 // CORE CONFIG & STATE
 // ============================================================
+// Legacy key from the old hash-token sessions — only ever removed now, never read.
 const SESSION_KEY='rawaee_session_v8';
-// Session token = SHA-256(uname:password). Restoring a saved session re-derives this from the
-// current USERS record and compares it, so a localStorage entry with just a username (no
-// knowledge of the password) can no longer forge a login — and changing a password invalidates
-// any session token computed against the old one.
-async function makeSessionToken(u,p){
-  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u+':'+p));
-  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+// Authentication is Firebase Auth (email/password). Staff keep signing in with
+// their short username: it maps to a fixed internal email address that is
+// never shown and never receives mail. Passwords are verified by Firebase
+// itself — no password or password hash is stored in, or readable from, the
+// database any more.
+const STAFF_EMAIL_DOMAIN='staff.rawaee-alafkar.com';
+// Usernames may be Arabic (most staff accounts are) or English: no spaces,
+// none of the characters Firebase paths forbid, 1–32 characters.
+const UNAME_RE=/^[^\s.#$\[\]\/<>"'&]{1,32}$/u;
+// Firebase Auth emails must be ASCII, so a non-ASCII username maps to a
+// deterministic hex form ("سالم" → "u-d8b3d8a7d984d985"). The same function
+// is used by scripts/migrate-users.mjs — keep them identical.
+function staffLoginId(uname){
+  const u=String(uname||'');
+  if(/^[a-z0-9_-]+$/.test(u))return u;
+  return 'u-'+Array.from(new TextEncoder().encode(u)).map(b=>b.toString(16).padStart(2,'0')).join('');
 }
-const fbUrl='https://rawaee-alafkar-default-rtdb.firebaseio.com';
+function staffEmail(uname){return `${staffLoginId(uname)}@${STAFF_EMAIL_DOMAIN}`;}
+const MIN_PASSWORD_LEN=8;
+// The signed-in member's authoritative record: staff/{uid} = {uname,type,mustChangePassword}.
+// Only admins can write it (database.rules.json), so the role here is the
+// same one the server enforces.
+let myStaff=null;
+async function _loadStaffRecord(user){
+  if(!user||user.isAnonymous)return null;
+  try{
+    const s=await _withTimeout(firebase.database().ref('staff/'+user.uid).get(),15000,'staff');
+    const v=s.val();
+    return(v&&v.uname&&v.type)?v:null;
+  }catch(e){console.warn('staff record lookup failed',e);return null;}
+}
+function _withTimeout(p,ms,label){
+  let t;
+  return Promise.race([p,new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error(`⚠️ انتهت مهلة الاتصال بقاعدة البيانات (${label})`)),ms);})]).finally(()=>clearTimeout(t));
+}
 // Set this to a deployed Google Apps Script Web App /exec URL (bound to the Financial
 // Obligations sheet) to turn on auto-export of رفع طلب/الالتمامات المالية submissions.
 // Left blank, syncFinancialObligationToSheet() below is a safe no-op — nothing breaks,
@@ -2355,16 +2406,6 @@ function applyServicePreset(v){
 // so a template only ever makes sense for the three purely-production
 // service types below.
 const ORDER_PRESET_SERVICE_KEYS=['طباعة فقط','طباعة وتركيب','توريد خارجي'];
-const INITIAL_USERS={
-  admin:{pass:'admin',name:'المدير العام',role:'مدير عام',color:'#10B981',type:'admin',photo:''},
-  mazen:{pass:'123456',name:'مازن',role:'مدير عام',color:'#10B981',type:'admin',photo:''},
-  accountant:{pass:'1234',name:'المحاسب',role:'محاسب',color:'#0EA5E9',type:'accountant',photo:''},
-  receiver:{pass:'1234',name:'مستقبل العميل',role:'مستقبل عميل',color:'#D4AF37',type:'receiver',photo:''},
-  designer1:{pass:'1234',name:'سالم القثمي',role:'مصمم',color:'#6B21A8',type:'designer',photo:''},
-  printer1:{pass:'1234',name:'الذرحاني',role:'طباعة',color:'#3730A3',type:'printer',photo:''},
-  workshop1:{pass:'1234',name:'أويس',role:'ورشة',color:'#9A3412',type:'workshop',photo:''},
-  external1:{pass:'1234',name:'منفذ خارجي',role:'تنفيذ خارجي',color:'#713F12',type:'external',photo:''},
-};
 // Default sort across every workflow board/Kanban/dense table (all of them
 // pull from the shared ordersArr()) is newest-first by creation date — the
 // operational "urgent-auto" ordering (overdue/urgent floated to the top) is
@@ -2434,43 +2475,50 @@ function startClock(){const el=document.getElementById('header-clock');if(!el)re
 function showForgotPassword(){
   toast('🔒 لإعادة تعيين كلمة المرور، يرجى التواصل مع مدير النظام');
 }
+// Maps Firebase Auth error codes to the same short Arabic messages the login
+// screen always used. Wrong username and wrong password deliberately share
+// one message so the form can't be used to discover which usernames exist.
+function _authErrorMessage(err){
+  const c=(err&&err.code)||'';
+  if(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found'||c==='auth/invalid-email'||c==='auth/invalid-login-credentials')return'بيانات الدخول غير صحيحة';
+  if(c==='auth/too-many-requests')return'⚠️ محاولات كثيرة خاطئة — تم إيقاف الدخول مؤقتاً، حاول بعد قليل';
+  if(c==='auth/user-disabled')return'⚠️ هذا الحساب موقوف — تواصل مع مدير النظام';
+  if(c==='auth/network-request-failed')return'⚠️ تعذر الاتصال، تحقق من الإنترنت وحاول مجدداً';
+  return(err&&err.message)||'⚠️ تعذر تسجيل الدخول، حاول مجدداً';
+}
+let _loginBusy=false;
 async function doLogin(){
   const e=document.getElementById('lerr');
+  if(_loginBusy)return;
+  const u=document.getElementById('lu').value.trim().toLowerCase();
+  const p=document.getElementById('lp').value;
+  if(!UNAME_RE.test(u)||!p){e.textContent='بيانات الدخول غير صحيحة';e.style.display='block';return;}
+  _loginBusy=true;
+  showSaving('جاري الدخول...');
   try{
+    await window._fbPersistenceReady;
+    const cred=await firebase.auth().signInWithEmailAndPassword(staffEmail(u),p);
+    const st=await _loadStaffRecord(cred.user);
+    // A valid Firebase login is not enough on its own — the account must also
+    // have a staff record (written only by an admin) whose username matches.
+    if(!st||st.uname!==u){
+      await firebase.auth().signOut().catch(()=>{});
+      throw Object.assign(new Error('⚠️ هذا الحساب غير مفعّل في النظام — تواصل مع مدير النظام'),{code:'app/no-staff-record'});
+    }
+    myStaff=st;
+    document.getElementById('lp').value='';
     await syncUsers();
-    const u=document.getElementById('lu').value.trim().toLowerCase();
-    const p=document.getElementById('lp').value;
-    const rec=USERS[u];
-    const hash=rec?await makeSessionToken(u,p):null;
-    // rec.pass may still be a legacy plaintext value for accounts that haven't logged in
-    // since password hashing was introduced — verify against it directly this one time,
-    // then transparently upgrade it to a hash so plaintext never gets re-persisted.
-    const legacyMatch=rec&&!isHashedPass(rec.pass)&&rec.pass===p;
-    if(rec&&(rec.pass===hash||legacyMatch)){
-      if(legacyMatch){try{await fbPatch(`users/${u}`,{pass:hash});rec.pass=hash;}catch(err){}}
-      showSaving('جاري الدخول...');
-      await loadData();hideSaving();
-      // Session-only persistence by design: sessionStorage clears automatically
-      // when the tab/browser closes, so every browser restart requires signing
-      // in again — no "remember me" / cross-restart auto-login path exists.
-      const sessionPayload=JSON.stringify({uname:u,tok:hash});
-      sessionStorage.setItem(SESSION_KEY,sessionPayload);
-      localStorage.removeItem(SESSION_KEY);
-      _saveMyUserCache(u);
-      enterApp(u);e.style.display='none';
-    }else{e.textContent='بيانات الدخول غير صحيحة';e.style.display='block';}
-  }catch(err){
-    // fbReq() already retries a 401 transparently once by itself — reaching
-    // here means that genuinely failed (project unreachable, etc.), not a
-    // routine expired token. Without this catch, an exception anywhere in
-    // the block above (loadData()/syncUsers()/the legacy-password fbPatch)
-    // left the full-screen "جاري الدخول..." overlay showing forever with no
-    // error and no way to retry — exactly the stuck/blank-looking state this
-    // is meant to prevent.
+    await loadData();
     hideSaving();
-    e.textContent=(err&&err.message)||'⚠️ تعذر تسجيل الدخول، تحقق من الإنترنت وحاول مجدداً';
+    _saveMyUserCache(u);
+    e.style.display='none';
+    await enterApp(u);
+    if(st.mustChangePassword)openChangePassword(true);
+  }catch(err){
+    hideSaving();
+    e.textContent=_authErrorMessage(err);
     e.style.display='block';
-  }
+  }finally{_loginBusy=false;}
 }
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('ls').style.display!=='none')doLogin();});
 // ── There are no <form> elements anywhere in this app — every input is a
@@ -2659,18 +2707,19 @@ async function enterApp(u){
   // DevTools can still redefine functions or patch around a frozen object,
   // so the actual authorization boundary has to live server-side, in the
   // Firebase Realtime Database Security Rules — see the fbReq() comment.
-  cu=Object.freeze({...USERS[u],_uname:u});
+  // Role comes from staff/{uid} (admin-written, rules-enforced), not the editable directory entry.
+  cu=Object.freeze({...USERS[u],type:(myStaff&&myStaff.uname===u&&myStaff.type)||(USERS[u]&&USERS[u].type),_uname:u});
   document.getElementById('ls').style.display='none';
   document.getElementById('ma').style.display='block';
   document.getElementById('hn').textContent=cu.name;
   document.getElementById('hr').textContent=cu.role;
   // Header avatar
   const hdEl=document.getElementById('hd');
-  if(cu.photo){hdEl.innerHTML=`<img src="${cu.photo}" alt=""/>`;hdEl.style.background='transparent';}
+  if(cu.photo){hdEl.innerHTML=`<img src="${esc(safeUrl(cu.photo))}" alt=""/>`;hdEl.style.background='transparent';}
   else{hdEl.textContent=cu.name.charAt(0);hdEl.style.background=cu.color||'var(--gold)';}
   // Sidebar avatar
   const sbAv=document.getElementById('sb-avatar');
-  if(cu.photo){sbAv.innerHTML=`<img src="${cu.photo}" alt=""/>`;sbAv.style.background='transparent';}
+  if(cu.photo){sbAv.innerHTML=`<img src="${esc(safeUrl(cu.photo))}" alt=""/>`;sbAv.style.background='transparent';}
   else{sbAv.textContent=cu.name.charAt(0);sbAv.style.background=cu.color||'var(--maroon)';}
   document.getElementById('sb-name').textContent=cu.name;
   document.getElementById('sb-role-txt').textContent=cu.role;
@@ -2702,333 +2751,317 @@ async function enterApp(u){
       }catch(e){}
     }
   }catch(e){}
-  // loadData() already ran once before enterApp() was called (doLogin awaits
-  // it first) but with cu still null at that point, so it couldn't fetch
-  // this user's orderSeen map — fetch it directly here, before the first
-  // render, so "New" badges are correct immediately rather than flashing on
-  // then clearing once the 60s poll catches up.
-  try{orderSeenMap=(await fbGet('orderSeen/'+u))||{};}catch(e){}
-  try{chatSeenMap=(await fbGet('chatSeen/'+u))||{};}catch(e){}
+  // orderSeen/chatSeen arrive through live listeners (_attachSeenListeners);
+  // wait briefly for them so "New" badges are right on the first render.
+  const _seenReady=_attachSeenListeners();
+  if(_seenReady){try{await _withTimeout(_seenReady,1500,'seen');}catch(e){}}
   nav(_restorePage);
   renderStarTicker();
   requestPushNotificationPermission();
-  // Background poll: refreshes in-memory data (orders/clients/badges/
-  // notifications) every 8s. A prior version of this called
-  // refreshCurrentPage() unconditionally on every tick, which meant the
-  // entire current page (a full innerHTML rebuild of whatever list/board/
-  // table was open) silently re-rendered out from under the user even when
-  // nothing had actually changed — a visible flicker/reset while they were
-  // just reading or scrolling. That's fixed now by only rebuilding when the
-  // orders data genuinely changed since the last tick (see
-  // _ordersSignature()/window._lastOrdersSnap below) — so every
-  // department's board/list picks up another department's advance/return/
-  // upload within one poll cycle (≤8s) instead of only on the next manual
-  // navigation, while a tick with no real change stays fully silent.
-  // refreshCurrentPage() itself still skips the rebuild while a modal/menu
-  // is open, text is being typed, a voice note is playing, etc. — see its
-  // own guards. Whoever performs an action themselves (advancing a stage,
-  // reverting, etc.) still sees it instantly regardless, since every
-  // mutation already calls refreshCurrentPage() itself right after saving.
+  _postProcessData();
   window._lastOrdersSnap=_ordersSignature();
-  setInterval(async()=>{
-    await loadData();renderStarTicker();
-    const _newSnap=_ordersSignature();
-    if(_newSnap!==window._lastOrdersSnap){
-      window._lastOrdersSnap=_newSnap;
-      refreshCurrentPage();
-    }
-    // The notification panel's own list is otherwise static once opened —
-    // if it's still open when a new one arrives mid-poll, refresh just its
-    // body (not the page behind it) so it shows up without the user having
-    // to close and reopen the bell.
-    if(document.getElementById('notif-modal')?.classList.contains('open'))renderNotifPanelBody();
-  },8000);
-  // The 20s poll above only fires on its own schedule — a backgrounded tab
-  // (switched app, locked phone, laptop sleep) gets throttled or fully
-  // suspended by the browser/OS, so data can sit stale far longer than 20s
-  // and the user comes back to an out-of-date screen. Catch up immediately
-  // the moment the tab is foregrounded again or connectivity returns,
-  // instead of waiting for the next tick. refreshCurrentPage() already
-  // no-ops while a modal/menu is open or an input is focused, so this can
-  // never yank the page out from under an in-progress action.
+  // No polling any more. _startLiveSync() keeps every tree current over the
+  // websocket and calls _applyLiveChanges() — badges always, and a page
+  // rebuild only when the orders data genuinely changed (_ordersSignature),
+  // with refreshCurrentPage()'s own guards for open modals/typing intact.
+  _startLiveSync();
   if(!window._visRefreshBound){
     window._visRefreshBound=true;
-    const _onBackFromAway=async()=>{
-      if(!cu)return;
-      try{
-        await loadData();renderStarTicker();refreshCurrentPage();
-        if(document.getElementById('notif-modal')?.classList.contains('open'))renderNotifPanelBody();
-      }catch(e){}
-    };
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')_onBackFromAway();});
-    window.addEventListener('online',_onBackFromAway);
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cu){try{_applyLiveChanges();}catch(e){}}});
   }
 }
-function logout(){localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);location.reload();}
-// ============================================================
-// FIREBASE
-// ============================================================
-// IMPORTANT — where the real authorization boundary lives:
-// firebase.auth().signInAnonymously() (see initializeApp above) means every
-// visitor to this page — before ever touching the username/password screen —
-// already holds a valid Firebase Auth session. That anonymous auth.uid
-// carries no notion of staff role, so Firebase Realtime Database Security
-// Rules, whatever they currently are, cannot distinguish an admin from a
-// designer from an anonymous stranger who found the URL: they can only grant
-// or deny "any signed-in (anonymous) client." The role model this app
-// enforces (cu.type checks, isMyItem, canEditDesignFiles, canEditOrder-
-// Composition, guardWrite() below, etc.) is entirely client-side JavaScript.
-// It stops the UI from OFFERING actions a role shouldn't see, and — as of
-// the Object.freeze(cu) in enterApp() and guardWrite() below — it raises the
-// bar against casual console tampering, but none of it is a real security
-// boundary: anyone can load this page's own source, edit it, and call fbSet/
-// fbPatch/fbDelete directly with whatever payload they want, and Firebase
-// will accept it under the same anonymous session. Closing that gap for
-// real requires moving enforcement server-side — e.g. Realtime Database
-// Security Rules keyed off a genuine per-user identity (Firebase Auth
-// email/password or custom tokens minted by a trusted backend, with role
-// encoded as a custom claim or read from a rules-protected /users/{uid}
-// node) instead of anonymous auth. That's an infrastructure change outside
-// this file's reach from here — flagged for the project owner to action in
-// the Firebase console / a backend, not something a static HTML file can
-// self-enforce.
-// ============================================================
-// 401 RECOVERY — a Firebase anonymous ID token expires after exactly one
-// hour. The SDK normally refreshes it on its own on a timer, but a
-// backgrounded/suspended tab (mobile OS reclaiming it, laptop sleep, a long
-// idle period) can miss that timer entirely, and the anonymous session
-// itself can occasionally be rejected outright (revoked, or sign-in never
-// actually completed at boot — see the _fbAuthReady safety-net above).
-// Either way, every fbGet/fbSet/fbPush/fbPatch/fbDelete call in the app
-// goes through fbReq() below, which is why recovering here, in ONE place,
-// covers all of them at once instead of needing every one of the hundreds
-// of call sites scattered through this file to handle it individually —
-// which is also exactly why a caller's own modal state/unsaved input is
-// never at risk: the retry happens transparently inside this one function,
-// before the calling code's own try/catch (if it even has one) ever sees
-// anything go wrong.
-let _fbRecoveryInFlight=null;
-async function _fbRecoverAuthSession(){
-  // Several requests can hit a 401 around the same moment (e.g. the 60s
-  // background poll's several parallel fbGet calls all firing while the
-  // token happened to just expire) — share one recovery attempt instead of
-  // every one of them independently racing to refresh/re-authenticate.
-  if(_fbRecoveryInFlight)return _fbRecoveryInFlight;
-  _fbRecoveryInFlight=(async()=>{
-    try{
-      const user=firebase.auth().currentUser;
-      if(user){
-        // Force a real refresh (not the cached token get() would otherwise
-        // return) — this is the common case: the token simply expired.
-        try{await user.getIdToken(true);return true;}catch(e){/* refresh token itself is no longer valid — fall through */}
-      }
-      // No current user, or even a forced refresh failed outright — the
-      // only way back is a brand new anonymous session.
-      try{await firebase.auth().signOut();}catch(e){}
-      await firebase.auth().signInAnonymously();
-      return true;
-    }catch(e){
-      return false;
-    }
-  })();
-  try{return await _fbRecoveryInFlight;}
-  finally{_fbRecoveryInFlight=null;}
+async function logout(){
+  try{localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);sessionStorage.removeItem('rawaee_my_staff');}catch(e){}
+  await _clearDataCache();
+  try{await firebase.auth().signOut();}catch(e){}
+  location.reload();
 }
-// Surfaced only when recovery genuinely fails (project/network truly down),
-// and throttled so a run of back-to-back failed requests shows one clear
-// notice instead of a toast storm.
+// ============================================================
+// FIREBASE — where the authorization boundary lives
+// ============================================================
+// Every staff member signs in with Firebase Auth (email/password, see
+// doLogin()). Their role comes from staff/{uid}, which only an admin can
+// write, and database.rules.json enforces it server-side: an anonymous
+// visitor, or someone who merely creates a Firebase account with the public
+// API key, gets no read or write access to any operational data. The
+// client-side role checks (cu.type, guardWrite(), isMyItem, ...) remain as UI
+// courtesy only. Finer per-role write limits inside the staff group (e.g. a
+// designer editing an order assigned to someone else) are still enforced only
+// in this client — see docs/SECURITY-REPORT.md.
+// ============================================================
+// DATA LAYER — Firebase Realtime Database SDK over one websocket.
+// Replaces the old REST fbReq(): every call is now authenticated with the
+// signed-in staff member's own Firebase Auth token automatically, has a hard
+// timeout (no more endless "جاري التحميل..."), and reads of a path that a
+// live listener already covers are answered from the local cache instead of
+// re-downloading the tree.
+// ============================================================
+const _DB_TIMEOUT_MS=20000;
 let _fbAuthFailureNoticeAt=0;
 function _notifyAuthFailure(){
   if(Date.now()-_fbAuthFailureNoticeAt<30000)return;
   _fbAuthFailureNoticeAt=Date.now();
-  toast('⚠️ تعذر الاتصال بقاعدة البيانات — تحقق من الإنترنت، سيُعاد المحاولة تلقائياً');
+  toast('⚠️ تعذر تنفيذ العملية — قد تكون الجلسة انتهت أو لا تملك الصلاحية. أعد تسجيل الدخول إن تكرر ذلك');
 }
-async function fbReq(path,method='GET',data=null,_isRetry=false){
-  if(window._fbAuthReady) await window._fbAuthReady;
-  let authQS='';
-  try{ if(firebase.auth().currentUser){ const tok=await firebase.auth().currentUser.getIdToken(); authQS='?auth='+tok; } }catch(e){}
-  const r=await fetch(`${fbUrl}/${path}.json${authQS}`,{method,headers:{'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined});
-  if(r.status===401){
-    // One silent recovery attempt (fresh token or a brand-new anonymous
-    // session), then the EXACT same request again — same path/method/body
-    // — rather than surfacing the 401 to whatever called fbGet/fbPatch/etc.
-    // A second 401 right after a genuine recovery means something beyond
-    // just an expired token (the project itself unreachable, rules
-    // rejecting anonymous access entirely); only then is this surfaced.
-    if(!_isRetry){
-      const recovered=await _fbRecoverAuthSession();
-      if(recovered)return fbReq(path,method,data,true);
+// REST silently dropped `undefined` values and serialized Dates to strings;
+// the SDK rejects undefined outright — a JSON round-trip keeps the exact
+// payload shape every existing call site was written against.
+function _cleanForDb(v){return v===undefined?null:JSON.parse(JSON.stringify(v));}
+async function fbReq(path,method='GET',data=null){
+  const db=firebase.database();
+  const ref=path?db.ref(path):db.ref();
+  try{
+    if(method==='GET'){const s=await _withTimeout(ref.get(),_DB_TIMEOUT_MS,path||'/');return s.val();}
+    if(method==='PUT'){const v=_cleanForDb(data);await _withTimeout(ref.set(v),_DB_TIMEOUT_MS,path);_afterWrite(path);return v;}
+    if(method==='PATCH'){const v=_cleanForDb(data)||{};await _withTimeout(ref.update(v),_DB_TIMEOUT_MS,path);_afterWrite(path,v);return v;}
+    if(method==='POST'){const r=ref.push();const v=_cleanForDb(data);await _withTimeout(r.set(v),_DB_TIMEOUT_MS,path);_afterWrite(path+'/'+r.key);return{name:r.key};}
+    if(method==='DELETE'){await _withTimeout(ref.remove(),_DB_TIMEOUT_MS,path);_afterWrite(path);return null;}
+  }catch(err){
+    if(/permission/i.test(String((err&&(err.code||err.message))||''))){
+      _notifyAuthFailure();
+      throw new Error('⚠️ لا تملك صلاحية تنفيذ هذا الإجراء، أو انتهت جلستك — أعد تسجيل الدخول');
     }
-    _notifyAuthFailure();
-    throw new Error('⚠️ انتهت صلاحية الجلسة وتعذر تجديدها — يرجى المحاولة مرة أخرى بعد قليل.');
+    throw err;
   }
-  if(!r.ok)throw new Error('HTTP '+r.status);
-  return r.json();
+  throw new Error('unsupported method '+method);
 }
 const fbGet=p=>fbReq(p);
 const fbSet=(p,d)=>fbReq(p,'PUT',d);
 const fbPush=(p,d)=>fbReq(p,'POST',d);
 const fbPatch=(p,d)=>fbReq(p,'PATCH',d);
 const fbDelete=p=>fbReq(p,'DELETE');
-// Centralized authorization guard: a single choke point for the boolean role
-// checks that already precede sensitive fbPatch/fbDelete calls throughout
-// this file (cu.type==='admin', canEditOrderComposition(), etc.), so a
-// mutation function can assert its precondition in one line instead of
-// re-deriving/duplicating the toast+return boilerplate at every call site —
-// and so a missing check (see archiveOrder() below, which had none until
-// this pass) is easy to spot by searching for functions that call fbPatch/
-// fbDelete without a guardWrite() line above them. As documented at fbReq()
-// above, this is still purely a client-side courtesy check, not a real
-// security boundary.
+// Client-side courtesy check only — the real boundary is database.rules.json.
 function guardWrite(ok,msg){
   if(ok)return true;
   toast(msg||'⚠️ لا تملك صلاحية تنفيذ هذا الإجراء');
   return false;
 }
-async function syncUsers(){
-  try{
-    const r=await fbGet('users');
-    if(!r||Object.keys(r).length===0){
-      const seeded={};
-      for(const uname in INITIAL_USERS){seeded[uname]={...INITIAL_USERS[uname],pass:await makeSessionToken(uname,INITIAL_USERS[uname].pass)};}
-      await fbSet('users',seeded);USERS=seeded;
-    }else USERS=r;
-  }catch(e){
-    // Fail CLOSED, not open: silently falling back to the hardcoded
-    // INITIAL_USERS table (plaintext default passwords, shipped in this
-    // client-visible file) would let anyone log in with those defaults
-    // whenever Firebase is briefly unreachable — a standing backdoor
-    // regardless of whatever real passwords are configured server-side.
-    // Leaving USERS empty makes every login attempt fail with a normal
-    // "invalid credentials" error until the real account list loads.
-    USERS={};
+
+// ============================================================
+// PUBLIC ORDER TRACKING PROJECTION
+// Customers (tracking.html / the homepage tracker) can no longer read
+// /orders at all. Whenever staff change an order, a minimal, non-sensitive
+// copy is published to publicTracking/{orderId} (readable one id at a time,
+// never listable), plus a hashed phone index so customers can still look an
+// order up by mobile number. No prices, notes, files, full names or phone
+// numbers are ever published.
+// ============================================================
+const _trackingQueue=new Set();let _trackingTimer=null;
+function _afterWrite(path,patch){
+  const m=/^orders\/([^/]+)/.exec(path||'');
+  if(m){_queueTrackingSync(m[1]);return;}
+  if(!path&&patch&&typeof patch==='object'){
+    Object.keys(patch).forEach(k=>{const mm=/^orders\/([^/]+)/.exec(k);if(mm)_queueTrackingSync(mm[1]);});
   }
 }
-// A single cached copy of the SIGNED-IN user's own USERS[uname] record —
-// not the whole table (still never cached; see the comment below) — just
-// enough for enterApp() to build cu from synchronously on the instant-paint
-// boot path, before syncUsers()'s own network round-trip has resolved.
-// Without this, enterApp(u) ran against USERS[u]===undefined (USERS starts
-// empty every fresh page load) on every single instant-paint refresh,
-// silently producing a cu with every field undefined — cu.name.charAt(0)
-// a few lines into enterApp() then threw, surfacing as the generic
-// "حدث خطأ غير متوقع" toast over a blank page, which looked exactly like
-// being logged out and back in since the real UI never painted at all.
-// No new exposure: it's the signed-in user's OWN record (including their
-// own password hash, already implied by their own valid session token),
-// never any other account's.
+function _queueTrackingSync(key){_trackingQueue.add(key);clearTimeout(_trackingTimer);_trackingTimer=setTimeout(_flushTrackingSync,800);}
+function _trackingId(o,key){return String((o&&o.id)||key).trim().replace(/[.#$\[\]\/]/g,'_').slice(0,120)||key;}
+function _trackingPhone(v){
+  let s=String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[^\d+]/g,'');
+  if(s.startsWith('+966'))s='0'+s.slice(4);else if(s.startsWith('00966'))s='0'+s.slice(5);else if(s.startsWith('966')&&s.length>=12)s='0'+s.slice(3);else if(/^5\d{8}$/.test(s))s='0'+s;
+  return /^05\d{8}$/.test(s)?s:'';
+}
+async function _phoneHash(phone){
+  const p=_trackingPhone(phone);if(!p)return null;
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('rawaee-track:'+p));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function _publicTrackingRecord(key,o){
+  const depts=[];
+  ['design','external','print','workshop'].forEach(d=>{const to=o[d+'To'];if(to&&to!=='none')depts.push(d);});
+  const first=String(o.client||'').trim().split(/\s+/)[0]||'';
+  return{
+    id:String(o.id||key),
+    client:first,
+    currentDept:String(o.currentDept||''),
+    depts,
+    date:String(o.date||o.createdAt||''),
+    deadline:(o.deadline&&o.deadline!=='—')?String(o.deadline):'',
+    service:String((o.orderItems&&o.orderItems.length&&o.orderItems[0]&&o.orderItems[0].name)||o.service||''),
+    onHold:!!o.onHold,
+    updatedAt:new Date().toISOString()
+  };
+}
+async function _trackingUpdatesFor(key){
+  const upd={};
+  const o=orders[key];
+  let prev=null;try{prev=(await firebase.database().ref('trackingIndex/'+key).get()).val();}catch(e){}
+  const active=!!(o&&o.currentDept!=='done'&&!o.cancelled);
+  const tid=o?_trackingId(o,key):null;
+  const ph=o?await _phoneHash(o.phone):null;
+  if(prev&&prev.tid&&(!active||prev.tid!==tid))upd['publicTracking/'+prev.tid]=null;
+  if(prev&&prev.tid&&prev.phoneHash&&(!active||prev.phoneHash!==ph||prev.tid!==tid))upd[`publicTrackingByPhone/${prev.phoneHash}/${prev.tid}`]=null;
+  if(active){
+    upd['publicTracking/'+tid]=_publicTrackingRecord(key,o);
+    if(ph)upd[`publicTrackingByPhone/${ph}/${tid}`]=true;
+    upd['trackingIndex/'+key]={tid,phoneHash:ph||null};
+  }else if(prev){upd['trackingIndex/'+key]=null;}
+  return upd;
+}
+async function _flushTrackingSync(){
+  const keys=[..._trackingQueue];_trackingQueue.clear();
+  const upd={};
+  for(const k of keys){try{Object.assign(upd,await _trackingUpdatesFor(k));}catch(e){console.warn('tracking projection failed for',k,e);}}
+  if(Object.keys(upd).length){try{await firebase.database().ref().update(upd);}catch(e){console.warn('tracking projection write failed',e);}}
+}
+
+// ============================================================
+// STAFF DIRECTORY + LOCAL CACHE
+// ============================================================
+async function syncUsers(){
+  try{USERS=(await fbGet('users'))||{};}
+  catch(e){
+    // Fail closed: an unreadable directory just means nobody resolves.
+    console.warn('users directory unavailable',e);
+    USERS=USERS||{};
+  }
+}
+// The signed-in member's own directory entry + staff record, so a refresh
+// can paint instantly before the network answers. Contains no secrets.
 function _saveMyUserCache(uname){
-  try{if(USERS[uname])sessionStorage.setItem('rawaee_my_user_'+uname,JSON.stringify(USERS[uname]));}catch(e){}
+  try{
+    if(USERS[uname])sessionStorage.setItem('rawaee_my_user_'+uname,JSON.stringify(USERS[uname]));
+    if(myStaff)sessionStorage.setItem('rawaee_my_staff',JSON.stringify(myStaff));
+  }catch(e){}
 }
 function _restoreMyUserCache(uname){
   try{const raw=sessionStorage.getItem('rawaee_my_user_'+uname);return raw?JSON.parse(raw):null;}catch(e){return null;}
 }
-// Cold-load instant paint: the very first render after a page refresh/new
-// tab used to block on a full fetch of every dataset before showing
-// anything but a spinner. Session-scoped (cleared when the tab closes, so
-// nothing lingers long-term) — good enough to skip that wait by painting
-// last-known data immediately while loadData() refreshes in the background.
-// The FULL USERS table is deliberately never cached this way (every other
-// account's password hash) — only re-fetched via syncUsers() — only the
-// signed-in user's own single record is, via _saveMyUserCache() above.
-const _DATA_CACHE_KEY='rawaee_data_cache_v1';
-function _saveDataCache(){
-  try{
-    sessionStorage.setItem(_DATA_CACHE_KEY,JSON.stringify({orders,clients,submittedRequests,chats,standaloneQuotes,warranties,teamChat,govRecords,urgentRequests,tasksData,eventNotifs}));
-  }catch(e){/* quota exceeded or unavailable — just skip caching, nothing breaks */}
+function _restoreMyStaffCache(){
+  try{const raw=sessionStorage.getItem('rawaee_my_staff');return raw?JSON.parse(raw):null;}catch(e){return null;}
 }
-function _restoreDataCache(){
+// Cold-load instant paint from IndexedDB (no 5 MB sessionStorage quota — the
+// old cache silently failed once the data outgrew it, which is why every
+// refresh fell back to the slow full-screen "جاري التحميل..." path). Keyed by
+// the signed-in uid and wiped on logout or whenever the page opens with no
+// signed-in session, so it never outlives the browser session it belongs to.
+const _IDB_NAME='rawaee-cache',_IDB_STORE='kv',_DATA_CACHE_KEY='rawaee_data_cache_v2';
+function _idb(){return new Promise((res,rej)=>{const r=indexedDB.open(_IDB_NAME,1);r.onupgradeneeded=()=>r.result.createObjectStore(_IDB_STORE);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function _idbOp(mode,fn){const db=await _idb();return new Promise((res,rej)=>{const tx=db.transaction(_IDB_STORE,mode);const st=tx.objectStore(_IDB_STORE);const req=fn(st);tx.oncomplete=()=>{db.close();res(req&&req.result);};tx.onerror=()=>{db.close();rej(tx.error);};});}
+let _cacheTimer=null;
+function _saveDataCacheSoon(){clearTimeout(_cacheTimer);_cacheTimer=setTimeout(_saveDataCache,2000);}
+async function _saveDataCache(){
   try{
-    const raw=sessionStorage.getItem(_DATA_CACHE_KEY);
-    if(!raw)return false;
-    const d=JSON.parse(raw);
+    const u=firebase.auth().currentUser;if(!u||!myStaff)return;
+    await _idbOp('readwrite',st=>st.put({uid:u.uid,savedAt:Date.now(),staff:myStaff,data:{orders,clients,submittedRequests,chats,standaloneQuotes,warranties,teamChat,govRecords,urgentRequests,tasksData,eventNotifs,USERS}},_DATA_CACHE_KEY));
+  }catch(e){/* private mode / storage blocked — caching is best-effort */}
+}
+async function _restoreDataCache(uid){
+  try{
+    const c=await _idbOp('readonly',st=>st.get(_DATA_CACHE_KEY));
+    if(!c||c.uid!==uid||!c.data)return null;
+    const d=c.data;
     orders=d.orders||{};clients=d.clients||{};submittedRequests=d.submittedRequests||{};chats=d.chats||{};
     standaloneQuotes=d.standaloneQuotes||{};warranties=d.warranties||{};teamChat=d.teamChat||{};
     govRecords=d.govRecords||{};urgentRequests=d.urgentRequests||{};tasksData=d.tasksData||{};eventNotifs=d.eventNotifs||{};
-    return true;
-  }catch(e){return false;}
+    USERS=d.USERS||{};
+    return c;
+  }catch(e){return null;}
 }
-async function loadData(){
-  // Stamped unconditionally on every call (poll, nav, post-mutation refresh,
-  // login) — nav()'s own throttle reads this to skip a redundant re-fetch
-  // when the in-memory data was already refreshed moments ago from any
-  // source, not just its own previous call.
-  window._lastDataLoadAt=Date.now();
-  // Essential vs. auxiliary data, split deliberately:
-  //   - Essential: orders (+ clients, the current user's orderSeen map, and
-  //     the staff directory via syncUsers()). These are the records the
-  //     whole app is built around. A transient failure here keeps the
-  //     last-known value instead of being reset to {} (same resilience as
-  //     before), but only a failed ORDERS fetch is worth interrupting the
-  //     user for — that's the one signal that the page may be showing
-  //     meaningfully stale data.
-  //   - Auxiliary/secondary: eventNotifs, tasks, govRecords, urgentRequests,
-  //     warranties, team_chat, submittedRequests, chats, standalone_quotes.
-  //     Each of these is an additive feature whose Firebase path may not
-  //     exist in every deployment's database rules yet (added after those
-  //     rules were last configured), or may be scoped away from certain
-  //     roles/anonymous sessions. A 401/404/permission error on any ONE of
-  //     them must recover silently (fall back to {}, log a console warning)
-  //     and must NEVER flip anyFailed or trigger the generic "⚠️ تعذر تحديث
-  //     بعض البيانات..." banner — that banner exists to warn about orders
-  //     itself, not to alarm users over a feature they may not even have
-  //     enabled server-side.
-  const essential=[
-    ['orders',v=>orders=v],
-    ['clients',v=>clients=v],
-  ];
-  // cu is still null on the very first loadData() call (doLogin awaits it
-  // BEFORE calling enterApp(), which is what actually sets cu) — that
-  // first-load case is handled separately by enterApp() fetching
-  // orderSeen/{uname} directly before its first render. Every subsequent
-  // call (the 60s poll, explicit refreshes after mutations) has cu set and
-  // keeps this in sync with what other devices/sessions have marked seen.
-  if(cu&&cu._uname){essential.push(['orderSeen/'+cu._uname,v=>orderSeenMap=v]);essential.push(['chatSeen/'+cu._uname,v=>chatSeenMap=v]);}
-  // Every fbGet() call below (essential and auxiliary alike) goes through
-  // fbReq(), which already awaits window._fbAuthReady and attaches a valid
-  // ID token before firing — see fbReq() and the _fbAuthReady safety-net
-  // above. That's what keeps a background refresh from racing anonymous
-  // auth and getting spurious permission errors.
-  const results=await Promise.all(essential.map(([path])=>fbGet(path).then(v=>({ok:true,v})).catch(()=>({ok:false}))));
-  let anyFailed=false;
-  results.forEach((r,i)=>{
-    const[path,assign]=essential[i];
-    if(r.ok){assign((r.v&&typeof r.v==='object')?r.v:{});}
-    else if(path==='orders'){anyFailed=true;}
-  });
-  // Staff directory: syncUsers() already wraps its own fbGet('users') in a
-  // try/catch and falls back to INITIAL_USERS internally on failure, so it
-  // never throws and never needs to participate in anyFailed — it's called
-  // here so the directory also refreshes on the 60s poll, not just at login.
-  await syncUsers();
-  const aux=[
-    ['eventNotifs',v=>eventNotifs=v],
-    ['tasks',v=>tasksData=v],
-    ['govRecords',v=>govRecords=v],
-    ['urgentRequests',v=>urgentRequests=v],
-    ['warranties',v=>warranties=v],
-    ['team_chat',v=>teamChat=v],
-    ['requests',v=>submittedRequests=v],
-    ['chats',v=>chats=v],
-    ['standalone_quotes',v=>standaloneQuotes=v],
-    ['tickerAnnouncements',v=>tickerAnnouncementsData=v],
-    ['orderPresets',v=>orderPresets=v],
-    ['workloadSettings',v=>workloadSettings=v||{}],
-    ['instantTasks',v=>instantTasks=v],
-  ];
-  await Promise.all(aux.map(async([path,assign])=>{
-    try{assign((await fbGet(path))||{});}
-    catch(e){console.warn(`${path} fetch failed (non-fatal — check Firebase rules allow this path)`,e);}
+async function _clearDataCache(){try{await _idbOp('readwrite',st=>st.delete(_DATA_CACHE_KEY));}catch(e){}}
+
+// ============================================================
+// LIVE SYNC — replaces the old 8-second full-database poll.
+// Each tree is downloaded ONCE when the app opens; after that Firebase pushes
+// only the records that actually change over the websocket. The two trees
+// that grow forever (notifications, team chat) are capped to their newest
+// entries. loadData() keeps its old name so the ~80 existing
+// `await loadData()` call sites keep working, but it no longer touches the
+// network — it just waits for the first sync and refreshes badges.
+// ============================================================
+const _LIVE_TREES=[
+  ['clients',v=>clients=v],
+  ['users',v=>USERS=v],
+  ['eventNotifs',v=>eventNotifs=v,{last:400}],
+  ['tasks',v=>tasksData=v],
+  ['govRecords',v=>govRecords=v],
+  ['urgentRequests',v=>urgentRequests=v],
+  ['warranties',v=>warranties=v],
+  ['team_chat',v=>teamChat=v,{last:300}],
+  ['requests',v=>submittedRequests=v],
+  ['chats',v=>chats=v],
+  ['standalone_quotes',v=>standaloneQuotes=v],
+  ['tickerAnnouncements',v=>tickerAnnouncementsData=v],
+  ['orderPresets',v=>orderPresets=v],
+  ['workloadSettings',v=>workloadSettings=v||{}],
+  ['instantTasks',v=>instantTasks=v],
+];
+let _liveReadyPromise=null,_seenListenersFor=null,_ordersLoadFailed=false;
+function _startLiveSync(){
+  if(_liveReadyPromise)return _liveReadyPromise;
+  const db=firebase.database();
+  const waits=[];
+  // orders: child events, so a change to one order costs one order's worth
+  // of bandwidth and parsing — never the whole multi-megabyte tree again.
+  waits.push(new Promise(res=>{
+    const ref=db.ref('orders');
+    let ready=false;
+    const changed=()=>{if(ready)_liveChanged('orders');};
+    ref.on('child_added',s=>{orders[s.key]=s.val();changed();},err=>{console.warn('orders sync failed',err);_ordersLoadFailed=true;});
+    ref.on('child_changed',s=>{orders[s.key]=s.val();changed();});
+    ref.on('child_removed',s=>{delete orders[s.key];changed();});
+    // Resolves after every initial child_added has fired; also drops any
+    // stale entries the cold-start cache painted that no longer exist.
+    ref.once('value').then(s=>{
+      const live=s.val()||{};
+      Object.keys(orders).forEach(k=>{if(!(k in live))delete orders[k];});
+      ready=true;res();
+    },err=>{console.warn('orders initial load failed',err);_ordersLoadFailed=true;ready=true;res();});
   }));
+  for(const[path,assign,opt]of _LIVE_TREES){
+    let q=db.ref(path);
+    if(opt&&opt.last)q=q.orderByKey().limitToLast(opt.last);
+    waits.push(new Promise(res=>{
+      let first=true;
+      q.on('value',s=>{assign(s.val()||{});if(first){first=false;res();}else _liveChanged(path);},
+        err=>{console.warn(`${path} live sync unavailable (non-fatal)`,err);if(first){first=false;res();}});
+    }));
+  }
+  const seen=_attachSeenListeners();if(seen)waits.push(seen);
+  _liveReadyPromise=Promise.race([Promise.all(waits),new Promise(r=>setTimeout(r,_DB_TIMEOUT_MS))]);
+  return _liveReadyPromise;
+}
+function _attachSeenListeners(){
+  const u=(myStaff&&myStaff.uname)||(cu&&cu._uname);
+  if(!u||_seenListenersFor===u)return null;
+  _seenListenersFor=u;
+  const db=firebase.database();
+  const one=(path,assign,tag)=>new Promise(res=>{let first=true;db.ref(path).on('value',s=>{assign(s.val()||{});if(first){first=false;res();}else _liveChanged(tag);},()=>{if(first){first=false;res();}});});
+  return Promise.all([
+    one('orderSeen/'+u,v=>orderSeenMap=v,'orderSeen'),
+    one('chatSeen/'+u,v=>chatSeenMap=v,'chatSeen')
+  ]);
+}
+let _liveTimer=null;const _liveDirty=new Set();
+function _liveChanged(path){_liveDirty.add(path);clearTimeout(_liveTimer);_liveTimer=setTimeout(_applyLiveChanges,250);}
+function _applyLiveChanges(){
+  const dirty=new Set(_liveDirty);_liveDirty.clear();
+  if(!cu)return;
+  _postProcessData();
+  try{renderStarTicker();}catch(e){}
+  const snap=_ordersSignature();
+  if(snap!==window._lastOrdersSnap){window._lastOrdersSnap=snap;refreshCurrentPage();}
+  if(document.getElementById('notif-modal')?.classList.contains('open'))renderNotifPanelBody();
+  if(dirty.has('team_chat')&&_curPage==='teamchat'&&!document.activeElement?.closest?.('#team-chat-msgs'))loadAndRenderTeamChat();
+  _saveDataCacheSoon();
+}
+function _postProcessData(){
+  if(!cu)return; // badges/alerts are per-user; enterApp() runs this once cu exists
   try{
     updateNotifBell();updateRequestsBadgeSidebar();updateTeamChatBadge();updatePrepBadgeSidebar();updateWfBadgeSidebar();updateInstantTasksBadgeSidebar();
     checkForNewEventNotifsAndAlert();
     checkNewAssignments();
     checkNewEventNotifs();
     cleanExpiredWarranties();
-  }catch(e){console.error('loadData post-processing failed',e);}
-  if(anyFailed)toast('⚠️ تعذر تحديث بعض البيانات، يتم عرض آخر نسخة محفوظة');
-  _saveDataCache();
+  }catch(e){console.error('post-processing failed',e);}
+}
+async function loadData(){
+  window._lastDataLoadAt=Date.now();
+  await _startLiveSync();
+  const seen=_attachSeenListeners();if(seen)await seen;
+  _postProcessData();
+  if(_ordersLoadFailed){_ordersLoadFailed=false;toast('⚠️ تعذر تحميل الطلبات، يتم عرض آخر نسخة محفوظة');}
+  _saveDataCacheSoon();
 }
 // ============================================================
 // NOTIFICATION SOUND (new-assignment beep)
@@ -3091,80 +3124,52 @@ function checkNewEventNotifs(){
 // STARTUP
 // ============================================================
 window.addEventListener('load',async()=>{
-  // Session-only auth: a leftover localStorage token from before this change
-  // (or from a device that never closed its browser) must never auto-login —
-  // only sessionStorage (cleared on browser/tab close) is a valid source now.
-  localStorage.removeItem(SESSION_KEY);
-  const sess=sessionStorage.getItem(SESSION_KEY);
-  let s=null;
-  if(sess){try{s=JSON.parse(sess);}catch(e){s=null;}}
-  // True instant paint, no loading overlay at all: a sessionStorage token
-  // only ever exists in this tab after a real login already succeeded here,
-  // and a same-tab data cache means this isn't the first load since then —
-  // so there is nothing left to prove before painting. The previous version
-  // still called showSaving('جاري التحميل...') and awaited syncUsers()'s own
-  // network round-trip BEFORE ever reaching the cache-restore branch, so
-  // every single refresh paid for a real network stall behind a full-screen
-  // overlay — visually indistinguishable from being logged out and signing
-  // back in, even though the session itself was still perfectly valid.
-  // Re-validate for real in the background instead, and only disrupt the
-  // now-rendered app (reload to the login screen) if that genuinely fails —
-  // e.g. the account was disabled or its password changed elsewhere.
-  // The fast path additionally requires a cached copy of THIS user's own
-  // USERS record (see _saveMyUserCache) — without one, enterApp(s.uname)
-  // would run against USERS[s.uname]===undefined and throw; falling
-  // through to the normal, syncUsers()-first path below is always safe,
-  // just not instant, so that's exactly what happens the one time this
-  // cache doesn't exist yet (first login ever in this tab). _restoreDataCache()
-  // is called unconditionally (never short-circuited away) since it has
-  // its own needed side effect of populating orders/clients/etc.
-  if(s&&s.uname){
-    const hasDataCache=_restoreDataCache();
-    if(hasDataCache){
-      if(!USERS[s.uname]){
-        const cachedMe=_restoreMyUserCache(s.uname);
-        if(cachedMe)USERS[s.uname]=cachedMe;
-      }
-      if(USERS[s.uname]){
-        enterApp(s.uname);
+  // Old hash-token sessions are never honoured again — just clean them up.
+  try{localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);}catch(e){}
+  const user=await window._fbAuthReady;
+  if(user&&!user.isAnonymous){
+    // Instant paint: same-tab data cache + own staff record → render now,
+    // re-validate the staff record against the server in the background,
+    // and only kick back to the login screen if that genuinely fails.
+    const cachedStaff=_restoreMyStaffCache();
+    const cache=cachedStaff?await _restoreDataCache(user.uid):null;
+    if(cache&&cachedStaff&&cachedStaff.uname){
+      myStaff=cachedStaff;
+      if(!USERS[cachedStaff.uname]){const me=_restoreMyUserCache(cachedStaff.uname);if(me)USERS[cachedStaff.uname]=me;}
+      if(USERS[cachedStaff.uname]){
+        enterApp(cachedStaff.uname);
         (async()=>{
-          try{
-            await syncUsers();
-            const rec=USERS[s.uname];
-            const stillValid=rec&&s.tok&&(isHashedPass(rec.pass)?s.tok===rec.pass:s.tok===await makeSessionToken(s.uname,rec.pass));
-            if(!stillValid){localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);location.reload();return;}
-            _saveMyUserCache(s.uname);
-            await loadData();refreshCurrentPage();
-          }catch(e){}
-        })();
+          const st=await _loadStaffRecord(user);
+          if(!st||st.uname!==cachedStaff.uname){await logout();return;}
+          myStaff=st;_saveMyUserCache(st.uname);
+          await loadData();_applyLiveChanges();
+          if(st.mustChangePassword)openChangePassword(true);
+        })().catch(e=>console.warn('background session check failed',e));
         return;
       }
     }
-  }
-  showSaving('جاري التحميل...');
-  try{
-    await syncUsers();
-    if(s&&s.uname){
-      try{
-        const rec=USERS[s.uname];
-        // rec.pass is a hash post-migration, so the stored token can be compared to it
-        // directly; a not-yet-migrated legacy account still needs one re-derivation.
-        const stillValid=rec&&s.tok&&(isHashedPass(rec.pass)?s.tok===rec.pass:s.tok===await makeSessionToken(s.uname,rec.pass));
-        if(stillValid){
-          _saveMyUserCache(s.uname);
-          await loadData();hideSaving();enterApp(s.uname);return;
+    showSaving('جاري التحميل...');
+    try{
+      const st=await _loadStaffRecord(user);
+      if(st){
+        myStaff=st;
+        await syncUsers();
+        await loadData();
+        if(USERS[st.uname]){
+          _saveMyUserCache(st.uname);
+          hideSaving();
+          await enterApp(st.uname);
+          if(st.mustChangePassword)openChangePassword(true);
+          return;
         }
-      }catch(e){}
-      localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);
+      }
+      await firebase.auth().signOut();
+    }catch(e){
+      // Never leave "جاري التحميل..." up forever — fall through to login.
+      console.warn('startup load failed, falling back to login screen',e);
     }
-  }catch(e){
-    // fbReq() already retries an expired/invalid session token once by
-    // itself (silent re-auth + retry) before ever throwing — reaching here
-    // means that genuinely failed. Falling through to the normal login
-    // screen below, instead of leaving "جاري التحميل..." on screen forever
-    // with nothing to click, is what actually matters: the user can just
-    // try signing in again rather than being stuck on a dead loading state.
-    console.warn('startup load failed, falling back to login screen',e);
+  }else{
+    await _clearDataCache();
   }
   hideSaving();
   document.getElementById('ls').style.display='block';
@@ -3337,7 +3342,7 @@ function openNotifPanel(){
 // UTILS
 // ============================================================
 function toast(m){const t=document.getElementById('toast');if(!t){console.warn('toast:',m);return;}t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),4000);}
-function closeModal(id){const el=document.getElementById(id);if(el)el.classList.remove('open');}
+function closeModal(id){const el=document.getElementById(id);if(!el)return;if(id==='change-pass-modal'&&el.dataset.forced==='1')return;el.classList.remove('open');}
 function openModal(id){const el=document.getElementById(id);if(el)el.classList.add('open');}
 // Click-outside-to-close: every modal in the app is a `.modal-overlay` with a
 // `.modal-box` child holding the actual content — a click that lands on the
@@ -3902,13 +3907,14 @@ const CLOUDINARY_UPLOAD_PRESET='rawaee_unsigned';
 // less data than the full-resolution source. Anything not hosted on
 // Cloudinary (Google Drive links, legacy base64 data URIs) is returned
 // untouched — no transformation is possible or needed there.
+// Returns an attribute-safe URL (allow-listed by safeUrl and HTML-escaped) —
+// every caller drops it straight into an <img src="...">.
 function cloudinaryThumb(url,width=200){
-  if(!url||typeof url!=='string'||!url.includes('res.cloudinary.com'))return url;
-  const marker='/upload/';
-  const idx=url.indexOf(marker);
-  if(idx===-1)return url;
-  const insertAt=idx+marker.length;
-  return url.slice(0,insertAt)+`w_${width},q_auto,f_auto/`+url.slice(insertAt);
+  if(!url||typeof url!=='string')return'';
+  let out=url;
+  const idx=url.includes('res.cloudinary.com')?url.indexOf('/upload/'):-1;
+  if(idx!==-1){const insertAt=idx+8;out=url.slice(0,insertAt)+`w_${width},q_auto,f_auto/`+url.slice(insertAt);}
+  return esc(safeUrl(out));
 }
 // XHR instead of fetch() specifically because fetch has no upload-progress
 // event — xhr.upload.onprogress is the only way in a browser to get a real,
@@ -4044,7 +4050,17 @@ const TOKEN_FETCH_MAX_RETRIES=3;
 //    user for ~3x the timeout before showing them the real error.
 async function _fetchGoogleAccessTokenOnce(){
   let resp;
-  try{resp=await fetchWithTimeout(DRIVE_PROXY_URL);}
+  // The proxy hands out a Google Drive access token, so it must only do that
+  // for a signed-in staff member: send this user's Firebase ID token and let
+  // the proxy verify it (see drive-proxy/api/token.js). If an older proxy
+  // without CORS support for the Authorization header is still deployed, the
+  // preflight fails with a TypeError — retry once without it so uploads keep
+  // working until the hardened proxy is deployed.
+  let idTok=null;try{const u=firebase.auth().currentUser;if(u)idTok=await u.getIdToken();}catch(e){}
+  try{
+    try{resp=await fetchWithTimeout(DRIVE_PROXY_URL,idTok?{headers:{Authorization:'Bearer '+idTok}}:{});}
+    catch(e){if(idTok&&e&&e.name==='TypeError')resp=await fetchWithTimeout(DRIVE_PROXY_URL);else throw e;}
+  }
   catch(e){
     const err=new Error(e.name==='AbortError'?'⚠️ خادم رفع الملفات (rawaee-drive-proxy) لا يستجيب، حاول مجدداً.':'⚠️ تعذر الاتصال بخادم رفع الملفات (rawaee-drive-proxy)، تحقق من الإنترنت أو من أن الخادم يعمل.');
     err.retryable=true;
@@ -4428,7 +4444,7 @@ function isValidSaudiPhone(v){return /^05\d{8}$/.test(normalizeSaudiPhone(v));}
 function orderDateTime(o){
   if(!o)return'—';
   const t=o.createdAt?new Date(o.createdAt).toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'}):'';
-  return`${o.date||'—'}${t?' · '+t:''}`;
+  return`${esc(o.date||'—')}${t?' · '+t:''}`;
 }
 // o.deadline is stored as a datetime-local value (date + time), but was only ever
 // surfaced through deadlineBadge()'s relative countdown ("خلال 3 ساعات"), which goes
@@ -4717,7 +4733,9 @@ async function nav(p,skipHistory=false){
   // already in memory — only actually worth re-fetching when the in-memory
   // data might genuinely be stale (first load, or it's been a while since
   // the last refresh from any source).
-  const _dataIsFresh=window._lastDataLoadAt&&(Date.now()-window._lastDataLoadAt<4000);
+  // Live listeners keep in-memory data current, so once they're running a
+  // navigation never needs to refetch and rebuild the page a second time.
+  const _dataIsFresh=!!_liveReadyPromise||(window._lastDataLoadAt&&(Date.now()-window._lastDataLoadAt<4000));
   if(!_navBusy&&!_dataIsFresh){_navBusy=true;try{await loadData();}catch(e){}if(p!=='add'&&p!=='request'&&p!=='quote'){_buildPage(p);_applyScrollRestore();}_navBusy=false;}
   // Clear the one-shot KPI-card filter (see renderWfListView) once this ENTIRE
   // navigation — including the post-loadData re-render above — has finished,
@@ -8440,7 +8458,7 @@ function buildDeptStagePage(){
       <td style="font-weight:800;">${o.totalAmount?fmtMoney(Number(o.totalAmount))+' ر.س':'—'}</td>
       <td style="font-size:12px;">${esc(o.service||'—')}</td>
       <td style="font-size:12px;">${esc(o.createdBy||'—')}</td>
-      <td style="font-size:11px;">${o.date||'—'}</td>
+      <td style="font-size:11px;">${esc(o.date||'—')}</td>
       <td style="width:110px;" onclick="event.stopPropagation()"><button class="btn btn-out btn-xs" onclick="openOrderTimelineView('${o._key}')" title="عرض تفصيل مدة كل مرحلة"><i class="ti ti-hourglass"></i> مدة المراحل</button></td>
     </tr>`).join('');
     const thead=`${canDelete?'<th style="width:150px;">إجراءات</th>':''}<th style="width:80px">رقم الطلب</th><th>العميل</th><th style="width:100px">المبلغ</th><th>الخدمة</th><th style="width:120px">منشئ الطلب</th><th style="width:90px">التاريخ</th><th style="width:110px">المدة الزمنية</th>`;
@@ -9460,7 +9478,7 @@ function buildMaintReqRows(warrantyOnly){
     <td><strong>${esc(o.client||'—')}</strong></td>
     <td style="font-size:12px;max-width:260px;">${esc(o.notes||'—')}${o.attachmentFile?` ${fileLinkHtml(o.attachmentFileName||'ملف',o.attachmentFile)}`:''}</td>
     <td>${o.currentDept==='done'?'<span class="badge b-done">تم الحل</span>':'<span class="badge" style="background:#FFEDD5;color:#9A3412;">قيد المعالجة</span>'}</td>
-    <td style="font-size:11px;">${o.date||'—'}</td>
+    <td style="font-size:11px;">${esc(o.date||'—')}</td>
   </tr>`).join('');
 }
 async function _createMaintenanceOrder(prefix,warrantyRequested){
@@ -9643,7 +9661,7 @@ function buildUrgentPage(){
       </div>
       <div class="page-header" style="margin-top:18px;"><div class="ptitle" style="font-size:14px;"><i class="ti ti-history"></i> تمت معالجتها (${done.length})</div></div>
       <div class="card"><div class="tbl-wrap"><table><thead><tr><th>العميل</th><th>مختصر الأعمال</th><th style="width:110px">عولجت بواسطة</th><th style="width:90px">التاريخ</th></tr></thead>
-      <tbody>${done.length?done.map(r=>`<tr><td><strong>${esc(r.client||'—')}</strong></td><td style="font-size:11.5px;">${esc(r.workDesc||'—')}</td><td style="font-size:11px;">${r.processedBy||'—'}</td><td style="font-size:11px;">${(r.date||'').slice(0,10)}</td></tr>`).join(''):'<tr><td colspan="4" style="text-align:center;padding:18px;color:var(--text-3)">لا يوجد سجل بعد</td></tr>'}</tbody></table></div></div>`;
+      <tbody>${done.length?done.map(r=>`<tr><td><strong>${esc(r.client||'—')}</strong></td><td style="font-size:11.5px;">${esc(r.workDesc||'—')}</td><td style="font-size:11px;">${esc(r.processedBy||'—')}</td><td style="font-size:11px;">${(r.date||'').slice(0,10)}</td></tr>`).join(''):'<tr><td colspan="4" style="text-align:center;padding:18px;color:var(--text-3)">لا يوجد سجل بعد</td></tr>'}</tbody></table></div></div>`;
     return;
   }
   const mine=arr.filter(r=>r.createdByUname===cu._uname);
@@ -10139,7 +10157,7 @@ function renderQuoteLines(){
     <input type="text" inputmode="decimal" id="q-line-notax-${l.id}" placeholder="السعر غير شامل الضريبة" value="${l.p}" oninput="updateQuoteLine('${l.id}','p',this.value)" min="0" onfocus="this.select()"/>
     <input type="text" inputmode="decimal" id="q-line-wtax-${l.id}" placeholder="السعر شامل الضريبة" value="${fmtMoney((l.p*1.15))}" oninput="updateQuoteLineFromTax('${l.id}',this.value)" min="0" onfocus="this.select()"/>
     <div id="q-line-total-${l.id}" style="display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--maroon);background:var(--surface-2);border:1.5px solid var(--border);border-radius:8px;padding:8px 6px;text-align:center;">${fmtMoney(quoteLinePreVatTotal(l,showMeters)*1.15)}</div>
-    ${l.img?`<div title="اضغط لتكبير الصورة" style="position:relative;cursor:zoom-in;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--bg);flex-shrink:0;" onclick="openChatImageLightbox('${l.img}','${encodeURIComponent((l.lbl||'صورة البند')+'.jpg')}')">
+    ${l.img?`<div title="اضغط لتكبير الصورة" style="position:relative;cursor:zoom-in;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--bg);flex-shrink:0;" onclick="openChatImageLightbox(${jsAttr(safeUrl(l.img))},'${encodeURIComponent((l.lbl||'صورة البند')+'.jpg')}')">
       <img src="${cloudinaryThumb(l.img,80)}" style="width:28px;height:28px;object-fit:cover;border-radius:6px;" loading="lazy"/>
       <label title="تغيير الصورة" style="position:absolute;bottom:-4px;left:-4px;width:15px;height:15px;border-radius:50%;background:var(--maroon);color:#fff;display:flex;align-items:center;justify-content:center;font-size:8px;cursor:pointer;" onclick="event.stopPropagation();"><i class="ti ti-pencil" style="font-size:7px;"></i><input type="file" accept="*/*" style="display:none" onchange="attachLineImage('${l.id}',this.files)"/></label>
     </div>`:`<label title="إرفاق صورة للبند" style="cursor:pointer;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;border:1px dashed var(--border);background:var(--bg);flex-shrink:0;transition:.12s;" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--border)'">
@@ -10203,24 +10221,22 @@ function removeQuoteLineDimension(lineId,dimId){
   if(l.dims.length)recomputeLineFromDims(l);
   renderQuoteLines();
 }
-// Quote line images are stored as a self-contained base64 data URI (via
-// FileReader) rather than routed through the external Cloudinary upload that
-// convertFileToBase64 uses for other attachments — that remote round trip was
-// the failure point behind item images going missing again after a quote was
-// saved and reopened (an upload hiccup/expired remote URL leaves nothing but
-// a broken reference), whereas a base64 string lives directly inside the
-// quote's own Firebase record and can never separately disappear.
-async function convertQuoteImageToBase64(file){
+// Quote line images now go to Cloudinary like every other image (compressed
+// to ≤1600px first) and only the short URL is stored in the quote. Embedding
+// them as base64 made /standalone_quotes ~1.4 MB of mostly image data that
+// every staff device had to download. The PDF export still embeds them —
+// html2canvas runs with useCORS and Cloudinary serves CORS headers.
+async function convertQuoteImageToBase64(file,onProgress){
   const MAX_BYTES=8*1024*1024;
   if(file.size>MAX_BYTES)throw new Error('⚠️ حجم الصورة كبير جداً (الحد الأقصى 8 ميجابايت). يرجى اختيار صورة أصغر.');
-  const raw=await _readFileAsDataUrl(file);
-  try{return await compressImage(raw,1200,0.75);}catch(e){return raw;}
+  if(!(file.type||'').startsWith('image/'))throw new Error('⚠️ يرجى اختيار ملف صورة.');
+  return await convertFileToBase64(file,undefined,onProgress);
 }
 function attachLineImage(id,files){
   if(!files||!files.length)return;
   const file=files[0];
   window._uqPendingTotalBytes=file.size;
-  runQueuedUpload(file.name,()=>convertQuoteImageToBase64(file),async b64=>{
+  runQueuedUpload(file.name,onProgress=>convertQuoteImageToBase64(file,onProgress),async b64=>{
     // Re-find the line fresh instead of trusting a closed-over reference —
     // the user is free to navigate away and back (or the calc mode/line set
     // can change) while this is still running in the background queue.
@@ -10233,7 +10249,7 @@ function handleQuoteAttachment(files){
   if(!files||!files.length)return;
   const file=files[0];
   window._uqPendingTotalBytes=file.size;
-  runQueuedUpload(file.name,()=>convertQuoteImageToBase64(file),async b64=>{
+  runQueuedUpload(file.name,onProgress=>convertQuoteImageToBase64(file,onProgress),async b64=>{
     window._quoteAttachmentB64=b64;
     window._quoteAttachmentName=file.name;
     const note=document.getElementById('q-attachment-note');
@@ -10506,7 +10522,7 @@ function renderA4Quote(data,key=''){
     const priceAfterTax=price*1.15;
     const lineTotal=quoteLinePreVatTotal(l,showMeters)*1.15;
     const imgCell=hasAnyImg?(l.img
-      ?`<td style="padding:8px;text-align:center;"><img src="${l.img}" style="width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid #EDE3D0;cursor:zoom-in;" onclick="openChatImageLightbox('${l.img}','${encodeURIComponent((l.lbl||'صورة البند')+'.jpg')}')" title="اضغط لتكبير الصورة"/></td>`
+      ?`<td style="padding:8px;text-align:center;"><img src="${esc(safeUrl(l.img))}" style="width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid #EDE3D0;cursor:zoom-in;" onclick="openChatImageLightbox(${jsAttr(safeUrl(l.img))},'${encodeURIComponent((l.lbl||'صورة البند')+'.jpg')}')" title="اضغط لتكبير الصورة"/></td>`
       :`<td style="padding:8px;text-align:center;"><div style="width:44px;height:44px;border-radius:8px;background:#F3EEE4;display:inline-flex;align-items:center;justify-content:center;"><i class="ti ti-photo" style="color:#C9A227;font-size:16px;"></i></div></td>`):'';
     return `<tr style="background:${i%2===0?'#ffffff':'#FBF8F2'};">
       ${imgCell}
@@ -10948,8 +10964,8 @@ function chatAttachmentsHtml(attachments){
   if(!attachments||!attachments.length)return'';
   return`<div class="chat-attach-grid">${attachments.map(f=>{
     if(!f||!f.data)return'';
-    if(chatIsImageFile(f))return`<div class="chat-attach-thumb" onclick="openChatImageLightbox('${f.data}','${encodeURIComponent(f.name||'صورة')}')" title="${esc(f.name||'')}"><img src="${cloudinaryThumb(f.data,160)}" loading="lazy"/></div>`;
-    if(chatIsVideoFile(f))return`<div class="chat-attach-thumb" onclick="openFilePreviewLightbox('${f.data}','${encodeURIComponent(f.name||'فيديو')}',false)" title="${esc(f.name||'')}" style="display:flex;align-items:center;justify-content:center;background:#000;"><i class="ti ti-player-play" style="color:#fff;font-size:26px;"></i></div>`;
+    if(chatIsImageFile(f))return`<div class="chat-attach-thumb" onclick="openChatImageLightbox(${jsAttr(safeUrl(f.data))},'${encodeURIComponent(f.name||'صورة')}')" title="${esc(f.name||'')}"><img src="${cloudinaryThumb(f.data,160)}" loading="lazy"/></div>`;
+    if(chatIsVideoFile(f))return`<div class="chat-attach-thumb" onclick="openFilePreviewLightbox(${jsAttr(safeUrl(f.data))},'${encodeURIComponent(f.name||'فيديو')}',false)" title="${esc(f.name||'')}" style="display:flex;align-items:center;justify-content:center;background:#000;"><i class="ti ti-player-play" style="color:#fff;font-size:26px;"></i></div>`;
     return fileLinkHtml(f.name,f.data);
   }).join('')}</div>`;
 }
@@ -11291,7 +11307,10 @@ function buildTeamChatPage(){
 async function loadAndRenderTeamChat(){
   const container=document.getElementById('team-chat-msgs');if(!container)return;
   try{
-    const freshData=await fbGet('team_chat');
+    // Served from the live team_chat listener (newest 300 messages) — no
+    // separate full-history download every time the page opens.
+    await _startLiveSync();
+    const freshData=teamChat;
     const msgs=freshData?Object.entries(freshData).map(([k,v])=>({...v,_key:k})).sort((a,b)=>new Date(a.timestamp)-new Date(b.timestamp)):[];
     teamChat=freshData||{};
     if(!msgs.length){container.innerHTML='<div style="text-align:center;color:var(--text-3);font-size:12px;padding:30px;"><i class="ti ti-messages" style="font-size:28px;display:block;margin-bottom:8px;color:var(--border)"></i>لا توجد رسائل بعد — كن أول من يشارك إنجازاً!</div>';return;}
@@ -11830,8 +11849,8 @@ function openUnpaidOrderSummary(key){
         <div style="font-size:12px;color:var(--text-3);margin-top:2px;">${esc((o.orderItems&&o.orderItems.length?o.orderItems[0].name:o.service)||'—')}</div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <span class="badge ${o.paymentStatus==='دفع جزئي'?'b-proc':'b-new'}">${o.paymentStatus||'—'}</span>
-        <span style="font-size:12px;color:var(--text-3);"><i class="ti ti-calendar"></i> ${o.date||'—'}</span>
+        <span class="badge ${o.paymentStatus==='دفع جزئي'?'b-proc':'b-new'}">${esc(o.paymentStatus||'—')}</span>
+        <span style="font-size:12px;color:var(--text-3);"><i class="ti ti-calendar"></i> ${esc(o.date||'—')}</span>
       </div>
       ${orderPaymentBreakdownHtml(o)}
       <button class="btn btn-out btn-sm" style="width:100%;justify-content:center;" onclick="openOrderPage('${key}')"><i class="ti ti-file-text"></i> عرض تفاصيل الطلب كاملة</button>
@@ -12847,8 +12866,8 @@ function buildOrderDetailsPage(){
     </div>
   </div>`:'';
   const trackingUrl=`${location.origin}${location.pathname.replace(/[^/]*$/,'tracking.html')}?id=${o.id||key}`;
-    const fromQuoteHtml=o.fromQuoteRef?`<div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:var(--radius-sm);padding:8px 14px;font-size:12px;color:#166534;margin-bottom:14px;"><i class="ti ti-receipt-2"></i> تحويل من عرض السعر: <strong>${o.fromQuoteRef}</strong></div>`:'';
-  const updateBannerHtml=o.lastItemUpdateAt?`<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:var(--radius-sm);padding:8px 14px;font-size:12px;color:#92400E;margin-bottom:14px;display:flex;align-items:center;gap:6px;"><i class="ti ti-refresh"></i> تم تحديث الطلب (${o.lastItemUpdateType==='edit'?'تعديل بند':'إضافة بند جديد'}) بواسطة <strong>${o.lastItemUpdateBy||'—'}</strong> بتاريخ ${(o.lastItemUpdateAt||'').split('T')[0]||'—'}</div>`:'';
+    const fromQuoteHtml=o.fromQuoteRef?`<div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:var(--radius-sm);padding:8px 14px;font-size:12px;color:#166534;margin-bottom:14px;"><i class="ti ti-receipt-2"></i> تحويل من عرض السعر: <strong>${esc(o.fromQuoteRef)}</strong></div>`:'';
+  const updateBannerHtml=o.lastItemUpdateAt?`<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:var(--radius-sm);padding:8px 14px;font-size:12px;color:#92400E;margin-bottom:14px;display:flex;align-items:center;gap:6px;"><i class="ti ti-refresh"></i> تم تحديث الطلب (${o.lastItemUpdateType==='edit'?'تعديل بند':'إضافة بند جديد'}) بواسطة <strong>${esc(o.lastItemUpdateBy||'—')}</strong> بتاريخ ${(o.lastItemUpdateAt||'').split('T')[0]||'—'}</div>`:'';
   const archiveBtn=(cu.type==='admin'&&!(o.isQuickTask&&o.approvedPrintFile))?`<button class="btn btn-red btn-sm" onclick="archiveOrder('${key}')"><i class="ti ti-archive"></i> إنهاء الطلب وأرشفته</button>`:'';
   const _measureBtns=(k,cl,ph)=>`
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
@@ -13074,8 +13093,8 @@ function newItemFilesPreviewHtml(){
   if(!files.length)return'';
   return `<div class="chat-attach-grid">${files.map((f,i)=>{
     if(!f||!f.data)return'';
-    const inner=chatIsImageFile(f)?`<div class="chat-attach-thumb" onclick="openChatImageLightbox('${f.data}','${encodeURIComponent(f.name||'صورة')}')" title="${esc(f.name||'')}"><img src="${cloudinaryThumb(f.data,160)}" loading="lazy"/></div>`
-      :chatIsVideoFile(f)?`<div class="chat-attach-thumb" onclick="openFilePreviewLightbox('${f.data}','${encodeURIComponent(f.name||'فيديو')}',false)" title="${esc(f.name||'')}" style="display:flex;align-items:center;justify-content:center;background:#000;"><i class="ti ti-player-play" style="color:#fff;font-size:26px;"></i></div>`
+    const inner=chatIsImageFile(f)?`<div class="chat-attach-thumb" onclick="openChatImageLightbox(${jsAttr(safeUrl(f.data))},'${encodeURIComponent(f.name||'صورة')}')" title="${esc(f.name||'')}"><img src="${cloudinaryThumb(f.data,160)}" loading="lazy"/></div>`
+      :chatIsVideoFile(f)?`<div class="chat-attach-thumb" onclick="openFilePreviewLightbox(${jsAttr(safeUrl(f.data))},'${encodeURIComponent(f.name||'فيديو')}',false)" title="${esc(f.name||'')}" style="display:flex;align-items:center;justify-content:center;background:#000;"><i class="ti ti-player-play" style="color:#fff;font-size:26px;"></i></div>`
       :fileLinkHtml(f.name,f.data);
     return `<div style="position:relative;">${inner}<button type="button" class="chat-attach-remove-btn" onclick="event.stopPropagation();removeNewItemFile(${i})" title="إزالة هذا المرفق"><i class="ti ti-x"></i></button></div>`;
   }).join('')}</div>`;
@@ -13204,24 +13223,17 @@ function openTimelineModal(key){
 // a "last resort" step should ever risk doing. Large files that fail the
 // primary (Drive/Cloudinary) path get a clear error instead of silently
 // attempting this.
-const FIREBASE_FALLBACK_MAX_BYTES=15*1024*1024;
+// Files are never stored inside the database any more. The old last-resort
+// path wrote up to 15 MB of base64 into the order record, which every
+// staff device then re-downloaded on every sync — it is what bloated
+// /orders and /standalone_quotes to multiple megabytes. A failed upload now
+// surfaces a clear, retryable error in the upload queue instead.
 async function _uploadOneFileData(file,key,onProgress){
   try{
     return{data:await convertFileToBase64(file,{order:key},onProgress),storage:'cloud'};
   }catch(primaryErr){
-    if(file.size>FIREBASE_FALLBACK_MAX_BYTES){
-      throw new Error((primaryErr&&primaryErr.message)||'⚠️ فشل رفع الملف. هذا الملف كبير جداً لحفظه كخطة احتياطية داخل قاعدة البيانات — تحقق من الإنترنت وحاول مجدداً.');
-    }
-    console.warn('الرفع الأساسي فشل، تجربة المسار الاحتياطي',primaryErr);
-    const localB64=await _readFileAsDataUrl(file);
-    if(isGDriveConfigured()){
-      try{return{data:await uploadToGDrive(localB64,file.name),storage:'gdrive'};}
-      catch(gdriveErr){
-        console.warn('المسار الاحتياطي عبر Google Drive فشل أيضاً، سيتم الحفظ داخل قاعدة البيانات كخطة أخيرة',gdriveErr);
-        return{data:localB64,storage:'firebase'};
-      }
-    }
-    return{data:localB64,storage:'firebase'};
+    console.warn('upload failed',primaryErr);
+    throw new Error((primaryErr&&primaryErr.message)||'⚠️ فشل رفع الملف — تحقق من الإنترنت وحاول مجدداً. لم يتم حفظ الملف.');
   }
 }
 // Most upload boxes only ever select one file, but a few (the design-stage
@@ -14740,7 +14752,7 @@ function renderOrderLines(){
             <i class="ti ti-plus" style="color:var(--gold)"></i> إضافة ملف
             <input type="file" accept="*/*" multiple style="display:none" onchange="attachOrderLineFile('${l.id}',this.files)"/>
           </label>
-          ${(l.files&&l.files.length)?`<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">${l.files.map((f,fi)=>`<span style="display:inline-flex;align-items:center;gap:4px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:3px 8px;font-size:10px;"><a href="${f.data}" download="${esc(f.name)}" style="color:var(--maroon);text-decoration:none;" onclick="event.preventDefault();forceDownloadFile(this.href,this.getAttribute('download'));"><i class="ti ti-download"></i> ${esc(f.name)}</a><button type="button" onclick="removeOrderLineFile('${l.id}',${fi})" style="background:none;border:none;color:#EF4444;cursor:pointer;padding:0 0 0 2px;font-size:11px;line-height:1;">×</button></span>`).join('')}</div>`:'<div style="font-size:10px;color:var(--text-3);margin-top:4px;">لا توجد مرفقات</div>'}
+          ${(l.files&&l.files.length)?`<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">${l.files.map((f,fi)=>`<span style="display:inline-flex;align-items:center;gap:4px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:3px 8px;font-size:10px;"><a href="${esc(safeUrl(f.data))}" download="${esc(f.name)}" style="color:var(--maroon);text-decoration:none;" onclick="event.preventDefault();forceDownloadFile(this.href,this.getAttribute('download'));"><i class="ti ti-download"></i> ${esc(f.name)}</a><button type="button" onclick="removeOrderLineFile('${l.id}',${fi})" style="background:none;border:none;color:#EF4444;cursor:pointer;padding:0 0 0 2px;font-size:11px;line-height:1;">×</button></span>`).join('')}</div>`:'<div style="font-size:10px;color:var(--text-3);margin-top:4px;">لا توجد مرفقات</div>'}
         </div>
         <div class="oi-grid-3">
           <div class="fg"><label>السعر غير شامل الضريبة</label><input type="text" inputmode="decimal" id="ol-price-excl-${l.id}" placeholder="0" min="0" value="${(l.priceExclVat||'').toString().replace(/"/g,'&quot;')}" oninput="updateOrderLinePriceExclVat(this,'${l.id}')" onfocus="this.select()"/></div>
@@ -15043,9 +15055,9 @@ function openCustomerProfile(nameEncoded){
     return`<tr data-items="${itemsText.toLowerCase()}" onclick="closeModal('order-modal');setTimeout(()=>openOrderPage('${o._key}','${encodeURIComponent(name)}'),50)" style="cursor:pointer;">
     <td style="text-align:right;direction:rtl;"><strong style="color:var(--maroon)">${o.id||o._key}</strong></td>
     <td style="font-size:12px;">${esc(o.service||'—')}</td>
-    <td style="font-size:11px;">${o.date||'—'}</td>
+    <td style="font-size:11px;">${esc(o.date||'—')}</td>
     <td>${o.currentDept==='done'?'<span class="badge b-done">مكتمل</span>':deptBadge(o.currentDept,o)}</td>
-    <td><span class="badge ${o.paymentStatus==='دفع جزئي'?'b-proc':'b-new'}">${o.paymentStatus||'—'}</span></td>
+    <td><span class="badge ${o.paymentStatus==='دفع جزئي'?'b-proc':'b-new'}">${esc(o.paymentStatus||'—')}</span></td>
     <td style="font-size:12px;font-weight:800;">${o.totalAmount?fmtMoney(Number(o.totalAmount))+' ر.س':'—'}</td>
   </tr>`;
   }).join('');
@@ -15166,7 +15178,7 @@ function openQuickTaskLinked(type,orderKey){
 // ============================================================
 function buildUsersPage(){
   const rows=Object.entries(USERS).map(([uname,u])=>{
-    const avatarHtml=u.photo?`<img src="${u.photo}" alt=""/>`:`<span>${u.name?u.name.charAt(0):uname.charAt(0)}</span>`;
+    const avatarHtml=u.photo?`<img src="${esc(safeUrl(u.photo))}" alt=""/>`:`<span>${u.name?u.name.charAt(0):uname.charAt(0)}</span>`;
     return`<tr>
       <td><div style="display:flex;align-items:center;gap:10px;"><div class="user-avatar-lg" style="width:36px;height:36px;font-size:13px;background:${u.color||'var(--gold)'};flex-shrink:0;">${avatarHtml}</div><div><div style="font-weight:700;">${esc(u.name)}</div><div style="font-size:10px;color:var(--text-3);">${esc(uname)}</div></div></div></td>
       <td><span class="badge" style="background:${u.color||'var(--gold)'}20;color:${u.color||'var(--maroon)'}">${u.role||ROLE_LABELS[u.type]||u.type}</span></td>
@@ -15191,7 +15203,7 @@ function openEditUser(unameEncoded){
   document.getElementById('eu-uname').value=uname;document.getElementById('eu-name').value=u.name||'';document.getElementById('eu-pass').value='';document.getElementById('eu-role').value=u.type||'follower';
   _euPhotoB64=u.photo||'';_euSelectedColor=u.color||'#10B981';
   const prev=document.getElementById('eu-avatar-preview');
-  if(u.photo){prev.innerHTML=`<img src="${u.photo}" alt=""/>`;prev.style.background='transparent';}
+  if(u.photo){prev.innerHTML=`<img src="${esc(safeUrl(u.photo))}" alt=""/>`;prev.style.background='transparent';}
   else{prev.innerHTML=`<span id="eu-avatar-initials">${u.name?u.name.charAt(0):uname.charAt(0)}</span>`;prev.style.background=u.color||'#10B981';}
   buildColorPicker('eu-color-row',u.color||'#10B981','selectEuColor');
   openModal('edit-user-modal');
@@ -15207,23 +15219,67 @@ function handleEuPhoto(input){
     prev.style.background='transparent';
   });
 }
+// A second, throwaway Firebase app instance lets an admin create another
+// person's login without signing themselves out of the main app.
+function _staffAdminAuth(){
+  if(!window._staffAdminApp){
+    window._staffAdminApp=firebase.initializeApp(firebase.app().options,'staff-admin');
+    if(window._isLocalDev)window._staffAdminApp.auth().useEmulator('http://127.0.0.1:9099',{disableWarnings:true});
+    window._staffAdminApp.auth().setPersistence(firebase.auth.Auth.Persistence.NONE).catch(()=>{});
+  }
+  return window._staffAdminApp.auth();
+}
+async function _createStaffLogin(uname,pass){
+  const a=_staffAdminAuth();
+  try{
+    const cred=await a.createUserWithEmailAndPassword(staffEmail(uname),pass);
+    return cred.user.uid;
+  }finally{try{await a.signOut();}catch(e){}}
+}
+function _staffLoginErrorMessage(err){
+  const c=(err&&err.code)||'';
+  if(c==='auth/email-already-in-use')return'⚠️ يوجد حساب دخول بهذا الاسم مسبقاً. لتعيين كلمة مرور جديدة: احذف دخوله القديم من Firebase Console ← Authentication ثم احفظ مجدداً';
+  if(c==='auth/weak-password')return`⚠️ كلمة المرور ضعيفة — ${MIN_PASSWORD_LEN} أحرف على الأقل`;
+  if(c==='auth/operation-not-allowed')return'⚠️ تسجيل الدخول بالبريد وكلمة المرور غير مفعّل في Firebase Console';
+  return(err&&err.message)||'❌ تعذر إنشاء حساب الدخول';
+}
 async function saveEditUser(){
   if(cu.type!=='admin'){toast('⚠️ إدارة الموظفين متاحة للمدير فقط');return;}
   const uname=document.getElementById('eu-uname').value;const name=document.getElementById('eu-name').value.trim();const pass=document.getElementById('eu-pass').value;const role=document.getElementById('eu-role').value;
   if(!name){toast('⚠️ يرجى إدخال الاسم');return;}
-  const upd={name,type:role,role:ROLE_LABELS[role]||role,color:_euSelectedColor||USERS[uname].color,photo:_euPhotoB64};
-  if(pass)upd.pass=await makeSessionToken(uname,pass);
+  if(pass&&pass.length<MIN_PASSWORD_LEN){toast(`⚠️ كلمة المرور ${MIN_PASSWORD_LEN} أحرف على الأقل`);return;}
+  const rec=USERS[uname]||{};
+  const upd={};
+  upd[`users/${uname}/name`]=name;upd[`users/${uname}/type`]=role;upd[`users/${uname}/role`]=ROLE_LABELS[role]||role;
+  upd[`users/${uname}/color`]=_euSelectedColor||rec.color||null;upd[`users/${uname}/photo`]=_euPhotoB64||'';
   showSaving('جاري التحديث...');
-  try{await fbPatch(`users/${uname}`,upd);await syncUsers();await loadData();hideSaving();closeModal('edit-user-modal');toast('✓ تم التحديث');buildUsersPage();}
-  catch(e){hideSaving();toast('❌ فشل التحديث، حاول مرة أخرى');}
+  try{
+    let uid=rec.uid||uname;
+    if(pass){
+      // Firebase can't set someone else's password from a browser; a fresh
+      // login is created instead (old one must be deleted in the console first).
+      const newUid=await _createStaffLogin(uname,pass);
+      if(newUid!==uid)upd[`staff/${uid}`]=null;
+      uid=newUid;
+      upd[`users/${uname}/uid`]=uid;
+      upd[`staff/${uid}`]={uname,type:role,mustChangePassword:true};
+    }else{
+      upd[`staff/${uid}/type`]=role;
+    }
+    await fbReq('','PATCH',upd);
+    hideSaving();closeModal('edit-user-modal');toast(pass?'✓ تم التحديث — سيُطلب من الموظف تغيير كلمة المرور عند الدخول':'✓ تم التحديث');buildUsersPage();
+  }catch(e){hideSaving();toast(_staffLoginErrorMessage(e));}
 }
 async function deleteUser(unameEncoded){
   const uname=safeDecodeURIComponent(unameEncoded);
   if(cu.type!=='admin'){toast('⚠️ إدارة الموظفين متاحة للمدير فقط');return;}
   if(uname===cu._uname){toast('⚠️ لا يمكنك حذف حسابك النشط');return;}
-  if(!confirm(`حذف الموظف "${uname}"؟`))return;
+  if(!confirm(`حذف الموظف "${uname}"؟ سيفقد صلاحية الدخول فوراً.`))return;
+  const uid=(USERS[uname]&&USERS[uname].uid)||uname;
   showSaving('جاري الحذف...');
-  try{await fbDelete(`users/${uname}`);await syncUsers();hideSaving();toast('تم الحذف');buildUsersPage();}
+  // Removing staff/{uid} revokes all database access immediately (rules);
+  // the leftover Firebase login can then be deleted in the console.
+  try{await fbReq('','PATCH',{[`users/${uname}`]:null,[`staff/${uid}`]:null});hideSaving();toast('تم الحذف — احذف دخوله من Firebase Console ← Authentication لإكمال التنظيف');buildUsersPage();}
   catch(e){hideSaving();toast('❌ فشل الحذف، حاول مرة أخرى');}
 }
 function openAddUser(){
@@ -15246,13 +15302,54 @@ function handleNuPhoto(input){
 }
 async function saveNewUser(){
   if(cu.type!=='admin'){toast('⚠️ إدارة الموظفين متاحة للمدير فقط');return;}
-  const uname=document.getElementById('nu-uname').value.trim().toLowerCase().replace(/\s/g,'').replace(/[.#$\[\]/<>"'&]/g,'');const name=document.getElementById('nu-name').value.trim();const pass=document.getElementById('nu-pass').value;const role=document.getElementById('nu-role').value;
+  const uname=document.getElementById('nu-uname').value.trim().toLowerCase().replace(/\s/g,'');const name=document.getElementById('nu-name').value.trim();const pass=document.getElementById('nu-pass').value;const role=document.getElementById('nu-role').value;
   if(!uname||!name||!pass){toast('⚠️ يرجى إدخال جميع البيانات');return;}
+  if(!UNAME_RE.test(uname)){toast('⚠️ اسم المستخدم: بدون مسافات أو الرموز . # $ [ ] / < > " \' & (حتى 32 حرفاً)');return;}
+  if(pass.length<MIN_PASSWORD_LEN){toast(`⚠️ كلمة المرور ${MIN_PASSWORD_LEN} أحرف على الأقل`);return;}
+  if(staffLoginId(uname).length>64){toast('⚠️ اسم المستخدم طويل جداً — اختر اسماً أقصر');return;}
   if(USERS[uname]){toast('⚠️ اسم المستخدم مستخدم بالفعل');return;}
-  const newUser={name,pass:await makeSessionToken(uname,pass),type:role,role:ROLE_LABELS[role]||role,color:_nuSelectedColor||PRESET_COLORS[0],photo:_nuPhotoB64};
   showSaving('جاري إنشاء الحساب...');
-  try{await fbPatch(`users/${uname}`,newUser);await syncUsers();hideSaving();closeModal('add-user-modal');toast('✓ تم إنشاء الحساب');buildUsersPage();}
-  catch(e){hideSaving();toast('❌ فشل إنشاء الحساب، حاول مرة أخرى');}
+  try{
+    const uid=await _createStaffLogin(uname,pass);
+    const newUser={name,type:role,role:ROLE_LABELS[role]||role,color:_nuSelectedColor||PRESET_COLORS[0],photo:_nuPhotoB64,uid};
+    await fbReq('','PATCH',{[`users/${uname}`]:newUser,[`staff/${uid}`]:{uname,type:role,mustChangePassword:true}});
+    hideSaving();closeModal('add-user-modal');toast('✓ تم إنشاء الحساب — سيُطلب من الموظف تغيير كلمة المرور عند أول دخول');buildUsersPage();
+  }catch(e){hideSaving();toast(_staffLoginErrorMessage(e));}
+}
+// ============================================================
+// CHANGE OWN PASSWORD (forced after migration / admin reset)
+// ============================================================
+function openChangePassword(forced){
+  const m=document.getElementById('change-pass-modal');if(!m)return;
+  ['cp-current','cp-new','cp-confirm'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('cp-forced-note').style.display=forced?'block':'none';
+  document.getElementById('cp-close').style.display=forced?'none':'';
+  m.dataset.forced=forced?'1':'';
+  openModal('change-pass-modal');
+}
+async function submitChangePassword(){
+  const cur=document.getElementById('cp-current').value;
+  const nw=document.getElementById('cp-new').value;
+  const cf=document.getElementById('cp-confirm').value;
+  const user=firebase.auth().currentUser;
+  if(!user){toast('⚠️ انتهت الجلسة — سجّل الدخول مجدداً');return;}
+  if(!cur||!nw){toast('⚠️ أدخل كلمة المرور الحالية والجديدة');return;}
+  if(nw.length<MIN_PASSWORD_LEN){toast(`⚠️ كلمة المرور الجديدة ${MIN_PASSWORD_LEN} أحرف على الأقل`);return;}
+  if(nw!==cf){toast('⚠️ تأكيد كلمة المرور غير مطابق');return;}
+  if(nw===cur){toast('⚠️ اختر كلمة مرور مختلفة عن الحالية');return;}
+  showSaving('جاري تغيير كلمة المرور...');
+  try{
+    await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email,cur));
+    await user.updatePassword(nw);
+    if(myStaff&&myStaff.mustChangePassword){
+      await fbPatch('staff/'+user.uid,{mustChangePassword:false});
+      myStaff={...myStaff,mustChangePassword:false};_saveMyUserCache(cu._uname);
+    }
+    hideSaving();
+    const m=document.getElementById('change-pass-modal');if(m)m.dataset.forced='';
+    closeModal('change-pass-modal');
+    toast('✓ تم تغيير كلمة المرور');
+  }catch(e){hideSaving();toast(e&&e.code==='auth/invalid-credential'||e&&e.code==='auth/wrong-password'?'⚠️ كلمة المرور الحالية غير صحيحة':_authErrorMessage(e));}
 }
 // ============================================================
 // EXCEL EXPORT
@@ -15276,7 +15373,7 @@ async function exportExcel(){
 function buildRequestPage(){
   window.reqFileB64='';window.reqFileName='';
   const unpaidOrders=ordersArr().filter(o=>o.createdByUname===cu._uname&&o.paymentStatus!=='تم الدفع');
-  const orderOptions=unpaidOrders.map(o=>`<option value="${o._key}">${o.id||o._key} — ${esc(o.client)} (${o.paymentStatus||'بدون حالة'})</option>`).join('');
+  const orderOptions=unpaidOrders.map(o=>`<option value="${o._key}">${o.id||o._key} — ${esc(o.client)} (${esc(o.paymentStatus||'بدون حالة')})</option>`).join('');
   document.getElementById('request-content').innerHTML=`
     <div class="page-header"><div class="ptitle"><i class="ti ti-send"></i> رفع طلب مالي</div></div>
     <div class="card">
@@ -15367,7 +15464,7 @@ function buildMyRequestsRows(){
     </tr>
     <tr id="my-req-${k}" style="display:none;"><td colspan="5" style="padding:0;background:var(--surface-2);">
       <div style="display:flex;flex-direction:column;gap:6px;padding:10px 14px;font-size:11.5px;">
-        ${o?`<div><strong>رقم الطلب:</strong> ${o.id||r.orderKey} &nbsp; <strong>الخدمة:</strong> ${esc(o.service||'—')}</div>`:'<div style="color:var(--text-3)">لا يوجد طلب مرتبط</div>'}
+        ${o?`<div><strong>رقم الطلب:</strong> ${esc(o.id||r.orderKey)} &nbsp; <strong>الخدمة:</strong> ${esc(o.service||'—')}</div>`:'<div style="color:var(--text-3)">لا يوجد طلب مرتبط</div>'}
         <div><strong>المبلغ المدفوع في هذه الدفعة:</strong> ${fmtMoney(Number(r.amountPaid||0))} ر.س</div>
         ${o?`<div><strong>إجمالي الطلب:</strong> ${fmtMoney(Number(o.totalAmount||0))} ر.س &nbsp; <strong>المتبقي:</strong> ${fmtMoney(Number(o.remainingAmount!=null?o.remainingAmount:Math.max(0,(o.totalAmount||0)-(o.paidAmount||0))))} ر.س</div>`:''}
       </div>
@@ -15462,7 +15559,7 @@ function buildRequestsPage(){
   const statusLabel=s=>s==='pending'?'<span class="badge b-proc">بانتظار المحاسب</span>':s==='accountant_approved'?'<span class="badge b-new" style="background:#7C3AED20;color:#7C3AED">موافقة مبدئية</span>':'<span class="badge b-done">تمت</span>';
   const makeRows=(list,mode)=>list.length===0?`<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-3)">لا توجد طلبات</td></tr>`
     :list.map(r=>`<tr${mode==='done'?` onclick="togglePaymentHistoryRow('${r._key}')" style="cursor:pointer;" title="اضغط لعرض سجل الدفعات كاملاً"`:''}>
-      <td><strong>${esc(r.client||'—')}</strong>${r.orderKey&&orders[r.orderKey]?`<div style="font-size:10px;color:var(--text-3)">${orders[r.orderKey].id||r.orderKey}</div>`:''}${mode==='done'?` <i class="ti ti-chevron-down" style="font-size:11px;color:var(--text-3);"></i>`:''}</td>
+      <td><strong>${esc(r.client||'—')}</strong>${r.orderKey&&orders[r.orderKey]?`<div style="font-size:10px;color:var(--text-3)">${esc(orders[r.orderKey].id||r.orderKey)}</div>`:''}${mode==='done'?` <i class="ti ti-chevron-down" style="font-size:11px;color:var(--text-3);"></i>`:''}</td>
       <td style="font-size:11.5px;"><strong>${reqChannelsSummary(r)}</strong>${r.fileData?`<div style="margin-top:4px;">${fileLinkHtml(r.fileName||'تنزيل',r.fileData)}</div>`:''}</td>
       <td>${esc(r.createdBy||'—')}<div style="font-size:10px;color:var(--text-3)">${r.createdByRole||''}</div></td>
       <td style="font-size:11px">${r.date||'—'}</td>
@@ -15479,7 +15576,7 @@ function buildRequestsPage(){
       <td style="text-align:right;direction:rtl;"><strong style="color:var(--maroon)">${o.id||o._key}</strong></td>
       <td><strong>${esc(o.client)}</strong></td>
       <td>${esc(o.service||'—')}</td>
-      <td><span class="badge ${o.paymentStatus==='دفع جزئي'?'b-proc':'b-new'}">${o.paymentStatus||'—'}</span></td>
+      <td><span class="badge ${o.paymentStatus==='دفع جزئي'?'b-proc':'b-new'}">${esc(o.paymentStatus||'—')}</span></td>
       <td>${o.totalAmount?fmtMoney(Number(o.totalAmount))+' ر.س':'—'}</td>
     </tr>`).join('');
   // Parallel-line orders (parentOrderKey set) carry no amount of their own — the
@@ -15553,8 +15650,8 @@ function buildRevenuePage(){
     <td style="text-align:right;direction:rtl;"><strong style="color:var(--maroon)">${o.id||o._key}</strong></td>
     <td><strong style="font-size:13px;">${esc(o.client||'—')}</strong></td>
     <td style="font-size:12px;">${esc(o.service||'—')}</td>
-    <td style="font-size:11px;">${o.date||'—'}</td>
-    <td><span class="badge ${o.paymentStatus==='دفع جزئي'?'b-proc':'b-new'}">${o.paymentStatus||'—'}</span></td>
+    <td style="font-size:11px;">${esc(o.date||'—')}</td>
+    <td><span class="badge ${o.paymentStatus==='دفع جزئي'?'b-proc':'b-new'}">${esc(o.paymentStatus||'—')}</span></td>
     <td style="font-weight:800;">${o.totalAmount?fmtMoney(Number(o.totalAmount))+' ر.س':'—'}</td>
   </tr>`).join('');
   document.getElementById('revenue-content').innerHTML=`
@@ -15798,7 +15895,7 @@ function buildEmpPage(){
           ${recent.length?`<div style="border-top:1px solid var(--border-soft);padding:7px 10px 8px;">
             <div style="font-size:8px;color:var(--text-3);font-weight:800;letter-spacing:.5px;margin-bottom:4px;text-transform:uppercase;">آخر الطلبات</div>
             ${recent.map(o=>`<div onclick="${o.currentDept==='done'?'openOrderTimelineView':'openOrderStageView'}('${o._key}')" style="display:flex;align-items:center;justify-content:space-between;padding:4px 6px;border-radius:6px;cursor:pointer;margin-bottom:2px;transition:.12s;" onmouseover="this.style.background='var(--gold-soft)'" onmouseout="this.style.background=''">
-              <div style="min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span style="font-size:11px;font-weight:800;color:var(--maroon)">${o.id||o._key}</span>&nbsp;<span style="font-size:10px;color:var(--text-2)">${esc(o.client)}</span>&nbsp;<span style="font-size:9px;color:var(--text-3)">${o.date||'—'}</span></div>
+              <div style="min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span style="font-size:11px;font-weight:800;color:var(--maroon)">${o.id||o._key}</span>&nbsp;<span style="font-size:10px;color:var(--text-2)">${esc(o.client)}</span>&nbsp;<span style="font-size:9px;color:var(--text-3)">${esc(o.date||'—')}</span></div>
               <div style="display:flex;gap:4px;align-items:center;flex-shrink:0;margin-right:8px;">${deptBadge(o.currentDept,o)}&nbsp;${orderTimerBadge(o)}</div>
             </div>`).join('')}
           </div>`:''}
@@ -15859,7 +15956,7 @@ function openEmpDetail(uname){
       <span style="font-size:11px;color:var(--text-2);margin-right:8px;">${esc(o.client)}</span>
       <div style="font-size:10px;color:var(--text-3);margin-top:2px;">${esc(o.service)}</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
-        <span style="font-size:9.5px;color:var(--text-3);"><i class="ti ti-calendar-event" style="font-size:10px;"></i> الاستلام: ${o.date||'—'}</span>
+        <span style="font-size:9.5px;color:var(--text-3);"><i class="ti ti-calendar-event" style="font-size:10px;"></i> الاستلام: ${esc(o.date||'—')}</span>
         <span style="font-size:9.5px;color:${doneAt?'#059669':'var(--text-3)'};"><i class="ti ti-calendar-check" style="font-size:10px;"></i> التسليم: ${doneAt?fmtDateTime(doneAt):'—'}</span>
       </div>
       <div style="margin-top:3px;">${empStageDurationChip(o)}</div>
