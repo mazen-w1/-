@@ -2023,7 +2023,17 @@ input:focus,select:focus,textarea:focus{box-shadow:inset 0 1px 3px rgba(74,14,23
       <input type="file" id="eu-photo-input" accept="*/*" style="display:none" onchange="handleEuPhoto(this)"/>
       <div style="text-align:center;font-size:11px;color:var(--text-3);margin-top:-8px;">اضغط على الصورة لتغييرها</div>
       <div class="fg"><label>الاسم الكامل</label><input id="eu-name"/></div>
-      <div class="fg"><label>كلمة مرور مؤقتة جديدة (اختياري)</label><input type="password" id="eu-pass" placeholder="اتركه فارغاً للإبقاء" autocomplete="new-password"/><div style="font-size:10.5px;color:var(--text-3);margin-top:4px;">يتطلب حذف دخول الموظف القديم من Firebase Console أولاً، وسيُطلب منه تغييرها عند الدخول.</div></div>
+      <div class="fg"><label>كلمة المرور</label>
+        <button type="button" class="btn btn-out" id="eu-reset-btn" style="width:100%;justify-content:center;" onclick="resetStaffPassword()"><i class="ti ti-key"></i> إنشاء كلمة مرور مؤقتة</button>
+        <div id="eu-temp-box" style="display:none;margin-top:8px;padding:12px;border:1.5px solid #FDBA74;background:#FFF7ED;border-radius:10px;">
+          <div style="font-size:11px;font-weight:700;color:#9A3412;margin-bottom:6px;">كلمة المرور المؤقتة — تظهر مرة واحدة فقط، انسخها الآن</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <code id="eu-temp-pass" dir="ltr" style="flex:1;font-size:18px;font-weight:800;letter-spacing:1px;text-align:center;user-select:all;color:#1F2937;"></code>
+            <button type="button" class="btn btn-brand btn-sm" onclick="copyTempPassword()"><i class="ti ti-copy"></i> نسخ</button>
+          </div>
+        </div>
+        <div style="font-size:10.5px;color:var(--text-3);margin-top:4px;">تتوقف كلمة المرور القديمة فوراً، ويُطلب تعيين كلمة جديدة عند الدخول بالمؤقتة.</div>
+      </div>
       <div class="fg"><label>الدور الوظيفي</label>
         <select id="eu-role">
           <option value="follower">متابع</option><option value="receiver">مستقبل العميل</option>
@@ -2281,7 +2291,23 @@ function staffLoginId(uname){
   if(/^[a-z0-9_-]+$/.test(u))return u;
   return 'u-'+Array.from(new TextEncoder().encode(u)).map(b=>b.toString(16).padStart(2,'0')).join('');
 }
-function staffEmail(uname){return `${staffLoginId(uname)}@${STAFF_EMAIL_DOMAIN}`;}
+// A browser can't change someone else's Firebase password, so a password reset
+// gives the person a NEW Firebase login under the same username:
+// loginAlias/{loginId} holds the random suffix of the login currently in use
+// (absent = the original one). It is public because it is needed before
+// sign-in; it holds no secret, and only admins can write it.
+function staffEmail(uname,alias){return `${staffLoginId(uname)}${alias?'.'+alias:''}@${STAFF_EMAIL_DOMAIN}`;}
+const LOGIN_ID_MAX=55; // leaves room for ".<8 chars>" inside the 64-char email limit
+async function _currentStaffEmail(uname){
+  const snap=await _withTimeout(firebase.database().ref('loginAlias/'+staffLoginId(uname)).get(),15000,'login');
+  return staffEmail(uname,snap.val()||'');
+}
+function _randomChars(n,alphabet){
+  // Rejection sampling keeps every character equally likely.
+  const out=[];const max=256-(256%alphabet.length);
+  while(out.length<n){for(const b of crypto.getRandomValues(new Uint8Array(n*2)))if(b<max&&out.length<n)out.push(alphabet[b%alphabet.length]);}
+  return out.join('');
+}
 const MIN_PASSWORD_LEN=8;
 // The signed-in member's authoritative record: staff/{uid} = {uname,type,mustChangePassword}.
 // Only admins can write it (database.rules.json), so the role here is the
@@ -2497,7 +2523,7 @@ async function doLogin(){
   showSaving('جاري الدخول...');
   try{
     await window._fbPersistenceReady;
-    const cred=await firebase.auth().signInWithEmailAndPassword(staffEmail(u),p);
+    const cred=await firebase.auth().signInWithEmailAndPassword(await _currentStaffEmail(u),p);
     const st=await _loadStaffRecord(cred.user);
     // A valid Firebase login is not enough on its own — the account must also
     // have a staff record (written only by an admin) whose username matches.
@@ -3342,7 +3368,7 @@ function openNotifPanel(){
 // UTILS
 // ============================================================
 function toast(m){const t=document.getElementById('toast');if(!t){console.warn('toast:',m);return;}t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),4000);}
-function closeModal(id){const el=document.getElementById(id);if(!el)return;if(id==='change-pass-modal'&&el.dataset.forced==='1')return;el.classList.remove('open');}
+function closeModal(id){const el=document.getElementById(id);if(!el)return;if(id==='change-pass-modal'&&el.dataset.forced==='1')return;el.classList.remove('open');if(id==='edit-user-modal')_hideTempPassword();}
 function openModal(id){const el=document.getElementById(id);if(el)el.classList.add('open');}
 // Click-outside-to-close: every modal in the app is a `.modal-overlay` with a
 // `.modal-box` child holding the actual content — a click that lands on the
@@ -15200,7 +15226,7 @@ function openEditUser(unameEncoded){
   const uname=safeDecodeURIComponent(unameEncoded);
   if(cu.type!=='admin'){toast('⚠️ إدارة الموظفين متاحة للمدير فقط');return;}
   const u=USERS[uname];if(!u)return;
-  document.getElementById('eu-uname').value=uname;document.getElementById('eu-name').value=u.name||'';document.getElementById('eu-pass').value='';document.getElementById('eu-role').value=u.type||'follower';
+  document.getElementById('eu-uname').value=uname;document.getElementById('eu-name').value=u.name||'';_hideTempPassword();document.getElementById('eu-role').value=u.type||'follower';
   _euPhotoB64=u.photo||'';_euSelectedColor=u.color||'#10B981';
   const prev=document.getElementById('eu-avatar-preview');
   if(u.photo){prev.innerHTML=`<img src="${esc(safeUrl(u.photo))}" alt=""/>`;prev.style.background='transparent';}
@@ -15229,53 +15255,85 @@ function _staffAdminAuth(){
   }
   return window._staffAdminApp.auth();
 }
-async function _createStaffLogin(uname,pass){
+async function _createStaffLogin(uname,pass,forceNew){
   const a=_staffAdminAuth();
+  const make=async alias=>({uid:(await a.createUserWithEmailAndPassword(staffEmail(uname,alias),pass)).user.uid,alias});
+  const freshAlias=()=>_randomChars(8,'abcdefghijklmnopqrstuvwxyz0123456789');
   try{
-    const cred=await a.createUserWithEmailAndPassword(staffEmail(uname),pass);
-    return cred.user.uid;
+    if(forceNew)return await make(freshAlias());
+    try{return await make('');}
+    // The original login is still there (e.g. a deleted employee being re-added).
+    catch(e){if(e&&e.code==='auth/email-already-in-use')return await make(freshAlias());throw e;}
   }finally{try{await a.signOut();}catch(e){}}
 }
 function _staffLoginErrorMessage(err){
   const c=(err&&err.code)||'';
-  if(c==='auth/email-already-in-use')return'⚠️ يوجد حساب دخول بهذا الاسم مسبقاً. لتعيين كلمة مرور جديدة: احذف دخوله القديم من Firebase Console ← Authentication ثم احفظ مجدداً';
   if(c==='auth/weak-password')return`⚠️ كلمة المرور ضعيفة — ${MIN_PASSWORD_LEN} أحرف على الأقل`;
   if(c==='auth/operation-not-allowed')return'⚠️ تسجيل الدخول بالبريد وكلمة المرور غير مفعّل في Firebase Console';
   return(err&&err.message)||'❌ تعذر إنشاء حساب الدخول';
 }
 async function saveEditUser(){
   if(cu.type!=='admin'){toast('⚠️ إدارة الموظفين متاحة للمدير فقط');return;}
-  const uname=document.getElementById('eu-uname').value;const name=document.getElementById('eu-name').value.trim();const pass=document.getElementById('eu-pass').value;const role=document.getElementById('eu-role').value;
+  const uname=document.getElementById('eu-uname').value;const name=document.getElementById('eu-name').value.trim();const role=document.getElementById('eu-role').value;
   if(!name){toast('⚠️ يرجى إدخال الاسم');return;}
-  if(pass&&pass.length<MIN_PASSWORD_LEN){toast(`⚠️ كلمة المرور ${MIN_PASSWORD_LEN} أحرف على الأقل`);return;}
   const rec=USERS[uname]||{};
   const upd={};
   upd[`users/${uname}/name`]=name;upd[`users/${uname}/type`]=role;upd[`users/${uname}/role`]=ROLE_LABELS[role]||role;
   upd[`users/${uname}/color`]=_euSelectedColor||rec.color||null;upd[`users/${uname}/photo`]=_euPhotoB64||'';
+  upd[`staff/${rec.uid||staffLoginId(uname)}/type`]=role;
   showSaving('جاري التحديث...');
   try{
-    let uid=rec.uid||uname;
-    if(pass){
-      // Firebase can't set someone else's password from a browser; a fresh
-      // login is created instead (old one must be deleted in the console first).
-      const newUid=await _createStaffLogin(uname,pass);
-      if(newUid!==uid)upd[`staff/${uid}`]=null;
-      uid=newUid;
-      upd[`users/${uname}/uid`]=uid;
-      upd[`staff/${uid}`]={uname,type:role,mustChangePassword:true};
-    }else{
-      upd[`staff/${uid}/type`]=role;
-    }
     await fbReq('','PATCH',upd);
-    hideSaving();closeModal('edit-user-modal');toast(pass?'✓ تم التحديث — سيُطلب من الموظف تغيير كلمة المرور عند الدخول':'✓ تم التحديث');buildUsersPage();
+    hideSaving();closeModal('edit-user-modal');toast('✓ تم التحديث');buildUsersPage();
   }catch(e){hideSaving();toast(_staffLoginErrorMessage(e));}
+}
+// Admin password reset: creates a fresh login with a generated temporary
+// password, then switches the staff record to it in one atomic write. Removing
+// the old staff/{uid} cuts off the old password and any open session at once.
+// The temporary password is only ever shown here — never stored.
+function _hideTempPassword(){
+  document.getElementById('eu-temp-pass').textContent='';
+  document.getElementById('eu-temp-box').style.display='none';
+}
+async function resetStaffPassword(){
+  if(cu.type!=='admin'){toast('⚠️ إدارة الموظفين متاحة للمدير فقط');return;}
+  const uname=document.getElementById('eu-uname').value;const rec=USERS[uname];if(!rec)return;
+  if(uname===cu._uname){toast('⚠️ لتغيير كلمة مرورك استخدم زر المفتاح في أعلى الصفحة');return;}
+  if(!confirm(`إنشاء كلمة مرور مؤقتة للموظف "${rec.name||uname}"؟ ستتوقف كلمة مروره الحالية فوراً.`))return;
+  _hideTempPassword();
+  showSaving('جاري إنشاء كلمة المرور...');
+  try{
+    const oldUid=rec.uid||staffLoginId(uname);
+    const old=await fbGet('staff/'+oldUid);
+    // No look-alike characters (0/O, 1/l/I) — it may be read out or retyped.
+    const pass=_randomChars(10,'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789');
+    const{uid,alias}=await _createStaffLogin(uname,pass,true);
+    await fbReq('','PATCH',{
+      [`staff/${oldUid}`]:null,
+      [`staff/${uid}`]:{uname,type:(old&&old.type)||rec.type,mustChangePassword:true},
+      [`users/${uname}/uid`]:uid,
+      [`loginAlias/${staffLoginId(uname)}`]:alias
+    });
+    hideSaving();
+    // Only show it if this employee's window is still the one open.
+    if(document.getElementById('eu-uname').value===uname){
+      document.getElementById('eu-temp-pass').textContent=pass;
+      document.getElementById('eu-temp-box').style.display='block';
+    }
+    toast('✓ تم إنشاء كلمة المرور المؤقتة');
+  }catch(e){hideSaving();toast(_staffLoginErrorMessage(e));}
+}
+async function copyTempPassword(){
+  const p=document.getElementById('eu-temp-pass').textContent;if(!p)return;
+  try{await navigator.clipboard.writeText(p);toast('✓ تم النسخ');}
+  catch(e){toast('⚠️ تعذر النسخ التلقائي — حدد كلمة المرور وانسخها يدوياً');}
 }
 async function deleteUser(unameEncoded){
   const uname=safeDecodeURIComponent(unameEncoded);
   if(cu.type!=='admin'){toast('⚠️ إدارة الموظفين متاحة للمدير فقط');return;}
   if(uname===cu._uname){toast('⚠️ لا يمكنك حذف حسابك النشط');return;}
   if(!confirm(`حذف الموظف "${uname}"؟ سيفقد صلاحية الدخول فوراً.`))return;
-  const uid=(USERS[uname]&&USERS[uname].uid)||uname;
+  const uid=(USERS[uname]&&USERS[uname].uid)||staffLoginId(uname);
   showSaving('جاري الحذف...');
   // Removing staff/{uid} revokes all database access immediately (rules);
   // the leftover Firebase login can then be deleted in the console.
@@ -15306,13 +15364,13 @@ async function saveNewUser(){
   if(!uname||!name||!pass){toast('⚠️ يرجى إدخال جميع البيانات');return;}
   if(!UNAME_RE.test(uname)){toast('⚠️ اسم المستخدم: بدون مسافات أو الرموز . # $ [ ] / < > " \' & (حتى 32 حرفاً)');return;}
   if(pass.length<MIN_PASSWORD_LEN){toast(`⚠️ كلمة المرور ${MIN_PASSWORD_LEN} أحرف على الأقل`);return;}
-  if(staffLoginId(uname).length>64){toast('⚠️ اسم المستخدم طويل جداً — اختر اسماً أقصر');return;}
+  if(staffLoginId(uname).length>LOGIN_ID_MAX){toast('⚠️ اسم المستخدم طويل جداً — اختر اسماً أقصر');return;}
   if(USERS[uname]){toast('⚠️ اسم المستخدم مستخدم بالفعل');return;}
   showSaving('جاري إنشاء الحساب...');
   try{
-    const uid=await _createStaffLogin(uname,pass);
+    const{uid,alias}=await _createStaffLogin(uname,pass);
     const newUser={name,type:role,role:ROLE_LABELS[role]||role,color:_nuSelectedColor||PRESET_COLORS[0],photo:_nuPhotoB64,uid};
-    await fbReq('','PATCH',{[`users/${uname}`]:newUser,[`staff/${uid}`]:{uname,type:role,mustChangePassword:true}});
+    await fbReq('','PATCH',{[`users/${uname}`]:newUser,[`staff/${uid}`]:{uname,type:role,mustChangePassword:true},[`loginAlias/${staffLoginId(uname)}`]:alias||null});
     hideSaving();closeModal('add-user-modal');toast('✓ تم إنشاء الحساب — سيُطلب من الموظف تغيير كلمة المرور عند أول دخول');buildUsersPage();
   }catch(e){hideSaving();toast(_staffLoginErrorMessage(e));}
 }
