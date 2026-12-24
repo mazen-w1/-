@@ -481,6 +481,23 @@ input[type="password"]{direction:rtl;text-align:right;padding-left:40px;padding-
 .order-cards-row{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;align-items:stretch;margin-bottom:22px;}
 @media(max-width:1400px){.order-cards-row{grid-template-columns:repeat(2,1fr);}}
 @media(max-width:768px){.order-cards-row{grid-template-columns:1fr;}}
+.order-cards-row.r3{grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:0;}
+@media(max-width:1100px){.order-cards-row.r3{grid-template-columns:1fr 1fr;}.order-cards-row.r3>.oc-card:last-child{grid-column:1/-1;}}
+@media(max-width:768px){.order-cards-row.r3{grid-template-columns:1fr;}}
+.oc-client{margin-bottom:14px;}
+.oc-client-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px;}
+@media(max-width:768px){.oc-client-grid{grid-template-columns:1fr;}}
+#add-content .oc-card{padding:16px 18px;gap:12px;border-radius:16px;}
+#add-content .oc-total-box{flex:1;display:flex;flex-direction:column;justify-content:center;}
+.oi-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;align-items:stretch;}
+.oi-cols>div{display:flex;flex-direction:column;gap:10px;min-width:0;}
+.oi-cols>div>.fg:last-child:has(textarea){flex:1;}
+.oi-cols>div>.fg:last-child textarea{flex:1;}
+@media(max-width:900px){.oi-cols{grid-template-columns:1fr;}}
+#aow-review-body{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+#aow-review-body .aow-review-group{margin:0;}
+#aow-review-body .aow-review-group:last-child{grid-column:1/-1;}
+@media(max-width:768px){#aow-review-body{grid-template-columns:1fr;}}
 .oc-card{background:#fff;border:1px solid rgba(212,175,55,.4);border-radius:20px;box-shadow:0 14px 34px rgba(74,14,23,.09),0 2px 8px rgba(74,14,23,.05);padding:22px 20px;display:flex;flex-direction:column;gap:14px;}
 .oc-head{display:flex;align-items:center;gap:10px;}
 .oc-icon{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--gold);background:linear-gradient(135deg,#fff,var(--gold-soft));display:flex;align-items:center;justify-content:center;color:var(--maroon);font-size:16px;flex:none;}
@@ -504,7 +521,7 @@ input[type="password"]{direction:rtl;text-align:right;padding-left:40px;padding-
    DOM, so the existing draft-autosave (delegated on #add-content) and
    submitOrder() (reads the same element IDs regardless of which step is
    visible) both keep working unmodified. */
-.aow-steps{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:20px;flex-wrap:wrap;}
+.aow-steps{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:14px;}
 .aow-step-dot{display:flex;align-items:center;gap:8px;cursor:default;padding:4px 6px;border-radius:10px;border:none;background:none;font-family:inherit;}
 .aow-step-dot.clickable{cursor:pointer;}
 .aow-step-dot.clickable:hover .aow-step-num{border-color:var(--gold);}
@@ -514,9 +531,9 @@ input[type="password"]{direction:rtl;text-align:right;padding-left:40px;padding-
 .aow-step-label{font-size:11px;font-weight:700;color:var(--text-3);white-space:nowrap;}
 .aow-step-dot.active .aow-step-label{color:var(--maroon);font-weight:800;}
 .aow-step-dot.done .aow-step-label{color:var(--text-2);}
-.aow-step-sep{width:24px;height:2px;background:var(--border);margin:0 2px;flex:none;}
-@media(max-width:640px){.aow-step-label{display:none;}.aow-step-sep{width:12px;}}
-.aow-summary-bar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;background:linear-gradient(135deg,var(--maroon),var(--maroon-dark));border-radius:16px;padding:14px 20px;margin-bottom:20px;box-shadow:0 10px 26px rgba(74,14,23,.15);}
+.aow-step-sep{height:2px;background:var(--border);margin:0 6px;flex:1;}
+@media(max-width:640px){.aow-step-label{display:none;}}
+.aow-summary-bar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;background:linear-gradient(135deg,var(--maroon),var(--maroon-dark));border-radius:14px;padding:10px 20px;margin-bottom:14px;box-shadow:0 10px 26px rgba(74,14,23,.15);}
 .aow-sum-row{display:flex;flex-direction:column;gap:2px;min-width:64px;}
 .aow-sum-row span{font-size:9.5px;color:rgba(255,255,255,.65);font-weight:700;}
 .aow-sum-row strong{font-size:12.5px;color:#fff;font-weight:800;}
@@ -524,7 +541,7 @@ input[type="password"]{direction:rtl;text-align:right;padding-left:40px;padding-
 .aow-sum-wf{font-size:10.5px;color:rgba(255,255,255,.85);font-weight:700;background:rgba(255,255,255,.1);border-radius:8px;padding:5px 10px;}
 .aow-step-panel{animation:aowFadeIn .2s ease;}
 @keyframes aowFadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
-.aow-nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--border-soft);}
+.aow-nav{position:sticky;bottom:0;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 -6px 18px rgba(0,0,0,.08);}
 .aow-review-group{background:#fff;border:1px solid rgba(212,175,55,.4);border-radius:16px;padding:16px 20px;margin-bottom:14px;}
 .aow-review-group-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
 .aow-review-group-title{font-size:13px;font-weight:800;color:var(--maroon);display:flex;align-items:center;gap:8px;}
@@ -553,12 +570,12 @@ input[type="password"]{direction:rtl;text-align:right;padding-left:40px;padding-
 .oi-row input,.oi-row select{padding:7px 10px;font-size:12px;}
 .oi-row textarea{padding:7px 10px;font-size:12px;min-height:40px;}
 /* Production workflow — horizontal connected timeline (visual only, same selects/depts) */
-.wf-stage-track{display:flex;flex-wrap:nowrap;align-items:center;gap:16px;overflow-x:auto;padding:6px 2px 8px;}
-.wf-stage-card{flex:0 0 280px;cursor:grab;transition:transform .15s,box-shadow .15s;}
+.wf-stage-track{display:flex;flex-wrap:nowrap;align-items:stretch;gap:8px;overflow-x:auto;padding:6px 2px 8px;}
+.wf-stage-card{flex:1 0 170px;min-width:0;cursor:grab;transition:transform .15s,box-shadow .15s;}
 .wf-stage-card:active{cursor:grabbing;}
 .wf-stage-card .dept-section{transition:box-shadow .15s;}
 .wf-stage-card:hover .dept-section{box-shadow:0 0 0 2px var(--gold-soft);}
-.wf-stage-connector{flex:0 0 26px;height:2px;background:linear-gradient(90deg,rgba(212,175,55,.25),var(--gold),rgba(212,175,55,.25));border-radius:2px;}
+.wf-stage-connector{flex:0 0 14px;align-self:center;height:2px;background:linear-gradient(90deg,rgba(212,175,55,.25),var(--gold),rgba(212,175,55,.25));border-radius:2px;}
 #add-content .wf-stage-card .dept-section{border-radius:var(--radius-lg);border-color:rgba(212,175,55,.35);box-shadow:0 4px 14px rgba(74,14,23,.05);}
 #add-content .wf-stage-card .dept-header{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px 10px;font-size:11.5px;}
 .wf-stage-icon{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.65);border:1px solid rgba(212,175,55,.5);display:flex;align-items:center;justify-content:center;font-size:14px;}
@@ -1020,6 +1037,7 @@ input[type="password"]{direction:rtl;text-align:right;padding-left:40px;padding-
    blend effects that could otherwise leave transparent pixels (which JPEG export
    turns solid black). Scoped to the two capture-root containers only, not `*`,
    so intentionally colored badges/pills inside the quote are left untouched. */
+#print-area.pdf-force-light *{letter-spacing:0!important;}
 #print-area.pdf-force-light,#print-area.pdf-force-light #print-area-inner{
   background:#ffffff!important;box-shadow:none!important;
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
@@ -1186,6 +1204,7 @@ input[type="password"]{direction:rtl;text-align:right;padding-left:40px;padding-
    bottom-anchored widgets up so nothing sits under/behind the ticker bar. */
 body.has-ticker .main{padding-bottom:48px;}
 body.has-ticker .floating-teamchat{bottom:48px;}
+body.has-ticker .q-bar,body.has-ticker .aow-nav{bottom:44px;}
 body.has-ticker .upload-queue-widget{bottom:48px;}
 @media(max-width:560px){.global-ticker{height:32px;padding:0 30px;}body.has-ticker .main{padding-bottom:44px;}body.has-ticker .floating-teamchat{bottom:44px;}body.has-ticker .upload-queue-widget{bottom:44px;}}
 /* ============================================================ MOBILE */
@@ -1378,6 +1397,77 @@ body.has-ticker .upload-queue-widget{bottom:48px;}
 #page-quote .archive-filter-row{flex-wrap:nowrap!important;overflow-x:auto;padding-bottom:4px;}
 #page-quote .archive-filter-row>*{flex-shrink:0;}
 #page-quote .archive-filter-row .search-bar{flex:none;width:260px;}
+
+/* ---- عروض الأسعار: لوحة الوصول السريع + شريط الإصدار + المعاينة ---- */
+.dq-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;}
+.dq-chip{border:1.5px solid var(--border);background:var(--surface);color:var(--text-2);border-radius:999px;padding:6px 12px;font:700 11.5px inherit;font-family:inherit;cursor:pointer;}
+.dq-chip.on{background:var(--maroon);border-color:var(--maroon);color:#fff;}
+.dq-row{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--border-soft);cursor:pointer;}
+.dq-row:hover{background:var(--surface-2);}
+.dq-main{flex:1;min-width:0;}
+.dq-client{font-size:13px;font-weight:800;color:var(--text-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dq-meta{font-size:11px;color:var(--text-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dq-total{font-size:13px;font-weight:800;color:var(--maroon);white-space:nowrap;}
+.dq-acts{display:flex;gap:6px;flex-shrink:0;}
+.q-info-grid{padding:14px 16px;display:grid;grid-template-columns:repeat(12,1fr);gap:12px;align-items:start;}
+.q-info-grid .fg{grid-column:span 3;min-width:0;}
+.q-info-grid .fg.w4{grid-column:span 4;}
+.q-info-grid .fg.w2{grid-column:span 2;}
+.q-info-grid .q-chips{flex-wrap:nowrap;gap:4px;}
+.q-info-grid .q-chips .dq-chip{flex:1;padding:4px 2px;font-size:10.5px;white-space:nowrap;}
+.q-foot{display:grid;grid-template-columns:1fr 1.15fr 1.15fr;gap:14px;margin-top:14px;align-items:stretch;}
+.q-foot>div{display:flex;flex-direction:column;gap:10px;min-width:0;}
+.q-foot .fg.grow{flex:1;}
+.q-foot .fg.grow textarea{flex:1;min-height:96px;}
+.q-foot .dept-upload-box{margin-top:0;padding:9px 12px;font-size:12px;}
+.q-foot .dept-upload-box br{display:none;}
+.q-foot .dept-upload-box i{font-size:15px!important;margin-inline-end:4px;}
+.q-total-box{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;border-radius:var(--radius-md);padding:12px 14px;}
+/* .main is a scroll container, which would stop the issue bar from sticking to the window */
+.main:has(#page-quote.active),.main:has(#page-add.active){overflow-x:clip;overflow-y:visible;}
+#page-quote input[type=radio],#page-quote input[type=checkbox]{width:auto;flex:none;}
+/* a full-width select on its own line per filter wasted three rows */
+.wf-list-filterbar>select,.controls-row>select{width:auto;flex:1 1 150px;max-width:230px;}
+#request-content .form-grid.req-top{grid-template-columns:2fr 1fr 1fr;}
+#request-content .req-top .fg{grid-column:auto;}
+.req-pay-grid{display:grid;grid-template-columns:2.4fr 1fr;gap:16px;align-items:end;}
+.req-pay-grid .ff{grid-column:auto;}
+.req-pay-row{display:flex;gap:10px 28px;flex-wrap:wrap;padding:6px 0;min-height:44px;align-items:center;}
+.preset-top{display:grid;grid-template-columns:2fr 1fr;gap:12px;}
+@media(max-width:768px){
+  .wf-list-filterbar>select,.controls-row>select{max-width:none;}
+  #add-content .wf-stage-track{display:grid;grid-template-columns:1fr 1fr;}
+  #add-content .wf-stage-connector{display:none;}
+  #request-content .form-grid.req-top,.req-pay-grid,.preset-top{grid-template-columns:1fr;}
+}
+.q-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.q-chips .dq-chip{padding:4px 10px;font-size:11px;}
+.q-bar{position:sticky;bottom:0;z-index:50;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-top:14px;box-shadow:0 -6px 18px rgba(0,0,0,.08);}
+.q-bar-total{margin-inline-end:auto;font-size:12px;color:var(--text-3);font-weight:700;}
+.q-bar-total strong{display:block;font-size:17px;color:var(--maroon);}
+#q-pick{position:fixed;display:none;z-index:1500;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.2);max-height:290px;overflow-y:auto;direction:rtl;}
+.q-pick-it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--border-soft);font-size:12.5px;font-weight:700;color:var(--text-1);}
+.q-pick-it small{color:var(--text-3);font-size:11px;font-weight:600;white-space:nowrap;}
+.q-pick-it.on,.q-pick-it:hover{background:var(--gold-soft);}
+#quote-preview-modal{z-index:1200;}
+body:has(#quote-preview-modal.open) .floating-teamchat{display:none;}
+.qpv-wrap{overflow:auto;background:#E9E6E0;border-radius:10px;padding:10px;max-height:calc(92vh - 170px);}
+.qpv-paper{width:794px;margin:0 auto;direction:rtl;background:#FAF8F5;}
+.qpv-paper *{box-sizing:border-box;font-family:'Tajawal','Cairo',sans-serif;}
+@media(max-width:768px){
+  .q-info-grid{grid-template-columns:1fr 1fr;}
+  .q-info-grid .fg,.q-info-grid .fg.w2{grid-column:span 1;}
+  .q-info-grid .fg.w4{grid-column:1/-1;}
+  .q-info-grid .q-chips{flex-wrap:wrap;}
+  .q-foot{grid-template-columns:1fr;}
+  .dq-row{flex-wrap:wrap;}
+  .dq-acts{width:100%;}
+  .q-bar{padding:8px 10px;gap:6px;}
+  .q-bar .btn{flex:1;justify-content:center;padding-inline:6px;white-space:nowrap;}
+  .q-bar-total{width:100%;display:flex;justify-content:space-between;align-items:center;}
+  body:has(#page-quote.active) .floating-teamchat{bottom:158px;}
+  body:has(#page-add.active) .floating-teamchat{bottom:112px;}
+}
 
 /* ================================================================
    GLOBAL DENSITY TIGHTENING — تقليل المسافات في كامل الموقع لتقليل التمرير
@@ -1907,7 +1997,7 @@ input:focus,select:focus,textarea:focus{box-shadow:inset 0 1px 3px rgba(74,14,23
       <div class="header-search-wrap" id="header-search-wrap">
         <div class="header-search-bar">
           <i class="ti ti-search"></i>
-          <input id="header-search-input" type="text" placeholder="بحث سريع: اسم العميل، رقم الطلب، الخدمة..." autocomplete="off"
+          <input id="header-search-input" type="text" placeholder="بحث سريع: العميل، رقم الطلب، رقم عرض السعر..." autocomplete="off"
                  oninput="onHeaderSearchInput(this.value)"
                  onkeydown="onHeaderSearchKeydown(event)"
                  onfocus="onHeaderSearchInput(this.value)"/>
@@ -1996,6 +2086,7 @@ input:focus,select:focus,textarea:focus{box-shadow:inset 0 1px 3px rgba(74,14,23
 <div class="modal-overlay" id="itemwork-review-modal"><div class="modal-box" dir="rtl" id="itemwork-review-modal-body" style="max-width:520px;"></div></div>
 <div class="modal-overlay" id="client-feedback-modal"><div class="modal-box" dir="rtl" id="client-feedback-modal-body" style="max-width:520px;"></div></div>
 <div class="modal-overlay" id="order-edit-modal"><div class="modal-box" dir="rtl" id="order-edit-modal-body" style="max-width:640px;"></div></div>
+<div class="modal-overlay" id="quote-preview-modal"><div class="modal-box" dir="rtl" id="quote-preview-body" style="max-width:880px;padding:16px;"></div></div>
 <div class="modal-overlay" id="quote-revisions-modal"><div class="modal-box" dir="rtl" id="quote-revisions-modal-body" style="max-width:640px;"></div></div>
 <div class="modal-overlay" id="invoice-preview-modal"><div class="modal-box" dir="rtl" style="max-width:900px;">
   <div class="modal-header"><span class="modal-title"><i class="ti ti-file-invoice"></i> معاينة الفاتورة قبل التحميل</span><button class="btn-close" onclick="closeModal('invoice-preview-modal')">×</button></div>
@@ -2530,6 +2621,7 @@ async function doLogin(){
   const p=document.getElementById('lp').value;
   if(!UNAME_RE.test(u)||!p){e.textContent='بيانات الدخول غير صحيحة';e.style.display='block';return;}
   _loginBusy=true;
+  try{sessionStorage.removeItem('rawaee_visit');}catch(e){}
   showSaving('جاري الدخول...');
   try{
     await window._fbPersistenceReady;
@@ -2767,8 +2859,13 @@ async function enterApp(u){
   // the dashboard even if they were in the middle of reviewing another page. ──
   const _defaultPage=ROLE_LANDING[cu.type]||'dash';
   let _restorePage=_defaultPage;
+  // sessionStorage survives a reload of this tab but not a new visit, so the
+  // manager starts each visit on the dashboard while a refresh still returns
+  // to the page that was open.
+  let _isReload=true;
+  try{_isReload=sessionStorage.getItem('rawaee_visit')===u;sessionStorage.setItem('rawaee_visit',u);}catch(e){}
   try{
-    const _saved=localStorage.getItem('rawaee_last_page_'+u);
+    const _saved=(cu.type==='admin'&&!_isReload)?null:localStorage.getItem('rawaee_last_page_'+u);
     if(_saved&&document.getElementById('n-'+_saved)){
       _restorePage=_saved;
     }else if(_saved==='orderdetails'){
@@ -3417,7 +3514,15 @@ function onHeaderSearchInput(val){
   const q=(val||'').trim().toLowerCase();
   if(!q){wrap.style.display='none';wrap.innerHTML='';return;}
   const matches=headerSearchMatches(q).slice(0,HEADER_SEARCH_MAX_RESULTS);
-  wrap.innerHTML=matches.length?matches.map(m=>`<div class="hsr-item" onclick="openHeaderSearchResult('${m._key}')">
+  const quoteHits=canUseQuotes()?quoteMatches(q).slice(0,4):[];
+  const quotesHtml=quoteHits.map(m=>`<div class="hsr-item" onclick="openHeaderSearchQuote('${m._key}')">
+      <i class="ti ti-receipt-2" style="color:var(--gold);font-size:16px;flex-shrink:0;"></i>
+      <div class="hsr-item-main">
+        <div class="hsr-item-client">${esc(m.client||'—')} — ${esc(m.ref||'بدون رقم')}</div>
+        <div class="hsr-item-meta">عرض سعر · ${fmtMoney(quoteTotalOf(m))} ر.س · ${esc(m.date||'')}</div>
+      </div>
+    </div>`).join('');
+  wrap.innerHTML=(matches.length||quoteHits.length)?quotesHtml+matches.map(m=>`<div class="hsr-item" onclick="openHeaderSearchResult('${m._key}')">
       <i class="ti ${m.stageIcon}" style="color:${m.stageColor};font-size:16px;flex-shrink:0;"></i>
       <div class="hsr-item-main">
         <div class="hsr-item-client">${esc(m.client||'—')} — ${esc(m.id||m._key)}</div>
@@ -3433,7 +3538,9 @@ function onHeaderSearchKeydown(e){
     const q=(e.target.value||'').trim().toLowerCase();
     if(!q)return;
     const matches=headerSearchMatches(q);
-    if(matches.length)openHeaderSearchResult(matches[0]._key);
+    const quoteHit=canUseQuotes()?quoteMatches(q)[0]:null;
+    if(quoteHit&&(!matches.length||arNorm(quoteHit.ref)===arNorm(q)))openHeaderSearchQuote(quoteHit._key);
+    else if(matches.length)openHeaderSearchResult(matches[0]._key);
     else toast('⚠️ لا توجد نتيجة مطابقة');
   }else if(e.key==='Escape'){
     e.target.blur();closeHeaderSearchResults();
@@ -3443,6 +3550,11 @@ function openHeaderSearchResult(key){
   closeHeaderSearchResults();
   const input=document.getElementById('header-search-input');if(input)input.value='';
   openOrderPage(key);
+}
+function openHeaderSearchQuote(key){
+  closeHeaderSearchResults();
+  const input=document.getElementById('header-search-input');if(input)input.value='';
+  openQuoteByKey(key);
 }
 function closeHeaderSearchResults(){
   const wrap=document.getElementById('header-search-results');
@@ -6938,7 +7050,7 @@ function buildDash(){
   // ── Slim quick action strip (admin/receiver only — the roles that create orders) ──
   const qaStrip=(t==='admin'||t==='receiver')?`<div class="qa-strip">
     <button class="qa-strip-btn" onclick="nav('add')"><i class="ti ti-plus"></i> تسجيل طلب</button>
-    <button class="qa-strip-btn" onclick="nav('quote')"><i class="ti ti-receipt-2"></i> عرض سعر فوري</button>
+    <button class="qa-strip-btn" onclick="startNewQuote()"><i class="ti ti-receipt-2"></i> عرض سعر فوري</button>
     <button class="qa-strip-btn" onclick="openQuickTaskPicker()"><i class="ti ti-bolt"></i> تكليف مهمة فورية</button>
     <button class="qa-strip-btn qa-strip-btn-out" onclick="nav('wf')"><i class="ti ti-list-details"></i> سجل العمليات الكامل</button>
     ${cu.type==='admin'?`<button class="qa-strip-btn qa-strip-btn-out" onclick="syncAllToSheet()"><i class="ti ti-table"></i> تحديث جدول Google</button>`:''}
@@ -6953,6 +7065,7 @@ function buildDash(){
     ${roNote}
     ${kpiRow}
     ${qaStrip}
+    ${(t==='admin'||t==='receiver')?dashQuotesHtml():''}
     ${deptWorkload}
     ${announceWidget}
     ${tasksWidget}`;
@@ -8240,17 +8353,16 @@ async function _exportA4PdfFromPrintArea(data,key,filename){
     // #print-area is display:none outside of window.print()'s @media print rule, so
     // html2canvas would otherwise capture a blank/zero-size element — force it
     // visible off-screen just for the capture, then restore.
-    el.style.cssText='display:block;position:fixed;top:0;left:-99999px;z-index:-1;background:#fff;';
+    el.style.cssText='display:block;position:fixed;top:0;left:-99999px;width:794px;z-index:-1;background:#fff;';
     // Force a solid opaque white background (and strip any shadow/blend/backdrop
     // effects) on the capture root only — without this, any residually transparent
     // pixel in the captured canvas gets composited to solid BLACK once toDataURL
     // re-encodes it as JPEG (JPEG has no alpha channel), which is what produced the
     // black-screen export.
     el.classList.add('pdf-force-light');
-    // html2canvas's default canvas-glyph renderer draws Arabic character-by-character
-    // in logical order with no bidi/shaping support, which is what produces mirrored,
-    // disconnected letterforms. foreignObjectRendering delegates text layout to the
-    // browser's native (correctly-shaping) text engine instead.
+    // foreignObjectRendering came out completely blank here, so the default
+    // renderer is used. It shapes Arabic correctly except where letter-spacing
+    // is set (it then draws letter by letter), which .pdf-force-light turns off.
     try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;}catch(e){}
     await waitForPrintImages(el);
     await new Promise(r=>setTimeout(r,500));
@@ -8259,9 +8371,9 @@ async function _exportA4PdfFromPrintArea(data,key,filename){
     // because the element sits off-screen at left:-99999px, and without these the
     // captured region can be miscalculated into a blank/black canvas.
     const canvas=await html2canvas(el,{
-      scale:2,useCORS:true,foreignObjectRendering:true,
+      scale:2,useCORS:true,
       backgroundColor:'#ffffff',
-      scrollX:0,scrollY:0,x:0,y:0,
+      scrollX:0,scrollY:0,
       windowWidth:el.scrollWidth,windowHeight:el.scrollHeight,
     });
     // PNG instead of JPEG: JPEG has no alpha channel, so any pixel the capture
@@ -8277,7 +8389,7 @@ async function _exportA4PdfFromPrintArea(data,key,filename){
     const imgW=pageW;
     const imgH=canvas.height*imgW/canvas.width;
     let heightLeft=imgH,pos=0;
-    pdf.addImage(imgData,'PNG',0,pos,imgW,imgH);
+    pdf.addImage(imgData,'PNG',0,pos,imgW,imgH,'page','FAST'); // lossless compression: ~14 MB raw otherwise
     heightLeft-=pageH;
     // A plain `heightLeft>0` check here is what produced spurious near-blank
     // trailing pages: canvas.height*imgW/canvas.width is a floating-point division,
@@ -8289,7 +8401,7 @@ async function _exportA4PdfFromPrintArea(data,key,filename){
     while(heightLeft>2){
       pos=heightLeft-imgH;
       pdf.addPage();
-      pdf.addImage(imgData,'PNG',0,pos,imgW,imgH);
+      pdf.addImage(imgData,'PNG',0,pos,imgW,imgH,'page','FAST'); // lossless compression: ~14 MB raw otherwise
       heightLeft-=pageH;
     }
     // Optional attachment: appended as a clean, dedicated second page — a page
@@ -9792,12 +9904,271 @@ async function startProcessUrgent(key){
   toast('✓ استكمل بيانات الطلب الآن');
 }
 // ============================================================
+// QUOTES: quick access, pickers, in-page preview and issuing
+// ============================================================
+// Same roles that have the "عرض سعر رسمي" link in the sidebar.
+function canUseQuotes(){return!!cu&&['admin','receiver','external'].includes(cu.type);}
+// Search-friendly Arabic: hamza/ta-marbuta/alef-maqsura variants and Arabic
+// digits all compare equal, so "احمد" finds "أحمد".
+function arNorm(v){
+  return String(v||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ًٌٍَُِّْـ]/g,'')
+    .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,' ').trim();
+}
+function localDateStr(addDays=0){const d=new Date();d.setDate(d.getDate()+addDays);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+// Highest number in use + 1. Counting records repeated a number after any
+// quote had been deleted.
+function nextQuoteRef(){
+  const max=Object.values(standaloneQuotes).reduce((m,q)=>{const x=/^RA-(\d+)$/.exec((q&&q.ref)||'');return x?Math.max(m,Number(x[1])):m;},0);
+  return'RA-'+String(max+1).padStart(4,'0');
+}
+function quoteTotalOf(q){return Number(q.totalWithVat||q.total||0);}
+function quotesArr(){return Object.entries(standaloneQuotes).map(([k,v])=>({...v,_key:k})).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||(b._key>a._key?1:-1));}
+function quoteMatches(q){
+  const n=arNorm(q);if(!n)return[];
+  return quotesArr().filter(x=>arNorm([x.client,x.ref,x.phone].join(' ')).includes(n));
+}
+function quoteState(q){
+  if(q.convertedToOrder)return q.partiallyConverted?'partial':'converted';
+  if(q.validity&&q.validity<localDateStr())return'expired';
+  if(q.validity&&q.validity<=localDateStr(3))return'soon';
+  return'open';
+}
+const QUOTE_STATE_META={
+  open:['بانتظار العميل','#DBEAFE','#1E40AF'],soon:['تنتهي قريباً','#FEF3C7','#92400E'],expired:['منتهية الصلاحية','#F3F4F6','#4B5563'],
+  partial:['محوّل جزئياً','#FEF3C7','#92400E'],converted:['محوّل لأمر','#DCFCE7','#166534'],
+};
+const DASH_QUOTE_FILTERS=[['all','الكل',()=>true],['open','بانتظار العميل',s=>s==='open'||s==='soon'],['soon','تنتهي خلال 3 أيام',s=>s==='soon'],['expired','منتهية',s=>s==='expired'],['converted','محوّلة',s=>s==='converted'||s==='partial']];
+function dashQuotesHtml(){
+  return`<div class="card" id="dash-quotes" style="margin-bottom:16px;">
+    <div class="card-header"><span class="card-title"><i class="ti ti-receipt-2"></i> عروض الأسعار</span>
+      <div style="display:flex;gap:8px;"><button class="btn btn-out btn-sm" onclick="openQuoteArchivePage()"><i class="ti ti-archive"></i> كل العروض</button><button class="btn btn-brand btn-sm" onclick="startNewQuote()"><i class="ti ti-plus"></i> عرض جديد</button></div></div>
+    <div class="dq-tools">
+      <div class="search-bar"><i class="ti ti-search"></i><input id="dq-search" value="${esc(window._dqSearch||'')}" placeholder="اسم العميل، رقم العرض، أو الجوال..." autocomplete="off" oninput="window._dqSearch=this.value;renderDashQuotes()"/></div>
+      <div id="dq-chips" style="display:flex;gap:6px;flex-wrap:wrap;">${dashQuoteChipsHtml()}</div>
+    </div>
+    <div id="dq-list">${dashQuoteRowsHtml()}</div>
+  </div>`;
+}
+function dashQuoteChipsHtml(){
+  const states=Object.values(standaloneQuotes).map(quoteState),cur=window._dqFilter||'all';
+  return DASH_QUOTE_FILTERS.map(([k,l,f])=>`<button type="button" class="dq-chip ${k===cur?'on':''}" onclick="window._dqFilter='${k}';renderDashQuotes()">${l} (${states.filter(f).length})</button>`).join('');
+}
+function dashQuoteRowsHtml(){
+  const f=(DASH_QUOTE_FILTERS.find(x=>x[0]===(window._dqFilter||'all'))||DASH_QUOTE_FILTERS[0])[2];
+  const q=(window._dqSearch||'').trim();
+  const all=(q?quoteMatches(q):quotesArr()).filter(x=>f(quoteState(x)));
+  if(!all.length)return`<div style="padding:20px;text-align:center;color:var(--text-3);font-size:12px;">لا توجد عروض مطابقة</div>`;
+  const rows=all.slice(0,6).map(x=>{
+    const st=quoteState(x),[label,bg,fg]=QUOTE_STATE_META[st];
+    return`<div class="dq-row" onclick="openQuoteByKey('${x._key}')">
+      <div class="dq-main"><div class="dq-client">${esc(x.client||'—')}</div><div class="dq-meta"><bdi>${esc(x.ref||'بدون رقم')}</bdi> · <bdi>${esc(x.date||'')}</bdi> · عدد البنود: ${(x.lines||[]).length}</div></div>
+      <span class="badge" style="background:${bg};color:${fg};font-weight:800;">${label}</span>
+      <span class="dq-total">${fmtMoney(quoteTotalOf(x))} ر.س</span>
+      <div class="dq-acts" onclick="event.stopPropagation()">
+        <button class="btn btn-out btn-xs" onclick="openQuotePreview('${x._key}')"><i class="ti ti-eye"></i> معاينة</button>
+        <button class="btn btn-out btn-xs" onclick="downloadQuotePDF('${x._key}')"><i class="ti ti-download"></i> PDF</button>
+        <button class="btn btn-out btn-xs" onclick="duplicateQuote('${x._key}')"><i class="ti ti-copy"></i> نسخ</button>
+      </div></div>`;
+  }).join('');
+  return rows+(all.length>6?`<div style="padding:10px 16px;border-top:1px solid var(--border-soft);font-size:11.5px;color:var(--text-3);">يظهر 6 من ${all.length}. اكتب في البحث للوصول إلى عرض محدد.</div>`:'');
+}
+function renderDashQuotes(){
+  const c=document.getElementById('dq-chips'),l=document.getElementById('dq-list');
+  if(c)c.innerHTML=dashQuoteChipsHtml();if(l)l.innerHTML=dashQuoteRowsHtml();
+}
+function gotoQuoteArchive(){document.getElementById('q-archive-start')?.scrollIntoView({behavior:'smooth',block:'start'});}
+async function openQuoteArchivePage(){await nav('quote');setTimeout(gotoQuoteArchive,120);}
+// Leaving a saved quote with unsaved edits asks first; a new quote's typing is
+// already kept as a draft, so it only needs to be flushed.
+function canLeaveQuoteForm(){
+  if(_curPage!=='quote')return true;
+  if(!window._editingQuoteKey){saveQuoteDraft();return true;}
+  return!quoteFormDirty()||confirm('لديك تعديلات غير محفوظة على هذا العرض. المتابعة دون حفظها؟');
+}
+async function startNewQuote(){
+  if(!canLeaveQuoteForm())return;
+  window._editingQuoteKey=null;
+  await nav('quote');
+  setTimeout(()=>{if(window.innerWidth>768&&_curPage==='quote'&&!window._editingQuoteKey)document.getElementById('q-client')?.focus();},150);
+}
+async function openQuoteByKey(key){
+  if(!canLeaveQuoteForm())return;
+  window._quoteSkipDraft=true;
+  try{await nav('quote');}finally{window._quoteSkipDraft=false;}
+  await editQuote(key);
+}
+async function duplicateQuote(key){
+  const q=standaloneQuotes[key];if(!q){toast('⚠️ تعذر العثور على العرض');return;}
+  if(!canLeaveQuoteForm())return;
+  const d=loadQuoteDraft();
+  const draftHasWork=d&&((d.fields||{})['q-client']||(d.quoteLines||[]).some(l=>(l.lbl||'').trim()));
+  if(draftHasWork&&!confirm('لديك مسودة عرض لم تُحفظ، وسيحل العرض المنسوخ مكانها. متابعة؟'))return;
+  window._quoteSkipDraft=true;
+  try{
+    await nav('quote');
+    window._editingQuoteKey=null;buildQuotePage();
+  }finally{window._quoteSkipDraft=false;}
+  // Validity and the paid amount belong to the original deal, so they start empty.
+  restoreQuoteDraft({
+    fields:{'q-client':q.client||'','q-phone':q.phone||'','q-sales':cu.name,'q-delivery':q.delivery||'','q-payment-terms':q.paymentTerms||'عند الاستلام','q-terms':q.terms||'','q-validity':'','q-paid-amount':''},
+    quoteLines:(q.lines||[]).map((l,i)=>({...l,id:'q'+Date.now()+'_'+i})),
+    calcMode:q.calcMode||'combined',
+    showMeters:q.showMeters!==undefined?!!q.showMeters:(q.lines||[]).some(l=>l.m!==undefined&&l.m!==1),
+    attachmentB64:q.attachmentFile||'',attachmentName:q.attachmentFileName||''
+  });
+  saveQuoteDraft();
+  toast('✓ نُسخ العرض '+(q.ref||'')+' إلى عرض جديد، راجعه ثم أصدره');
+}
+function setQuoteField(id,v){const el=document.getElementById(id);if(!el)return;el.value=v;saveQuoteDraftDebounced();}
+function setQuoteValidity(days){setQuoteField('q-validity',localDateStr(days));}
+// ── Has the open saved quote been changed since it was last written? ──
+function _quoteFingerprint(q){
+  const num=v=>Math.round((Number(v)||0)*1e4)/1e4;
+  return JSON.stringify([q.client||'',normalizeSaudiPhone(q.phone||''),q.validity||'',q.sales||'',q.delivery||'',q.paymentTerms||'',q.terms||'',num(q.paidAmount),q.calcMode||'combined',!!q.showMeters,q.attachmentFile||'',
+    (q.lines||[]).map(l=>[l.lbl||'',num(l.m??1),num(l.q),num(l.p),l.img||'',(l.dims||[]).map(d=>[num(d.w),num(d.h),num(d.q)])])]);
+}
+function quoteFormDirty(){
+  const saved=window._editingQuoteKey&&standaloneQuotes[window._editingQuoteKey];
+  if(!saved||!document.getElementById('q-client'))return true;
+  // Older records may lack fields the form fills with a default; those
+  // defaults are not edits.
+  return _quoteFingerprint(getQuoteData())!==_quoteFingerprint({...saved,sales:saved.sales||cu.name,paymentTerms:saved.paymentTerms||'عند الاستلام',
+    showMeters:saved.showMeters!==undefined?!!saved.showMeters:(saved.lines||[]).some(l=>l.m!==undefined&&l.m!==1)});
+}
+async function ensureQuoteSaved(){
+  if(window._editingQuoteKey&&!quoteFormDirty())return window._editingQuoteKey;
+  return await saveQuoteToDb()?window._editingQuoteKey:null;
+}
+async function issueQuote(){const key=await ensureQuoteSaved();if(key){closeModal('quote-preview-modal');await downloadQuotePDF(key);}}
+async function printQuoteFromPreview(savedKey){const key=savedKey||await ensureQuoteSaved();if(key){closeModal('quote-preview-modal');await previewSavedQuote(key);}}
+function previewQuoteForm(){
+  const data=getQuoteData();
+  if(!data.client){toast('يرجى تحديد العميل');return;}
+  if(!data.lines.length){toast('يرجى إضافة بند واحد على الأقل');return;}
+  _showQuotePreview(data,'');
+}
+function openQuotePreview(key){const q=standaloneQuotes[key];if(!q){toast('⚠️ تعذر العثور على العرض');return;}_showQuotePreview(q,key);}
+// Shows the exact A4 sheet that gets printed/exported, copied out of #print-area.
+async function _showQuotePreview(data,key){
+  renderA4Quote(data,key);
+  document.getElementById('quote-preview-body').innerHTML=`
+    <div class="modal-header" style="margin-bottom:10px;padding-bottom:10px;"><span class="modal-title"><i class="ti ti-eye"></i> معاينة ${esc(data.ref||'العرض')}</span><button class="btn-close" onclick="closeModal('quote-preview-modal')">×</button></div>
+    <div class="qpv-wrap"><div class="qpv-paper" id="qpv-paper"></div></div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;justify-content:flex-end;">
+      <button class="btn btn-out btn-sm" onclick="closeModal('quote-preview-modal')"><i class="ti ti-arrow-right"></i> رجوع</button>
+      ${key?`<button class="btn btn-out btn-sm" onclick="closeModal('quote-preview-modal');openQuoteByKey('${key}')"><i class="ti ti-edit"></i> تعديل</button>`:''}
+      <button class="btn btn-out btn-sm" onclick="printQuoteFromPreview('${key}')"><i class="ti ti-printer"></i> طباعة</button>
+      <button class="btn btn-brand btn-sm" onclick="${key?`closeModal('quote-preview-modal');downloadQuotePDF('${key}')`:'issueQuote()'}"><i class="ti ti-file-download"></i> ${key?'تنزيل PDF':'إصدار PDF'}</button>
+    </div>`;
+  openModal('quote-preview-modal');
+  await new Promise(r=>setTimeout(r,250)); // the QR code is drawn shortly after renderA4Quote
+  const paper=document.getElementById('qpv-paper'),src=document.getElementById('print-area');if(!paper)return;
+  const copy=src.cloneNode(true);
+  const drawn=src.querySelectorAll('canvas');
+  copy.querySelectorAll('canvas').forEach((c,i)=>{if(c.style.display==='none')return;const im=new Image();try{im.src=drawn[i].toDataURL();}catch(e){}im.width=drawn[i].width;c.replaceWith(im);});
+  copy.querySelectorAll('style').forEach(st=>{st.textContent=st.textContent.replace(/#print-area-inner/g,'.qpv-inner').replace(/#print-area/g,'.qpv-paper');});
+  copy.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+  paper.replaceChildren(...copy.childNodes);
+  paper.style.zoom=Math.min(1,(paper.parentElement.clientWidth-20)/794);
+}
+// ── Pickers for the client and product fields ──
+const _quotePick={items:[],idx:-1,input:null};
+function _quotePickBox(){let b=document.getElementById('q-pick');if(!b){b=document.createElement('div');b.id='q-pick';document.body.appendChild(b);
+  b.addEventListener('mousedown',e=>e.preventDefault()); // keep focus in the field
+  b.addEventListener('click',e=>{const it=e.target.closest('.q-pick-it');if(it)_quotePickChoose(Number(it.dataset.i));});}return b;}
+function closeQuotePick(){const b=document.getElementById('q-pick');if(b)b.style.display='none';_quotePick.items=[];_quotePick.idx=-1;}
+function _quoteClientOptions(text){
+  const n=arNorm(text),phones={},last={};
+  quotesArr().forEach(q=>{const k=normCustomerName(q.client);if(!(k in last)){last[k]=q.date||'';phones[k]=q.phone||'';}});
+  Object.values(orders).forEach(o=>{const k=normCustomerName(o.client),d=String(o.date||'').slice(0,10);if(!k)return;if(d>(last[k]||''))last[k]=d;if(!phones[k]&&o.phone)phones[k]=o.phone;});
+  const seen=new Set();
+  return Object.values(clients).filter(c=>{const k=normCustomerName(c.name);if(!k||seen.has(k))return false;seen.add(k);return true;})
+    .map(c=>{const k=normCustomerName(c.name);return{name:c.name,phone:c.phone||phones[k]||'',last:last[k]||''};})
+    .filter(c=>!n||arNorm(c.name+' '+c.phone).includes(n))
+    .sort((a,b)=>(n?(arNorm(b.name).startsWith(n)-arNorm(a.name).startsWith(n)):0)||b.last.localeCompare(a.last))
+    .slice(0,8).map(c=>({label:c.name,side:c.phone,data:c}));
+}
+// Past items with their latest price before VAT. Per-metre and per-piece prices
+// are kept apart so one is never filled in as the other.
+function _quoteItemOptions(text){
+  const n=arNorm(text),unit=window._quoteShowMeters?'m':'u',client=normCustomerName(document.getElementById('q-client')?.value);
+  const map=new Map();
+  const add=(name,p,u,date,who)=>{
+    name=(name||'').trim();if(!name)return;const k=arNorm(name);
+    const e=map.get(k)||{name,count:0,date:'',p:0,pDate:'',mine:false};
+    e.count++;if(date>=e.date){e.date=date;e.name=name;}
+    const mine=!!client&&normCustomerName(who)===client;
+    if(p>0&&u===unit&&((mine&&!e.mine)||(mine===e.mine&&date>=e.pDate))){e.p=p;e.pDate=date;e.mine=mine;}
+    map.set(k,e);
+  };
+  Object.values(standaloneQuotes).forEach(q=>{const meters=q.showMeters!==undefined?!!q.showMeters:(q.lines||[]).some(l=>l.m!==undefined&&l.m!==1);
+    (q.lines||[]).forEach(l=>add(l.lbl,Number(l.p)||0,meters?'m':'u',String(q.date||''),q.client));});
+  Object.values(orders).forEach(o=>(o.orderItems||[]).forEach(i=>add(i&&i.name,(Number(i&&i.price)||0)/1.15,'u',String(o.date||'').slice(0,10),o.client)));
+  return[...map.values()].filter(e=>!n||n.split(' ').every(w=>arNorm(e.name).includes(w))).filter(e=>arNorm(e.name)!==n||e.p)
+    .sort((a,b)=>(b.mine-a.mine)||b.count-a.count||b.date.localeCompare(a.date)).slice(0,8)
+    .map(e=>({label:e.name,side:e.p?`${e.mine?'لهذا العميل: ':'آخر سعر: '}${fmtMoney(e.p*1.15)} شامل${unit==='m'?' /م²':''} · ${e.pDate}`:'',data:e}));
+}
+function _openQuotePick(input){
+  const isClient=input.id==='q-client';
+  const items=isClient?_quoteClientOptions(input.value):_quoteItemOptions(input.value);
+  // Nothing useful to offer when the only match is what is already typed.
+  if(!items.length||(isClient&&items.length===1&&items[0].label===input.value.trim())){closeQuotePick();return;}
+  const b=_quotePickBox(),rc=input.getBoundingClientRect(),w=Math.min(Math.max(rc.width,300),window.innerWidth-16);
+  Object.assign(_quotePick,{items,idx:-1,input});
+  b.innerHTML=items.map((x,i)=>`<div class="q-pick-it" data-i="${i}"><span>${esc(x.label)}</span><small>${esc(x.side)}</small></div>`).join('');
+  b.style.width=w+'px';b.style.left=Math.max(8,Math.min(rc.right-w,window.innerWidth-w-8))+'px';b.style.display='block';
+  const h=b.offsetHeight;b.style.top=(rc.bottom+h+8>window.innerHeight&&rc.top>h+8?rc.top-h-4:rc.bottom+4)+'px';
+}
+function _quotePickChoose(i){
+  const it=_quotePick.items[i],input=_quotePick.input;if(!it||!input)return;
+  closeQuotePick();
+  if(input.id==='q-client'){
+    input.value=it.data.name;
+    const ph=document.getElementById('q-phone');if(ph)ph.value=it.data.phone;
+    saveQuoteDraftDebounced();
+    (it.data.phone?document.querySelector('#quote-lines-wrap .q-line-lbl'):ph)?.focus();
+    return;
+  }
+  const l=window._quoteLines.find(x=>x.id===input.dataset.line);if(!l)return;
+  l.lbl=it.data.name;
+  // Never overwrite a price somebody already typed.
+  if(!(Number(l.p)>0)&&it.data.p)l.p=it.data.p;
+  renderQuoteLines();saveQuoteDraftDebounced();
+  document.getElementById((l.dims&&l.dims.length?'q-line-notax-':'q-line-qty-')+l.id)?.focus();
+}
+const _isQuotePickInput=el=>!!(el&&el.matches&&el.matches('#q-client,#quote-lines-wrap .q-line-lbl'));
+document.addEventListener('focusin',e=>{if(_isQuotePickInput(e.target))_openQuotePick(e.target);else closeQuotePick();});
+document.addEventListener('focusout',e=>{if(_isQuotePickInput(e.target))closeQuotePick();});
+document.addEventListener('input',e=>{if(_isQuotePickInput(e.target))_openQuotePick(e.target);});
+document.addEventListener('scroll',e=>{if(_quotePick.items.length&&!(e.target.closest&&e.target.closest('#q-pick')))closeQuotePick();},true);
+document.addEventListener('keydown',e=>{
+  const el=e.target;
+  if(_isQuotePickInput(el)&&_quotePick.items.length){
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();const n=_quotePick.items.length;
+      _quotePick.idx=(_quotePick.idx+(e.key==='ArrowDown'?1:_quotePick.idx<0?0:-1)+n)%n;
+      document.querySelectorAll('#q-pick .q-pick-it').forEach((x,i)=>{x.classList.toggle('on',i===_quotePick.idx);if(i===_quotePick.idx)x.scrollIntoView({block:'nearest'});});
+      return;
+    }
+    if(e.key==='Enter'&&_quotePick.idx>=0){e.preventDefault();_quotePickChoose(_quotePick.idx);return;}
+    if(e.key==='Escape'){closeQuotePick();return;}
+  }
+  // Enter in a price field moves on to a fresh line.
+  if(e.key==='Enter'&&el&&/^q-line-(notax|wtax|qty)-/.test(el.id||'')&&el.closest('#quote-lines-wrap')){
+    e.preventDefault();
+    const empty=window._quoteLines.find(l=>!(l.lbl||'').trim());
+    if(!empty)addQuoteLine();
+    const id=(empty||window._quoteLines[window._quoteLines.length-1]).id;
+    document.querySelector(`.q-line-lbl[data-line="${id}"]`)?.focus();
+  }
+});
+// ============================================================
 // QUOTE PAGE
 // ============================================================
 function quoteArchiveSectionHtml(){
   return `
     <!-- Archive -->
-    <div class="page-header" style="margin-top:24px;"><div class="ptitle"><i class="ti ti-archive"></i> أرشيف عروض الأسعار</div></div>
+    <div class="page-header" id="q-archive-start" style="margin-top:24px;"><div class="ptitle"><i class="ti ti-archive"></i> أرشيف عروض الأسعار</div></div>
     <div class="controls-row archive-filter-row">
       <div class="search-bar"><i class="ti ti-search"></i><input id="q-arch-search" placeholder="بحث بالعميل أو رقم العرض..." oninput="filterQuotesArchiveCombined()"/></div>
       <div class="search-bar"><i class="ti ti-list-search"></i><input id="q-arch-item-search" placeholder="بحث داخل البنود..." oninput="filterQuotesArchiveCombined()"/></div>
@@ -9846,33 +10217,24 @@ function buildQuotePage(){
   }
   const cArr=Object.values(clients);
   // Auto-generate quote number (RA-0001 format, locked)
-  const autoRef='RA-'+(Object.keys(standaloneQuotes).length+1).toString().padStart(4,'0');
+  const autoRef=nextQuoteRef();
   const todayQ=new Date().toISOString().split('T')[0];
   document.getElementById('page-quote').innerHTML=`
-    <div class="page-header"><div class="ptitle"><i class="ti ti-receipt-2"></i> إصدار عرض سعر رسمي</div></div>
+    <div class="page-header"><div class="ptitle"><i class="ti ti-receipt-2"></i> إصدار عرض سعر رسمي</div><button type="button" class="btn btn-out btn-sm" onclick="gotoQuoteArchive()"><i class="ti ti-archive"></i> العروض السابقة (${Object.keys(standaloneQuotes).length})</button></div>
+    <div id="q-form-wrap">
     ${window._editingQuoteKey?`<div style="background:#FFF7E6;border:1px solid #F5D68A;color:#92400E;border-radius:var(--radius-md);padding:10px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;"><span><i class="ti ti-edit"></i> وضع تعديل عرض السعر رقم <strong>${(standaloneQuotes[window._editingQuoteKey]&&standaloneQuotes[window._editingQuoteKey].ref)||window._editingQuoteKey}</strong></span><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-out btn-sm" onclick="openQuoteRevisionsModal()"><i class="ti ti-history"></i> سجل النسخ السابقة</button><button class="btn btn-out btn-sm" onclick="cancelEditQuote()"><i class="ti ti-x"></i> إلغاء التعديل</button></div></div>`:''}
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;align-items:start;">
-      <!-- Customer Info Card -->
-      <div class="card">
-        <div class="card-header"><span class="card-title"><i class="ti ti-user"></i> بيانات العميل</span></div>
-        <div style="padding:16px;display:flex;flex-direction:column;gap:12px;">
-          <div class="fg">
+    <div class="card">
+      <div class="card-header"><span class="card-title"><i class="ti ti-user"></i> بيانات العميل والعرض</span></div>
+      <div class="q-info-grid">
+          <div class="fg w4">
             <label>العميل / الجهة *</label>
-            <datalist id="q-cl-list">${cArr.map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist>
-            <input id="q-client" list="q-cl-list" placeholder="اسم الشركة أو العميل" oninput="onClientInputQuote(this.value)" autocomplete="off"/>
+            <input id="q-client" placeholder="اكتب الاسم أو رقم الجوال..." oninput="onClientInputQuote(this.value)" autocomplete="off"/>
           </div>
-          <div class="fg"><label>رقم الجوال *</label><input id="q-phone" inputmode="tel" placeholder="05XXXXXXXX"/></div>
-        </div>
-      </div>
-      <!-- Quote Details Card -->
-      <div class="card">
-        <div class="card-header"><span class="card-title"><i class="ti ti-file-description"></i> بيانات العرض</span></div>
-        <div style="padding:16px;display:flex;flex-direction:column;gap:12px;">
-          <div class="fg"><label>رقم العرض (تلقائي)</label><input id="q-ref" value="${autoRef}" placeholder="${autoRef}" readonly disabled style="background:var(--surface-2);color:var(--text-2);cursor:not-allowed;"/></div>
-          <div class="fg"><label>تاريخ العرض</label><input id="q-date" value="${todayQ}" readonly disabled style="background:var(--surface-2);color:var(--text-2);cursor:not-allowed;"/></div>
-          <div class="fg"><label>مسؤول المبيعات</label><input id="q-sales" value="${esc(cu.name)}"/></div>
-          <div class="fg"><label>صلاحية العرض حتى</label><input type="date" id="q-validity"/></div>
-          <div class="fg"><label>مدة التنفيذ</label><input id="q-delivery" placeholder="مثال: 5-7 أيام عمل"/></div>
+          <div class="fg w4"><label>رقم الجوال *</label><input id="q-phone" inputmode="tel" placeholder="05XXXXXXXX"/></div>
+          <div class="fg w2"><label>رقم العرض (تلقائي)</label><input id="q-ref" value="${autoRef}" placeholder="${autoRef}" readonly disabled style="background:var(--surface-2);color:var(--text-2);cursor:not-allowed;"/></div>
+          <div class="fg w2"><label>تاريخ العرض</label><input id="q-date" value="${todayQ}" readonly disabled style="background:var(--surface-2);color:var(--text-2);cursor:not-allowed;"/></div>
+          <div class="fg"><label>صلاحية العرض حتى</label><input type="date" id="q-validity"/><div class="q-chips">${[3,7,15,30].map(d=>`<button type="button" class="dq-chip" onclick="setQuoteValidity(${d})">${({3:'3 أيام',7:'أسبوع',15:'15 يوم',30:'شهر'})[d]}</button>`).join('')}</div></div>
+          <div class="fg"><label>مدة التنفيذ</label><input id="q-delivery" placeholder="مثال: 5-7 أيام عمل"/><div class="q-chips">${['1 - 3 أيام','1 - 5 أيام','5 - 7 أيام'].map(d=>`<button type="button" class="dq-chip" onclick="setQuoteField('q-delivery','${d}')">${d}</button>`).join('')}</div></div>
           <div class="fg"><label>طريقة الدفع</label>
             <select id="q-payment-terms" onchange="onQuotePaymentChange(this.value)">
               <option value="عند الاستلام">عند الاستلام</option>
@@ -9881,13 +10243,7 @@ function buildQuotePage(){
               <option value="دفعة واحدة">دفعة واحدة</option>
             </select>
           </div>
-          <div class="fg">
-            <label>إرفاق ملف اختياري <span style="font-size:10px;color:var(--text-3);font-weight:600;">(صورة — تُضاف كصفحة ثانية في ملف PDF)</span></label>
-            <div class="dept-upload-box" onclick="document.getElementById('q-attachment-input').click()"><i class="ti ti-upload" style="font-size:20px;color:var(--gold);"></i><br>اضغط لإرفاق صورة</div>
-            <input type="file" id="q-attachment-input" style="display:none" accept="*/*" onchange="handleQuoteAttachment(this.files)"/>
-            <div id="q-attachment-note" style="font-size:11px;color:#10B981;margin-top:6px;font-weight:700;">${window._quoteAttachmentName?('✓ تم: '+window._quoteAttachmentName):''}</div>
-          </div>
-        </div>
+          <div class="fg"><label>مسؤول المبيعات</label><input id="q-sales" value="${esc(cu.name)}"/></div>
       </div>
     </div>
     <!-- Products Table -->
@@ -9911,39 +10267,44 @@ function buildQuotePage(){
           <div id="quote-lines-wrap"></div>
         </div>
         <button class="btn btn-out btn-sm" onclick="addQuoteLine()" style="margin-top:8px;"><i class="ti ti-plus"></i> إضافة بند</button>
-        <!-- Grand Total + (when showing meters) Total Area, side by side -->
-        <div style="margin-top:14px;text-align:center;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-          <div style="background:var(--maroon);color:#fff;border-radius:var(--radius-md);padding:10px 18px;display:inline-block;min-width:180px;">
-            <div style="font-size:10px;color:var(--gold);font-weight:700;margin-bottom:2px;">الإجمالي شامل ضريبة القيمة المضافة 15%</div>
-            <div id="q-grand-total" style="font-size:18px;font-weight:900;color:#fff;">0.00 ر.س</div>
-            <div id="q-vat-note" style="font-size:9px;color:rgba(255,255,255,.7);margin-top:2px;"></div>
+        <!-- Total, payment, terms, bank and attachment in one filled row -->
+        <div class="q-foot">
+          <div>
+            <div class="q-total-box" style="background:var(--maroon);color:#fff;">
+              <div style="font-size:10px;color:var(--gold);font-weight:700;margin-bottom:2px;">الإجمالي شامل ضريبة القيمة المضافة 15%</div>
+              <div id="q-grand-total" style="font-size:18px;font-weight:900;color:#fff;">0.00 ر.س</div>
+              <div id="q-vat-note" style="font-size:9px;color:rgba(255,255,255,.7);margin-top:2px;"></div>
+            </div>
+            <div id="q-total-area-card" class="q-total-box" style="background:var(--gold);color:#3B2A0A;display:none;">
+              <div style="font-size:10px;color:#5B4B1F;font-weight:700;margin-bottom:2px;">إجمالي الأمتار المربعة</div>
+              <div id="q-total-area" style="font-size:18px;font-weight:900;color:#3B2A0A;">0.00 م²</div>
+            </div>
+            <div class="fg">
+              <label>المبلغ المدفوع (اختياري)</label>
+              <input type="text" inputmode="decimal" id="q-paid-amount" placeholder="0" oninput="renderQuoteTotals()" onfocus="this.select()"/>
+            </div>
+            <div id="q-remaining-wrap" style="text-align:center;margin-top:8px;font-size:12px;font-weight:700;"></div>
           </div>
-          <div id="q-total-area-card" style="background:var(--gold);color:#3B2A0A;border-radius:var(--radius-md);padding:10px 18px;display:none;min-width:180px;">
-            <div style="font-size:10px;color:#5B4B1F;font-weight:700;margin-bottom:2px;">إجمالي الأمتار المربعة</div>
-            <div id="q-total-area" style="font-size:18px;font-weight:900;color:#3B2A0A;">0.00 م²</div>
-          </div>
-        </div>
-        <div class="fg" style="max-width:260px;margin:14px auto 0;">
-          <label>المبلغ المدفوع (اختياري)</label>
-          <input type="text" inputmode="decimal" id="q-paid-amount" placeholder="0" oninput="renderQuoteTotals()" onfocus="this.select()"/>
-        </div>
-        <div id="q-remaining-wrap" style="text-align:center;margin-top:8px;font-size:12px;font-weight:700;"></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;">
-          <div class="fg"><label>شروط وأحكام</label><textarea id="q-terms" placeholder="الدفع 50% مقدماً | التسليم خلال 5 أيام عمل..."></textarea></div>
-          <div class="fg"><label>بيانات البنك (ثابتة)</label><textarea id="q-bank" readonly style="background:var(--surface-2);color:var(--text-2);cursor:not-allowed;">رقم الآيبان (IBAN): SA6880000370608010177725
+          <div><div class="fg grow"><label>شروط وأحكام</label><textarea id="q-terms" placeholder="الدفع 50% مقدماً | التسليم خلال 5 أيام عمل..."></textarea></div></div>
+          <div><div class="fg grow"><label>بيانات البنك (ثابتة)</label><textarea id="q-bank" readonly style="background:var(--surface-2);color:var(--text-2);cursor:not-allowed;">رقم الآيبان (IBAN): SA6880000370608010177725
 رقم الحساب: 370608010177725</textarea></div>
+          <div class="fg">
+            <label>إرفاق ملف اختياري <span style="font-size:10px;color:var(--text-3);font-weight:600;">(صورة — تُضاف كصفحة ثانية في ملف PDF)</span></label>
+            <div class="dept-upload-box" onclick="document.getElementById('q-attachment-input').click()"><i class="ti ti-upload" style="font-size:20px;color:var(--gold);"></i><br>اضغط لإرفاق صورة</div>
+            <input type="file" id="q-attachment-input" style="display:none" accept="*/*" onchange="handleQuoteAttachment(this.files)"/>
+            <div id="q-attachment-note" style="font-size:11px;color:#10B981;margin-top:6px;font-weight:700;">${window._quoteAttachmentName?('✓ تم: '+window._quoteAttachmentName):''}</div>
+          </div>
+          </div>
         </div>
-        ${window._editingQuoteKey?`
-        <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
-          <button class="btn btn-green btn-sm" onclick="saveQuoteToDb()"><i class="ti ti-device-floppy"></i> حفظ التعديلات</button>
-          <button class="btn btn-out btn-sm" onclick="saveAndPreviewQuote()"><i class="ti ti-eye"></i> معاينة وطباعة A4</button>
-          <button class="btn btn-out btn-sm" onclick="cancelEditQuote()"><i class="ti ti-x"></i> إلغاء التعديل</button>
-          <button class="btn btn-green" onclick="convertSelectedQuoteItemsToOrder()"><i class="ti ti-file-certificate"></i> تحويل البنود المحددة فقط إلى أمر عمل</button>
-        </div>`:`
-        <div style="display:flex;gap:10px;margin-top:16px;">
-          <button class="btn btn-brand btn-sm" onclick="saveQuoteToDb()"><i class="ti ti-device-floppy"></i> حفظ العرض</button>
-        </div>`}
+        ${window._editingQuoteKey?`<div style="margin-top:16px;"><button class="btn btn-green" onclick="convertSelectedQuoteItemsToOrder()"><i class="ti ti-file-certificate"></i> تحويل البنود المحددة فقط إلى أمر عمل</button></div>`:''}
       </div>
+    </div>
+    <div class="q-bar">
+      <div class="q-bar-total"><span id="q-bar-label">الإجمالي شامل الضريبة</span><strong id="q-bar-total">0.00 ر.س</strong></div>
+      <button class="btn btn-out btn-sm" onclick="previewQuoteForm()"><i class="ti ti-eye"></i> معاينة</button>
+      <button class="btn btn-green btn-sm" onclick="saveQuoteToDb()"><i class="ti ti-device-floppy"></i> ${window._editingQuoteKey?'حفظ التعديلات':'حفظ العرض'}</button>
+      <button class="btn btn-brand btn-sm" onclick="issueQuote()"><i class="ti ti-file-download"></i> إصدار PDF</button>
+    </div>
     </div>
     ${quoteArchiveSectionHtml()}`;
   renderQuoteGridHeader();
@@ -9953,8 +10314,8 @@ function buildQuotePage(){
   // incoming prefill (client came from a converted order/quick task), same
   // exclusions the order-registration form applies to its own draft.
   const _hasQuotePrefill=!!(window._quotePrefillClient||window._quotePrefillPhone);
-  const _quoteDraft=(!window._editingQuoteKey&&!_hasQuotePrefill)?loadQuoteDraft():null;
-  if(_quoteDraft&&_quoteDraft.quoteLines&&_quoteDraft.quoteLines.length){
+  const _quoteDraft=(!window._editingQuoteKey&&!_hasQuotePrefill&&!window._quoteSkipDraft)?loadQuoteDraft():null;
+  if(_quoteDraft&&(((_quoteDraft.fields||{})['q-client']||'').trim()||(_quoteDraft.quoteLines||[]).some(l=>(l.lbl||'').trim()||Number(l.p)>0))){
     restoreQuoteDraft(_quoteDraft);
     toast('✓ تم استرجاع مسودة عرض سعر محفوظة تلقائياً من آخر جلسة');
   }else if(!isEditingQuote){
@@ -10042,7 +10403,8 @@ function buildQuoteArchiveRows(){
         <button class="btn btn-out btn-xs" onclick="toggleRowMenu('qarm-${q._key}')"><i class="ti ti-dots-vertical"></i> الإجراءات</button>
         <div class="row-menu" id="qarm-${q._key}" style="display:none;">
           <button onclick="closeAllRowMenus();editQuote('${q._key}')"><i class="ti ti-edit"></i> تعديل</button>
-          <button onclick="closeAllRowMenus();previewSavedQuote('${q._key}')"><i class="ti ti-eye"></i> المعاينة</button>
+          <button onclick="closeAllRowMenus();openQuotePreview('${q._key}')"><i class="ti ti-eye"></i> المعاينة والطباعة</button>
+          <button onclick="closeAllRowMenus();duplicateQuote('${q._key}')"><i class="ti ti-copy"></i> نسخ كعرض جديد</button>
           <button onclick="closeAllRowMenus();downloadQuotePDF('${q._key}')"><i class="ti ti-download"></i> التنزيل</button>
           ${cu.type==='admin'?`<button style="color:#DC2626;" onclick="closeAllRowMenus();deleteQuoteArchiveRow('${q._key}')"><i class="ti ti-trash"></i> الحذف</button>`:''}
         </div>
@@ -10105,7 +10467,7 @@ function updateQuoteLineFromTax(id,v){
   }
 }
 function quoteGridCols(){
-  return window._quoteShowMeters?'2fr 0.8fr 1fr 1fr 1fr 1fr 0.5fr':'2fr 1fr 1fr 1fr 1fr 0.5fr';
+  return window._quoteShowMeters?'2.2fr 0.8fr 0.8fr 1fr 1fr 1fr 32px 38px':'2.6fr 0.8fr 1fr 1fr 1fr 32px 38px';
 }
 function renderQuoteGridHeader(){
   const wrap=document.getElementById('quote-grid-header');if(!wrap)return;
@@ -10113,7 +10475,7 @@ function renderQuoteGridHeader(){
   const chk=document.getElementById('q-show-meters');if(chk)chk.checked=!!showMeters;
   wrap.style.display='grid';
   wrap.style.gridTemplateColumns=quoteGridCols();
-  wrap.style.gap='8px';wrap.style.marginBottom='8px';wrap.style.padding='0 4px';
+  wrap.style.gap='8px';wrap.style.marginBottom='8px';
   wrap.innerHTML=`
     <span style="font-size:11px;font-weight:800;color:var(--text-3);">وصف البند</span>
     ${showMeters?'<span style="font-size:11px;font-weight:800;color:var(--text-3);">الامتار</span>':''}
@@ -10121,7 +10483,7 @@ function renderQuoteGridHeader(){
     <span style="font-size:11px;font-weight:800;color:var(--text-3);">السعر غير شامل الضريبة</span>
     <span style="font-size:11px;font-weight:800;color:var(--text-3);">السعر شامل الضريبة</span>
     <span style="font-size:11px;font-weight:800;color:var(--text-3);">الإجمالي</span>
-    <span></span>`;
+    <span></span><span></span>`;
 }
 function onQuoteShowMetersChange(checked){
   window._quoteShowMeters=!!checked;
@@ -10243,8 +10605,8 @@ function renderQuoteLines(){
     const hasDims=l.dims&&l.dims.length;
     const convSel=l._convertSel!==false;
     const isMigrated=migratedIdxs.has(String(i));
-    return`<div class="quote-line" style="grid-template-columns:${quoteGridCols()} auto auto;gap:6px;${isMigrated?'opacity:.7;':''}">
-    <input placeholder="وصف البند" value="${esc(l.lbl)}" oninput="updateQuoteLine('${l.id}','lbl',this.value)"/>
+    return`<div class="quote-line" style="grid-template-columns:${quoteGridCols()};gap:8px;${isMigrated?'opacity:.7;':''}">
+    <input class="q-line-lbl" data-line="${l.id}" autocomplete="off" placeholder="وصف البند" value="${esc(l.lbl)}" oninput="updateQuoteLine('${l.id}','lbl',this.value)"/>
     ${showMeters?`<input type="text" inputmode="decimal" id="q-line-m-${l.id}" placeholder="الامتار" value="${hasDims?Number(l.m??0).toFixed(2):(l.m??1)}" oninput="updateQuoteLine('${l.id}','m',this.value)" min="0" onfocus="this.select()" ${hasDims?`readonly title="محسوبة تلقائياً من المقاسات أدناه" class="quote-readonly-input"`:''}/>`:''}
     <input type="text" inputmode="decimal" id="q-line-qty-${l.id}" placeholder="الكمية" value="${l.q}" oninput="updateQuoteLine('${l.id}','q',this.value)" min="1" onfocus="this.select()" ${hasDims?`readonly title="محسوبة تلقائياً من المقاسات أدناه" class="quote-readonly-input"`:''}/>
     <input type="text" inputmode="decimal" id="q-line-notax-${l.id}" placeholder="السعر غير شامل الضريبة" value="${l.p}" oninput="updateQuoteLine('${l.id}','p',this.value)" min="0" onfocus="this.select()"/>
@@ -10374,13 +10736,15 @@ function renderQuoteTotals(){
   const vat=subtotal*0.15;const total=subtotal+vat;
   const g=document.getElementById('q-grand-total');
   const vn=document.getElementById('q-vat-note');
+  const barT=document.getElementById('q-bar-total');
+  if(barT)barT.textContent=window._quoteCalcMode==='separate'?'غير مُجمّع':(fmt(total)+' ر.س');
   const isSeparate=window._quoteCalcMode==='separate';
   if(g)g.textContent=isSeparate?'غير مُجمّع':(fmt(total)+' ر.س');
   if(vn)vn.textContent=isSeparate?'كل بند بسعره الخاص — راجع إجمالي كل بند في الجدول أعلاه':`(قبل الضريبة: ${fmt(subtotal)} + ضريبة: ${fmt(vat)})`;
   const areaCard=document.getElementById('q-total-area-card');
   const areaVal=document.getElementById('q-total-area');
   if(areaCard){
-    areaCard.style.display=showMeters?'inline-block':'none';
+    areaCard.style.display=showMeters?'flex':'none';
     if(showMeters&&areaVal)areaVal.textContent=quoteGrandTotalArea().toFixed(2)+' م²';
   }
   const paid=parseFloat(document.getElementById('q-paid-amount')?.value)||0;
@@ -10414,8 +10778,19 @@ function getQuoteData(){
   return{client,ref,phone:normalizeSaudiPhone(phone),validity,sales,delivery,paymentTerms,terms,bank,lines,subtotal,vat,totalWithVat,paidAmount,remainingAmount,date:qDate,createdBy:cu.name,calcMode,showMeters,
     attachmentFile:window._quoteAttachmentB64||'',attachmentFileName:window._quoteAttachmentName||''};
 }
+// Returns true only when the record was really written. The busy flag stops a
+// double click from creating the same quote twice.
+let _quoteSaveBusy=false;
 async function saveQuoteToDb(){
+  if(_quoteSaveBusy)return false;
+  _quoteSaveBusy=true;
+  try{return await _saveQuoteToDbInner();}
+  catch(e){console.error('quote save failed',e);hideSaving();toast('❌ تعذر حفظ العرض، حاول مرة أخرى');return false;}
+  finally{_quoteSaveBusy=false;}
+}
+async function _saveQuoteToDbInner(){
   const data=getQuoteData();
+  if(!window._editingQuoteKey)data.ref=nextQuoteRef();
   // _convertSel is a transient per-line UI flag (selective quote→order conversion
   // checkboxes) — it must never leak into the persisted quote record.
   data.lines=data.lines.map(({_convertSel,...rest})=>rest);
@@ -10458,6 +10833,7 @@ async function saveQuoteToDb(){
     // blank state would silently overwrite the record with empty fields (dropping
     // the attachment and everything else).
     await editQuote(window._editingQuoteKey);
+    return true;
   }else{
     const res=await fbPush('standalone_quotes',data);
     window._editingQuoteKey=res.name;
@@ -10472,6 +10848,7 @@ async function saveQuoteToDb(){
     }
     await loadData();hideSaving();toast('✓ تم حفظ عرض السعر');
     await editQuote(window._editingQuoteKey);
+    return true;
   }
 }
 // ============================================================
@@ -10539,7 +10916,7 @@ async function convertSelectedQuoteItemsToOrder(){
   const migratedIdxs=new Set((standaloneQuotes[window._editingQuoteKey]?.convertedItemIndices||[]).map(String));
   const selIdxs=preData.lines.map((l,i)=>(l._convertSel!==false&&!migratedIdxs.has(String(i)))?i:null).filter(i=>i!==null);
   if(!selIdxs.length){toast('⚠️ يرجى تحديد بند واحد على الأقل للتحويل (لم يتم ترحيله مسبقاً)');return;}
-  await saveQuoteToDb();
+  if(!await saveQuoteToDb())return;
   startQuoteToOrderConversion(window._editingQuoteKey,selIdxs);
 }
 async function deleteQuoteFromForm(){
@@ -10643,6 +11020,7 @@ function renderA4Quote(data,key=''){
    gives the intended behavior: fill page 1, spill remaining rows to page 2.*/
 #print-area tr{break-inside:avoid!important;page-break-inside:avoid!important;page-break-after:auto!important;}
 #print-area td,#print-area th{break-inside:avoid!important;page-break-inside:avoid!important;}
+#print-area th{background:transparent;} /* the app-wide th background hid the white header text */
 #print-area img{break-inside:avoid!important;page-break-inside:avoid!important;}
 @media print{
   @page{size:A4;margin:6mm;}
@@ -10882,8 +11260,9 @@ async function startQuoteToOrderConversion(key,selectedIdxs=null){
     // quoteLinePreVatTotal), fold the total m² into a derived per-piece
     // price so price×qty on the order line reconstructs that exact same
     // total instead of silently dropping the area factor.
-    const hasDims=!!(l.dims&&l.dims.length);
-    const preVatPrice=(hasDims&&q.showMeters)?(quoteLinePreVatTotal(l,true)/qty):(l.p||0);
+    // Same for metres typed by hand: the total is price×metres×qty.
+    const usesMeters=q.showMeters!==undefined?!!q.showMeters:lines.some(x=>x.m!==undefined&&x.m!==1);
+    const preVatPrice=usesMeters?(quoteLinePreVatTotal(l,true)/qty):(l.p||0);
     // Quote line prices are pre-VAT ("السعر غير شامل الضريبة" — see the quote
     // builder's own q-line-notax input); order item prices are VAT-inclusive
     // by convention throughout the rest of the app (o.totalAmount, computed
@@ -13863,11 +14242,11 @@ function buildOrderPresetsPage(){
     <div class="card" style="margin-bottom:16px;">
       <div class="card-header"><span class="card-title"><i class="ti ti-plus"></i> إضافة قالب جديد</span></div>
       <div style="padding:16px;">
-        <div class="fg" style="margin-bottom:10px;"><label>اسم القالب *</label><input id="preset-name" placeholder="مثال: طباعة رول أب قياسي"/></div>
+        <div class="preset-top"><div class="fg" style="margin-bottom:10px;"><label>اسم القالب *</label><input id="preset-name" placeholder="مثال: طباعة رول أب قياسي"/></div>
         <div class="fg" style="margin-bottom:10px;">
           <label>القسم المستهدف * (الطباعة / الورشة / التنفيذ الخارجي فقط)</label>
           <select id="preset-service">${ORDER_PRESET_SERVICE_KEYS.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('')}</select>
-        </div>
+        </div></div>
         <div style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
           <label style="font-size:12px;font-weight:700;color:var(--text-2);">بنود القالب</label>
           <button type="button" class="btn btn-out btn-xs" onclick="addPresetLine()"><i class="ti ti-plus"></i> إضافة بند</button>
@@ -13937,21 +14316,20 @@ function buildAddForm(isUrgentQuick=false){
     <div class="aow-summary-bar" id="aow-summary-body"></div>
     <!-- STEP 1: CUSTOMER -->
     <div class="aow-step-panel" id="aow-step-1">
-      <div class="order-cards-row">
-        <div class="oc-card">
+      <div class="oc-card oc-client">
           <div class="oc-head"><div class="oc-icon"><i class="ti ti-user"></i></div><div class="oc-title">بيانات العميل</div></div>
+          <div class="oc-client-grid">
           <div class="fg"><label>اسم العميل / الجهة *</label><input id="fc" list="cl-list" oninput="onClientInput(this.value)" autocomplete="off" placeholder="اسم الشركة أو العميل"/></div>
           <div class="fg"><label>رقم الجوال *</label>
             <div style="display:flex;gap:6px;"><input id="fp" inputmode="tel" placeholder="05XXXXXXXX" maxlength="20" style="flex:1;" required/><button type="button" class="btn btn-whatsapp btn-sm" onclick="openWhatsapp(document.getElementById('fp').value)"><i class="ti ti-brand-whatsapp"></i></button></div>
           </div>
           <div class="fg"><label>الشخص المسؤول للتواصل (اختياري)</label><input id="f-contact-person" placeholder="اسم المسؤول عن التواصل..."/></div>
-        </div>
+          </div>
       </div>
-      <div class="aow-nav"><span></span><button type="button" class="btn btn-brand btn-sm" onclick="goToAddOrderStep(2)">التالي: بيانات الطلب <i class="ti ti-arrow-left"></i></button></div>
     </div>
     <!-- STEP 2: ORDER INFO + NOTES + PAYMENT -->
     <div class="aow-step-panel" id="aow-step-2" hidden>
-      <div class="order-cards-row">
+      <div class="order-cards-row r3">
         <div class="oc-card">
           <div class="oc-head"><div class="oc-icon"><i class="ti ti-clipboard-list"></i></div><div class="oc-title">بيانات الطلب</div></div>
           <div class="fg"><label>الأولوية</label>
@@ -14008,7 +14386,7 @@ function buildAddForm(isUrgentQuick=false){
           </div>
         </div>
       </div>
-      <div class="aow-nav"><button type="button" class="btn btn-out btn-sm" onclick="goToAddOrderStep(1)"><i class="ti ti-arrow-right"></i> السابق</button><button type="button" class="btn btn-brand btn-sm" onclick="goToAddOrderStep(3)">التالي: بنود الطلب <i class="ti ti-arrow-left"></i></button></div>
+      <div class="aow-nav"><span style="font-size:11.5px;color:var(--text-3);font-weight:700;">الحقول بعلامة * مطلوبة</span><button type="button" class="btn btn-brand btn-sm" onclick="goToAddOrderStep(3)">التالي: بنود الطلب <i class="ti ti-arrow-left"></i></button></div>
     </div>
     <!-- STEP 3: ITEMS -->
     <div class="aow-step-panel" id="aow-step-3" hidden>
@@ -14035,7 +14413,7 @@ function buildAddForm(isUrgentQuick=false){
       <div class="card">
         <div class="card-header"><span class="card-title"><i class="ti ti-sitemap"></i> خطوط الإنتاج والتوكيل</span></div>
         <!-- Service type quick-selector -->
-        <div style="padding:0 20px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div style="padding:12px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
           <span style="font-size:12px;font-weight:700;color:var(--text-2);">تحديد سريع:</span>
           ${Object.keys(SERVICE_TYPE_PRESETS).map(k=>`<button type="button" class="btn btn-out btn-xs" onclick="applyServicePreset('${k}')">${k}</button>`).join('')}
         </div>
@@ -14137,8 +14515,8 @@ function buildAddForm(isUrgentQuick=false){
 // ORDER REGISTRATION — PROGRESSIVE STEP WIZARD (navigation shell only)
 // ============================================================
 const ADD_ORDER_STEPS=[
-  {n:1,label:'العميل',icon:'ti-user'},
-  {n:2,label:'بيانات الطلب',icon:'ti-clipboard-list'},
+  // Panels 1 and 2 share the first screen, so step 1 stands for both.
+  {n:1,label:'العميل والطلب',icon:'ti-clipboard-list'},
   {n:3,label:'البنود',icon:'ti-list-details'},
   {n:4,label:'سير العمل',icon:'ti-sitemap'},
   {n:5,label:'المراجعة',icon:'ti-checklist'},
@@ -14152,7 +14530,7 @@ function renderAddOrderStepIndicator(){
     // forward still has to go through goToAddOrderStep()'s own validation.
     const clickable=s.n<=cur;
     const dot=`<button type="button" class="aow-step-dot ${state} ${clickable?'clickable':''}" ${clickable?`onclick="goToAddOrderStep(${s.n})"`:'disabled'}>
-      <span class="aow-step-num">${state==='done'?'<i class=\"ti ti-check\"></i>':s.n}</span>
+      <span class="aow-step-num">${state==='done'?'<i class=\"ti ti-check\"></i>':i+1}</span>
       <span class="aow-step-label">${esc(s.label)}</span>
     </button>`;
     return i<ADD_ORDER_STEPS.length-1?dot+'<div class="aow-step-sep"></div>':dot;
@@ -14162,7 +14540,7 @@ function renderAddOrderStepVisibility(){
   const cur=window._addOrderStep||1;
   for(let i=1;i<=5;i++){
     const panel=document.getElementById('aow-step-'+i);
-    if(panel)panel.hidden=(i!==cur);
+    if(panel)panel.hidden=(Math.max(i,2)!==Math.max(cur,2));
   }
   renderAddOrderStepIndicator();
 }
@@ -14192,6 +14570,7 @@ function validateAddOrderStep(step){
   return true;
 }
 function goToAddOrderStep(step){
+  if(step===2)step=1;
   const cur=window._addOrderStep||1;
   if(step>cur){
     for(let s=cur;s<step;s++){if(!validateAddOrderStep(s))return;}
@@ -14977,9 +15356,11 @@ function renderOrderLines(){
       </div>
       ${l.collapsed?'':`
       <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="oi-cols"><div>
         <div class="fg"><label>اسم البند *</label><input placeholder="مثال: لوحة إعلانية" value="${l.name.replace(/"/g,'&quot;')}" oninput="updateOrderLine('${l.id}','name',this.value)"/></div>
-        <div class="fg"><label style="font-size:13px;font-weight:800;color:var(--maroon);">الكمية *</label>${qtySplitHtml('oq-'+l.id,l)}</div>
         ${buildItemTemplateFieldsHtml(l)}
+        </div><div>
+        <div class="fg"><label style="font-size:13px;font-weight:800;color:var(--maroon);">الكمية *</label>${qtySplitHtml('oq-'+l.id,l)}</div>
         <div class="fg"><label>مرفقات البند (يمكن إرفاق أكثر من ملف)</label>
           <label style="cursor:pointer;border:1.5px dashed var(--border);border-radius:8px;padding:7px 14px;font-size:11px;display:inline-flex;align-items:center;gap:6px;">
             <i class="ti ti-plus" style="color:var(--gold)"></i> إضافة ملف
@@ -14987,6 +15368,7 @@ function renderOrderLines(){
           </label>
           ${(l.files&&l.files.length)?`<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">${l.files.map((f,fi)=>`<span style="display:inline-flex;align-items:center;gap:4px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:3px 8px;font-size:10px;"><a href="${esc(safeUrl(f.data))}" download="${esc(f.name)}" style="color:var(--maroon);text-decoration:none;" onclick="event.preventDefault();forceDownloadFile(this.href,this.getAttribute('download'));"><i class="ti ti-download"></i> ${esc(f.name)}</a><button type="button" onclick="removeOrderLineFile('${l.id}',${fi})" style="background:none;border:none;color:#EF4444;cursor:pointer;padding:0 0 0 2px;font-size:11px;line-height:1;">×</button></span>`).join('')}</div>`:'<div style="font-size:10px;color:var(--text-3);margin-top:4px;">لا توجد مرفقات</div>'}
         </div>
+        </div></div>
         <div class="oi-grid-3">
           <div class="fg"><label>السعر غير شامل الضريبة</label><input type="text" inputmode="decimal" id="ol-price-excl-${l.id}" placeholder="0" min="0" value="${(l.priceExclVat||'').toString().replace(/"/g,'&quot;')}" oninput="updateOrderLinePriceExclVat(this,'${l.id}')" onfocus="this.select()"/></div>
           <div class="fg"><label>السعر شامل الضريبة (ر.س)</label><input type="text" inputmode="decimal" id="ol-price-incl-${l.id}" placeholder="0" min="0" value="${(l.price||'').toString().replace(/"/g,'&quot;')}" oninput="updateOrderLinePrice(this,'${l.id}')" onfocus="this.select()"/></div>
@@ -15643,14 +16025,14 @@ function buildRequestPage(){
   document.getElementById('request-content').innerHTML=`
     <div class="page-header"><div class="ptitle"><i class="ti ti-send"></i> رفع طلب مالي</div></div>
     <div class="card">
-      <div class="form-grid">
+      <div class="form-grid req-top">
         <div class="fg ff"><label>اختيار الطلب *</label><select id="req-order" onchange="onReqOrderChange(this.value)"><option value="">— اختر الطلب —</option>${orderOptions||'<option disabled>لا توجد طلبات</option>'}</select></div>
         <div class="fg ff"><label>المبلغ الإجمالي (ر.س)</label><input type="text" id="req-order-total" readonly style="background:var(--surface-2);color:var(--maroon);font-weight:800;" value="—"/></div>
         <div class="fg ff"><label>المبلغ المتبقي (ر.س)</label><input type="text" id="req-order-remaining" readonly style="background:var(--surface-2);color:#DC2626;font-weight:800;" value="—"/></div>
       </div>
-      <div style="padding:0 20px;">
+      <div class="req-pay-grid" style="padding:0 20px;">
         <div class="fg ff"><label>طريقة الدفع * <span style="font-size:10px;color:var(--text-3);font-weight:600;">(يمكن اختيار أكثر من خيار — وضّح مبلغ كل خيار على حدة)</span></label>
-          <div style="display:flex;flex-direction:column;gap:8px;padding:6px 0;">
+          <div class="req-pay-row">
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
               <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;cursor:pointer;min-width:70px;"><input type="checkbox" class="req-pay-method-cb" value="شبكة" onchange="onReqPayMethodChange()"/> شبكة</label>
               <input type="text" inputmode="decimal" id="req-amt-network" placeholder="0" style="display:none;max-width:140px;" oninput="onReqPayChannelInput(this)" onfocus="this.select()"/>
@@ -15665,7 +16047,7 @@ function buildRequestPage(){
             </div>
           </div>
         </div>
-        <div class="fg ff" style="max-width:260px;"><label>إجمالي المبلغ المدفوع (ر.س)</label><input type="text" id="req-amount-paid" readonly style="background:var(--surface-2);color:var(--maroon);font-weight:800;" value="0"/></div>
+        <div class="fg"><label>إجمالي المبلغ المدفوع (ر.س)</label><input type="text" id="req-amount-paid" readonly style="background:var(--surface-2);color:var(--maroon);font-weight:800;" value="0"/></div>
       </div>
       <div class="form-grid" style="padding:0 20px;">
         <div class="fg ff" id="req-file-wrap" style="display:none;">
