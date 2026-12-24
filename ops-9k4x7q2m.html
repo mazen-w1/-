@@ -657,6 +657,17 @@ input[type="password"]{direction:rtl;text-align:right;padding-left:40px;padding-
 .oi-card-chev{font-size:13px;color:var(--text-3);flex-shrink:0;transition:transform .15s;}
 .oi-card-name{font-size:12px;color:var(--maroon);white-space:normal;line-height:1.4;word-break:break-word;}
 .oi-card-qty{font-size:10px;color:var(--text-3);font-weight:700;}
+.qty-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:8px;font-size:11.5px;font-weight:800;line-height:1.5;color:var(--maroon);background:var(--gold-soft,#FDF4E3);border:1px solid var(--gold);}
+.qty-chip.rep{color:#9A3412;background:#FFF1E6;border-color:#EA580C;}
+.qty-split{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto auto;align-items:end;gap:8px;max-width:560px;}
+.qty-split input{width:100%;font-size:20px!important;font-weight:800;text-align:center;padding:10px!important;border:2px solid var(--gold)!important;border-radius:10px;background:var(--gold-soft,#FDF4E3);}
+.qty-split .qty-op{font-size:20px;font-weight:800;color:var(--text-3);padding-bottom:12px;}
+.qty-split .qty-total{min-width:60px;text-align:center;padding:10px;border-radius:10px;background:var(--surface-2);border:1.5px solid var(--border);font-size:20px;font-weight:800;color:var(--maroon);}
+.qty-row-note{display:none;gap:6px;align-items:center;max-width:560px;margin-top:6px;}
+.qty-row-note input{flex:1;min-width:0;}
+.qty-wrap.multi .qty-row{padding:10px;margin-bottom:8px;border:1px solid var(--border);border-radius:10px;}
+.qty-wrap.multi .qty-row-note{display:flex;}
+.qty-ask{margin-bottom:8px;padding:10px 12px;border-radius:10px;border:1.5px solid #FDBA74;background:#FFF7ED;font-size:12px;font-weight:700;color:#9A3412;}
 .oi-card-metrics{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:5px;font-size:10px;color:var(--text-3);font-weight:600;}
 .oi-card-metrics span{display:inline-flex;align-items:center;gap:3px;}
 .oi-card-bar-track{height:4px;border-radius:4px;background:var(--border-soft);overflow:hidden;margin-top:5px;}
@@ -5766,6 +5777,11 @@ function _refreshOrderItemsViews(key){
 // single "فتح البند" button that opens the item's own dedicated workspace
 // (openItemWorkspace/buildItemWorkspacePage), where all that detail/upload
 // complexity now lives instead of cluttering the order modal itself.
+function itemSpecsLabel(it){
+  if(!it||!it.specs)return'';
+  if(typeof it.specs==='string')return esc(it.specs);
+  return Object.values(it.specs).some(v=>v)&&PRODUCT_TEMPLATES[it.template]?itemDimensionsText(it):'';
+}
 function itemDimensionsText(it){
   if(it.template&&PRODUCT_TEMPLATES[it.template]&&it.specs&&Object.values(it.specs).some(v=>v)){
     return PRODUCT_TEMPLATES[it.template].fields.filter(f=>it.specs[f.key]).map(f=>esc(f.label)+': '+esc(String(it.specs[f.key]))).join(' · ');
@@ -5838,7 +5854,7 @@ function renderOrderItemsCards(o,key,canAct){
         <div class="oi-card-head-left">
           <span class="oi-badge">بند #${i+1}</span>
           <strong class="oi-card-name" title="${esc(it.name||'—')}">${esc(it.name||'—')}</strong>
-          ${it.qty?`<span class="oi-card-qty">×${esc(String(it.qty))}</span>`:''}
+          ${qtyChipHtml(it)}
         </div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
           ${dcol==='revision'?`<span class="revision-badge"><i class="ti ti-refresh"></i> يتطلب تعديل</span>`
@@ -6232,6 +6248,7 @@ function generateQR(containerId,text,size=100){
 // ============================================================
 async function sendSmsNotification(phone,message){console.log(`📱 SMS to ${phone}: ${message}`);return true;}
 async function syncOrderToSheet(orderNo,clientName,clientPhone,paymentStatus,items,extra){
+  if(window._isLocalDev)return; // test orders must never reach the real sheet
   try{
     // orderNo is the stable key the Apps Script side must match an existing row on
     // (search-and-update-in-place) rather than blindly appending a new row every
@@ -6269,6 +6286,7 @@ async function resyncOrderToSheet(key){
 // dedicated Financial Obligations Google Sheet, mirroring syncOrderToSheet's
 // request shape so the same kind of Apps Script endpoint can receive it.
 async function syncFinancialObligationToSheet(key){
+  if(window._isLocalDev)return;
   if(!FINANCIAL_SHEET_ENDPOINT)return;
   const r=submittedRequests[key];if(!r)return;
   const relatedOrder=r.orderKey?orders[r.orderKey]:null;
@@ -7315,9 +7333,12 @@ function orderItemSummary(o){
   const items=o.orderItems||[];
   if(!items.length)return esc(o.service||'—');
   const first=items[0];
-  const specs=first.specs?` <span style="color:var(--text-3);">(${esc(first.specs)})</span>`:'';
+  const specs=itemSpecsLabel(first)?` <span style="color:var(--text-3);">(${itemSpecsLabel(first)})</span>`:'';
   const more=items.length>1?` <span style="color:var(--text-3);">+${items.length-1} بند</span>`:'';
-  return `${esc(first.name||o.service||'—')}${specs}${more}`;
+  // One item: its quantity is the whole job, so say it here. Several items each
+  // have their own — those are read inside the order.
+  const qty=(items.length===1&&qtyChipHtml(first))?`<div style="margin-top:4px;">${qtyChipHtml(first)}</div>`:'';
+  return `${esc(first.name||o.service||'—')}${specs}${more}${qty}`;
 }
 // ── Column 7: quick actions — WhatsApp / advance stage / view ──
 function orderQuickActionsHtml(o){
@@ -7535,7 +7556,7 @@ function designerItemRowHtml(o,it,idx){
   const colKey=itemDesignColumn(it);
   const statusMeta=ITEM_DESIGN_STATUS[colKey];
   const uidBase=`dsb-${o._key}-${idx}`;
-  const specs=it.specs?` <span style="color:var(--text-3);">(${esc(it.specs)})</span>`:'';
+  const specs=itemSpecsLabel(it)?` <span style="color:var(--text-3);">(${itemSpecsLabel(it)})</span>`:'';
   let actionsHtml='';
   if(colKey==='todo'||colKey==='revision'){
     const inputId=uidBase+'-proof';
@@ -7574,6 +7595,7 @@ function designerItemRowHtml(o,it,idx){
       <div class="designer-item-name">${esc(it.name||'بند')}${specs}</div>
       <span class="badge ${statusMeta.cls}"><i class="ti ${statusMeta.icon}"></i> ${statusMeta.label}</span>
     </div>
+    ${qtyChipHtml(it)?`<div style="margin-bottom:6px;">${qtyChipHtml(it)}</div>`:''}
     ${previewHtml}
     <div class="designer-item-actions">${actionsHtml}</div>
   </div>`;
@@ -7631,7 +7653,7 @@ function printerOrderCardHtml(o,itemEntries){
 // advance button is never blocked — matches the existing production-queue
 // table's behavior for this role.
 function printerItemRowHtml(o,it,idx){
-  const specs=it.specs?` <span style="color:var(--text-3);">(${esc(it.specs)})</span>`:'';
+  const specs=itemSpecsLabel(it)?` <span style="color:var(--text-3);">(${itemSpecsLabel(it)})</span>`:'';
   const canEditDesign=canEditDesignFiles(o,it);
   const filesHtml=`${renderItemKindBox(it,o._key,idx,'design_approved','design',canEditDesign)}${renderItemKindBox(it,o._key,idx,'design_proof','design',canEditDesign)}`;
   const nd=itemNextDept(it,o);
@@ -7640,6 +7662,7 @@ function printerItemRowHtml(o,it,idx){
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
       <div class="designer-item-name">${esc(it.name||'بند')}${specs}</div>
     </div>
+    ${qtyChipHtml(it)?`<div style="margin-bottom:6px;">${qtyChipHtml(it)}</div>`:''}
     <div class="ik-kind-grid" style="margin-top:8px;" onclick="event.stopPropagation();">${filesHtml}</div>
     <div class="designer-item-actions" style="margin-top:8px;">${advanceBtn}</div>
   </div>`;
@@ -8633,6 +8656,7 @@ function deptItemRowHtml(o,it,idx,deptKey){
       <div class="designer-item-name">${esc(it.name||'بند')}</div>
       <span class="badge ${badge.cls}"><i class="ti ${badge.icon}"></i> ${badge.label}</span>
     </div>
+    ${qtyChipHtml(it)?`<div style="margin-bottom:6px;">${qtyChipHtml(it)}</div>`:''}
     ${previewHtml}
     <div class="designer-item-actions"><button class="designer-action-btn designer-action-primary" onclick="event.stopPropagation();advanceItemDept('${o._key}',${idx})"><i class="ti ti-send-2"></i> إنهاء البند ونقله للمرحلة التالية</button></div>
   </div>`;
@@ -8948,6 +8972,7 @@ function buildMyWorkItemCards(){
     return `<div class="wf-card" style="cursor:pointer;" onclick="openItemWorkspace('${o._key}',${idx})">${hasOrderUpdate(o)?'<span class="order-update-dot" title="عنصر جديد أو مُحدَّث"></span>':''}${hasUnreadChat(o)?'<span class="chat-unread-dot" title="رسالة داخلية غير مقروءة"></span>':''}<div class="wf-card-top">
       <div class="wf-card-id">${esc(o.id||o._key)} <span class="badge ${dept==='done'?'b-done':'b-new'}" style="margin-right:4px;">${WF_DEPT_META[dept]?.label||dept}</span></div>
       <div class="wf-card-name">${esc(it.name||'—')}</div>
+      ${qtyChipHtml(it)?`<div style="margin-bottom:6px;">${qtyChipHtml(it)}</div>`:''}
       <div class="wf-card-svc"><i class="ti ti-user"></i> ${esc(o.client||'—')}</div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;">${gpbadge(o.priority,o.currentDept)}</div>
       <div style="font-size:10.5px;color:var(--text-3);"><i class="ti ti-calendar-time"></i> التسليم: ${deadlineDateTime(o)}</div>
@@ -9243,7 +9268,7 @@ function buildItemWorkspacePage(){
       <div style="padding:18px 20px;display:flex;flex-direction:column;gap:12px;">
         <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--text-3);">
           <span><i class="ti ti-file-text"></i> ${esc(o.id||o._key)}</span>
-          ${it.qty?`<span><i class="ti ti-stack-2"></i> الكمية: ${esc(String(it.qty))}</span>`:''}
+          ${qtyChipHtml(it)}
           <span><i class="ti ti-calendar-time"></i> التسليم: ${deadlineDateTime(o)}</span>
         </div>
         ${it.details?`<div class="fg"><label>الوصف / التفاصيل المطلوبة</label><div style="font-size:12.5px;line-height:1.7;color:var(--text-2);">${esc(it.details)}</div></div>`:''}
@@ -11642,7 +11667,7 @@ function orderEditLinePanelHtml(key,lineLabel){
   const o=orders[key];if(!o)return'';
   const items=o.orderItems||[];
   const itemsHtml=items.length?items.map((it,i)=>`<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;background:var(--surface-2);border:1px solid var(--border-soft);border-radius:8px;padding:8px 12px;margin-bottom:6px;">
-    <div style="min-width:0;flex:1;"><strong style="font-size:12px;color:var(--maroon);">بند #${i+1} — ${esc(it.name||'—')}</strong>${it.qty?`<span style="font-size:11px;color:var(--text-3);"> ×${esc(String(it.qty))}</span>`:''}${it.details?`<div style="font-size:11px;color:var(--text-2);margin-top:2px;">${esc(it.details)}</div>`:''}${it.notes?`<div style="font-size:11px;color:var(--text-2);margin-top:2px;"><i class="ti ti-note"></i> ${esc(it.notes)}</div>`:''}${chatAttachmentsHtml(itemVersions(it).flatMap(v=>v.files||[]))}</div>
+    <div style="min-width:0;flex:1;"><strong style="font-size:12px;color:var(--maroon);">بند #${i+1} — ${esc(it.name||'—')}</strong>${it.qty?`<div style="margin-top:4px;">${qtyChipHtml(it)}</div>`:''}${it.details?`<div style="font-size:11px;color:var(--text-2);margin-top:2px;">${esc(it.details)}</div>`:''}${it.notes?`<div style="font-size:11px;color:var(--text-2);margin-top:2px;"><i class="ti ti-note"></i> ${esc(it.notes)}</div>`:''}${chatAttachmentsHtml(itemVersions(it).flatMap(v=>v.files||[]))}</div>
     <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0;">
       <button class="btn btn-out btn-xs" onclick="closeModal('order-edit-modal');openAddItemModal('${key}',${i})"><i class="ti ti-pencil"></i> تعديل</button>
       <button class="btn btn-out btn-xs" onclick="closeModal('order-edit-modal');openReturnOrderModal('${key}'${items.length>1?`,${i}`:''})"><i class="ti ti-arrow-back-up"></i> إرجاع</button>
@@ -11977,6 +12002,7 @@ function openOrderTimelineView(key){
     '<div style="display:flex;flex-direction:column;gap:6px;">'+o.orderItems.map((it,i)=>
       '<div style="background:var(--surface-2);border:1px solid var(--border-soft);border-radius:8px;padding:8px 10px;">'+
       '<div style="font-size:12.5px;font-weight:800;color:var(--maroon);">بند '+(i+1)+': '+esc(it.name||'—')+'</div>'+
+      (it.qty?'<div style="margin-top:4px;">'+qtyChipHtml(it)+'</div>':'')+
       (it.details?'<div style="font-size:11px;color:var(--text-2);margin-top:3px;">'+esc(it.details)+'</div>':'')+
       '</div>').join('')+'</div>':'<div style="font-size:12px;color:var(--text-3);">لا توجد بنود</div>';
   const stageTl=isDone?computeOrderStageTimeline(o):[];
@@ -12423,7 +12449,7 @@ function buildCompactItemsTable(o,key,canAct){
       </select>`:`<span style="font-size:11px;color:var(--text-3);">مكتمل</span>`;
     return `<tr>
       <td>#${idx+1}</td>
-      <td><strong>${esc(it.name||'—')}</strong>${it.specs||it.details?`<div style="font-size:10.5px;color:var(--text-3);margin-top:2px;">${esc(it.specs||it.details||'')}</div>`:''}</td>
+      <td><strong>${esc(it.name||'—')}</strong>${qtyChipHtml(it)?`<div style="margin-top:3px;">${qtyChipHtml(it)}</div>`:''}${(t=>t?`<div style="font-size:10.5px;color:var(--text-3);margin-top:2px;">${t}</div>`:'')(itemSpecsLabel(it)||esc(it.details||''))}</td>
       <td>${esc(assigneeName)}</td>
       <td>${stagePillHtml(dept)}</td>
       <td>${previewHtml}</td>
@@ -12471,7 +12497,7 @@ function buildFinancialBreakdownCard(o,key){
       <th style="width:95px;text-align:left;padding:5px 6px;color:var(--text-3);font-size:10.5px;">الإجمالي</th>
     </tr></thead>
     <tbody>${invoiceItems.map(it=>`<tr style="border-bottom:1px dashed var(--border-soft);">
-      <td style="padding:5px 6px;">${esc(it.name||'—')}${_multiLine?` <span class="badge b-new" style="font-size:9px;">${esc(it._lineLabel)}</span>`:''}</td>
+      <td style="padding:5px 6px;">${esc(it.name||'—')}${_multiLine?` <span class="badge b-new" style="font-size:9px;">${esc(it._lineLabel)}</span>`:''}${qtyParts(it)&&_qtyNum(it.qty)>1?`<div style="font-size:10px;color:var(--text-3);margin-top:2px;">${esc(qtyText(it))}</div>`:''}</td>
       <td style="text-align:center;padding:5px 6px;">${esc(String(it.qty||1))}</td>
       <td style="text-align:center;padding:5px 6px;">${fmtMoney(Number(it.price)||0)}</td>
       <td style="text-align:left;padding:5px 6px;font-weight:800;color:var(--maroon);">${fmtMoney(orderLineTotal(it))}</td>
@@ -13045,7 +13071,7 @@ function openAddItemModal(key,editIdx){
     </div>
     <div style="display:flex;flex-direction:column;gap:10px;">
       <div class="fg"><label>اسم البند *</label><input id="new-item-name" placeholder="مثال: لوحة إعلانية إضافية" value="${nameVal}"/></div>
-      <div class="fg"><label>الكمية</label><input type="text" inputmode="decimal" id="new-item-qty" placeholder="1" min="1" value="${isEdit?(existing.qty||''):''}" onfocus="this.select()"/></div>
+      <div class="fg"><label>الكمية</label>${qtySplitHtml('new-item-qty',isEdit?existing:{qty:1})}</div>
       <div class="oi-grid-2">
         <div class="fg"><label>السعر غير شامل الضريبة</label><input type="text" inputmode="decimal" id="new-item-price-excl" placeholder="0" min="0" value="${isEdit?(existing.priceExclVat||''):''}" oninput="syncNewItemPriceFromExcl(this)" onfocus="this.select()"/></div>
         <div class="fg"><label>السعر شامل الضريبة (ر.س) <span style="color:#EF4444">*</span></label><input type="text" inputmode="decimal" id="new-item-price" placeholder="0" min="0" value="${isEdit?(existing.price||''):''}" oninput="syncNewItemPriceFromIncl(this)" onfocus="this.select()"/></div>
@@ -13142,8 +13168,7 @@ async function submitNewOrderItem(key){
   // without narrowing who's legitimately allowed to edit order composition.
   if(['designer','printer','workshop','follower'].includes(cu.type)){toast('⚠️ هذا الإجراء غير متاح لك');return;}
   const name=document.getElementById('new-item-name').value.trim();
-  const qtyRaw=normalizeDigits(document.getElementById('new-item-qty')?.value||'');
-  const qty=qtyRaw?parseFloat(qtyRaw):undefined;
+  const qtyFields=readQtySplit('new-item-qty');
   const priceRaw=normalizeDigits(document.getElementById('new-item-price').value);
   const priceExclVatRaw=normalizeDigits(document.getElementById('new-item-price-excl')?.value||'');
   const details=document.getElementById('new-item-details').value.trim();
@@ -13181,12 +13206,12 @@ async function submitNewOrderItem(key){
         const checked=Array.from(document.querySelectorAll('.item-route-dept-chk:checked')).map(c=>c.value);
         if(checked.length)routeOverride=checked;
       }
-      items[editIdx]={...prev,name,qty,details,notes,price,...(priceExclVat!==undefined?{priceExclVat}:{}),files:window._newItemFiles||[],routeOverride,edited:true,editedAt:new Date().toISOString(),editedBy:cu.name};
+      items[editIdx]={...prev,name,...qtyFields,details,notes,price,...(priceExclVat!==undefined?{priceExclVat}:{}),files:window._newItemFiles||[],routeOverride,edited:true,editedAt:new Date().toISOString(),editedBy:cu.name};
     }else{
       // A brand-new item always gets both figures — defaulting the excl-VAT
       // one from the entered price when the user didn't separately type it.
       const priceExclVat=priceExclVatRaw?parseFloat(priceExclVatRaw):price/1.15;
-      items.push({name,qty,details,notes,price,priceExclVat,files:window._newItemFiles||[],addedLater:true,addedAt:new Date().toISOString(),addedBy:cu.name});
+      items.push({name,...qtyFields,details,notes,price,priceExclVat,files:window._newItemFiles||[],addedLater:true,addedAt:new Date().toISOString(),addedBy:cu.name});
     }
     // Keep order-level totals in sync with item prices whenever the order already
     // tracks payment. Must match orderLineTotal()'s own price×qty formula (the
@@ -13844,7 +13869,7 @@ async function deleteOrderPreset(id){
 // in.
 function applyOrderPresetToForm(id){
   const p=orderPresets[id];if(!p)return;
-  window._orderLines=(p.items||[]).map(it=>({id:Date.now()+Math.random(),name:it.name||'',details:'',price:it.price||'',priceExclVat:'',qty:it.qty||1,files:[],collapsed:false,template:'',specs:{}}));
+  window._orderLines=(p.items||[]).map(it=>({id:newOrderLineId(),name:it.name||'',details:'',price:it.price||'',priceExclVat:'',qty:it.qty||1,files:[],collapsed:false,template:'',specs:{}}));
   renderOrderLines();
   applyServicePreset(p.serviceKey);
   toast('✓ تم تطبيق القالب: '+(p.name||''));
@@ -14124,7 +14149,7 @@ function validateAddOrderStep(step){
   if(step===3){
     const hasItem=(window._orderLines||[]).some(l=>(l.name||'').trim());
     if(!hasItem){toast('⚠️ يرجى إضافة بند واحد على الأقل باسم صحيح');return false;}
-    return true;
+    return orderLinesQtyClear();
   }
   return true;
 }
@@ -14189,7 +14214,7 @@ function renderOrderReviewStep(){
     const specsTxt=(l.template&&PRODUCT_TEMPLATES[l.template]&&l.specs)?Object.values(l.specs).filter(Boolean).join(' / '):(l.details||'');
     return `<div class="aow-review-item">
       <div class="aow-review-item-name">${i+1}. ${esc(l.name)}</div>
-      <div style="color:var(--text-3);">الكمية: ${esc(String(l.qty??1))}${l.template&&PRODUCT_TEMPLATES[l.template]?' · '+esc(PRODUCT_TEMPLATES[l.template].label):''}${specsTxt?' · '+esc(specsTxt):''}${(l.files&&l.files.length)?' · '+l.files.length+' مرفق':''} · <strong style="color:var(--maroon);">${fmtMoney(orderLineTotal(l))} ر.س</strong></div>
+      <div style="color:var(--text-3);">${esc(qtyText({...l,...orderLineQtyFields(l)}))}${l.template&&PRODUCT_TEMPLATES[l.template]?' · '+esc(PRODUCT_TEMPLATES[l.template].label):''}${specsTxt?' · '+esc(specsTxt):''}${(l.files&&l.files.length)?' · '+l.files.length+' مرفق':''} · <strong style="color:var(--maroon);">${fmtMoney(orderLineTotal(l))} ر.س</strong></div>
     </div>`;
   }).join(''):'<div class="aow-review-empty">لم تتم إضافة بنود بعد</div>';
   el.innerHTML=`
@@ -14639,13 +14664,15 @@ function addOrderLine(){
   // items list from growing into a wall of fully-expanded forms as more
   // items get added; only the item actively being filled in stays open.
   window._orderLines.forEach(l=>{l.collapsed=true;});
-  const id='ol'+Date.now();
-  window._orderLines.push({id,name:'',details:'',price:'',priceExclVat:'',qty:1,files:[],collapsed:false,template:'',specs:{}});
+  const id=newOrderLineId();
+  window._orderLines.push({id,name:'',details:'',price:'',priceExclVat:'',qty:1,qtyGroups:[{d:1,c:1}],files:[],collapsed:false,template:'',specs:{}});
   renderOrderLines();
   renderProductionLines();
   renderPrimaryLineItems();
   saveOrderDraft();
 }
+let _orderLineSeq=0;
+function newOrderLineId(){return'ol'+Date.now()+'_'+(++_orderLineSeq);}
 function removeOrderLine(id){
   window._orderLines=(window._orderLines||[]).filter(x=>x.id!==id);
   // Drop the removed item from any parallel track that had claimed it, so the
@@ -14721,18 +14748,139 @@ function updateOrderLinePriceExclVat(el,id){
   updateOrderLineTotalDisplay(id);
   recalcOrderTotal();
 }
-function updateOrderLineQty(el,id){
-  const norm=normalizeDigits(el.value);
-  if(norm!==el.value){const pos=el.selectionStart;el.value=norm;try{el.setSelectionRange(pos,pos);}catch(e){}}
-  updateOrderLine(id,'qty',norm);
-  updateOrderLineTotalDisplay(id);
-  recalcOrderTotal();
-}
 function orderLineTotal(l){return(parseFloat(normalizeDigits(l.price))||0)*(parseFloat(normalizeDigits(l.qty))||0);}
 function updateOrderLineTotalDisplay(id){
   const l=(window._orderLines||[]).find(x=>x.id===id);if(!l)return;
   const totEl=document.getElementById('ol-line-total-'+id);
   if(totEl)totEl.textContent=fmtMoney(orderLineTotal(l))+' ر.س';
+}
+// ============================================================
+// QUANTITY BREAKDOWN — "4" alone is ambiguous: four different designs, or one
+// design printed four times? An item therefore stores qtyGroups, a list of
+// {d: how many different designs, c: copies of each, n: which design(s)}.
+// Usually one group; more when some designs repeat and others don't. qty stays
+// the grand total, so every price/invoice calculation works exactly as before.
+// Items saved before this existed have only qty and are shown as a plain
+// total — never guessed at.
+// ============================================================
+function _qtyNum(v){const n=parseFloat(normalizeDigits(String(v??'')));return n>0?n:0;}
+function _arCount(n,one,two,few,many){
+  if(n===1)return one;if(n===2)return two;
+  const r=n%100;
+  if(Number.isInteger(n)&&r>=3&&r<=10)return n+' '+few;
+  return n+' '+(Number.isInteger(n)&&r>=11?many:one.split(' ')[0]);
+}
+const _arDesigns=n=>_arCount(n,'تصميم واحد','تصميمان','تصاميم','تصميماً')+' '+_arCount(n,'','مختلفان','مختلفة','مختلفاً').replace(/^[\d.]+ /,'').replace(/^$/,'مختلف');
+const _arCopies=n=>_arCount(n,'نسخة واحدة','نسختان','نسخ','نسخة');
+const _arPieces=n=>_arCount(n,'قطعة واحدة','قطعتان','قطع','قطعة');
+function qtyParts(it){
+  const g=(it&&Array.isArray(it.qtyGroups)?it.qtyGroups:[]).filter(x=>x&&Number(x.d)>0&&Number(x.c)>0);
+  return(g.length&&Math.abs(_qtySum(g)-_qtyNum(it.qty))<0.01)?g:null;
+}
+function _qtySum(g){return Math.round(g.reduce((t,x)=>t+x.d*x.c,0)*1000)/1000;}
+function _qtyGroupPhrase(x,alone){
+  const n=x.n?` (${x.n})`:'';
+  if(x.d===1)return x.c===1?(alone&&!n?'قطعة واحدة':`تصميم واحد${n} — نسخة واحدة`):`تصميم واحد${n} — ${_arCopies(x.c)} منه`;
+  return`${_arDesigns(x.d)}${n} — ${_arCopies(x.c)} من كل تصميم`;
+}
+// One line per group; a total line whenever it isn't already obvious.
+function qtyLines(it){
+  const g=qtyParts(it);
+  if(!g)return it&&it.qty?['الكمية: '+it.qty]:[];
+  const out=g.map(x=>_qtyGroupPhrase(x,g.length===1));
+  if(g.length>1||(g[0].d>1&&g[0].c>1))out.push('الإجمالي: '+_arPieces(_qtySum(g)));
+  return out;
+}
+function qtyText(it){return qtyLines(it).join(' · ');}
+function qtyChipHtml(it){
+  const L=qtyLines(it);if(!L.length)return'';
+  const g=qtyParts(it);const rep=!!(g&&g.some(x=>x.c>1));
+  return`<span class="qty-chip${rep?' rep':''}"><i class="ti ${rep?'ti-copy':'ti-stack-2'}"></i><span>${L.map(t=>`<span style="display:block;">${esc(t)}</span>`).join('')}</span></span>`;
+}
+// Shared by the new-order form and the add/edit-item window. `ref` prefixes
+// the element ids. An item whose qty (>1) came without a breakdown — a quote,
+// a template, an old draft or order — starts blank and asks which one it is.
+function _qtyRowHtml(ref,x){
+  return`<div class="qty-row">
+    <div class="qty-split">
+      <div class="fg"><label>عدد التصاميم المختلفة</label><input type="text" inputmode="numeric" class="q-d" placeholder="—" value="${x?x.d:''}" oninput="onQtySplitInput('${ref}')" onfocus="this.select()"/></div>
+      <span class="qty-op">×</span>
+      <div class="fg"><label>تكرار كل تصميم (عدد النسخ)</label><input type="text" inputmode="decimal" class="q-c" placeholder="—" value="${x?x.c:''}" oninput="onQtySplitInput('${ref}')" onfocus="this.select()"/></div>
+      <span class="qty-op">=</span>
+      <div class="fg"><label>العدد</label><div class="qty-total">${x?_qtySum([x]):'—'}</div></div>
+    </div>
+    <div class="qty-row-note"><input type="text" class="q-n" maxlength="80" placeholder="أي تصميم؟ مثال: الشعار الأحمر أو رقم الملف" value="${esc((x&&x.n)||'')}" oninput="onQtySplitInput('${ref}')"/><button type="button" class="btn btn-red btn-xs" title="حذف السطر" onclick="removeQtyRow('${ref}',this)"><i class="ti ti-trash"></i></button></div>
+  </div>`;
+}
+function qtySplitHtml(ref,it){
+  const legacy=_qtyNum(it.qty);
+  const g=qtyParts(it)||(legacy===1?[{d:1,c:1}]:null);
+  const pick=(d,c,icon)=>`<button type="button" class="btn btn-out btn-xs" onclick="pickQtySplit('${ref}',${d},${c})"><i class="ti ${icon}"></i> ${esc(_qtyGroupPhrase({d,c}))}</button>`;
+  return`<div id="${ref}-wrap" class="qty-wrap${g&&g.length>1?' multi':''}" data-legacy="${legacy||''}">
+    <div class="qty-ask" id="${ref}-ask" style="display:${!g&&legacy?'block':'none'};">الكمية المسجلة ${legacy} — هل هي تصاميم مختلفة أم تكرار؟
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;">${pick(legacy,1,'ti-stack-2')}${pick(1,legacy,'ti-copy')}</div>
+    </div>
+    <div id="${ref}-rows">${g?g.map(x=>_qtyRowHtml(ref,x)).join(''):_qtyRowHtml(ref,null)}</div>
+    <button type="button" class="btn btn-out btn-xs" style="margin-top:8px;" onclick="addQtyRow('${ref}')"><i class="ti ti-plus"></i> إضافة تصاميم بتكرار مختلف</button>
+    <div id="${ref}-hint" style="margin-top:6px;font-size:12px;font-weight:700;line-height:1.8;color:var(--maroon);">${g?qtyLines({qty:_qtySum(g),qtyGroups:g}).map(esc).join('<br>'):''}</div>
+    <div style="font-size:10.5px;color:var(--text-3);margin-top:2px;">بدون تكرار؟ اترك "تكرار كل تصميم" على 1. بعض التصاميم تتكرر وبعضها لا؟ أضف سطراً آخر.</div>
+  </div>`;
+}
+// → {qty, qtyGroups}, or just {qty} while the breakdown is still unanswered.
+// One side left blank counts as 1.
+function readQtySplit(ref){
+  const w=document.getElementById(ref+'-wrap');if(!w)return{};
+  const rows=[...w.querySelectorAll('.qty-row')];
+  const val=(r,c)=>r.querySelector(c).value.trim();
+  const legacy=_qtyNum(w.dataset.legacy);
+  if(rows.length===1&&!val(rows[0],'.q-d')&&!val(rows[0],'.q-c')&&legacy!==1)return legacy?{qty:legacy}:{};
+  const g=rows.map(r=>{
+    const x={d:Math.max(1,Math.floor(_qtyNum(val(r,'.q-d')))),c:_qtyNum(val(r,'.q-c'))||1};
+    const n=val(r,'.q-n');if(n&&rows.length>1)x.n=n;
+    return x;
+  });
+  return{qty:_qtySum(g),qtyGroups:g};
+}
+function pickQtySplit(ref,d,c){
+  document.getElementById(ref+'-rows').innerHTML=_qtyRowHtml(ref,{d,c});
+  onQtySplitInput(ref);
+}
+function addQtyRow(ref){
+  document.getElementById(ref+'-rows').insertAdjacentHTML('beforeend',_qtyRowHtml(ref,{d:1,c:1}));
+  onQtySplitInput(ref);
+}
+function removeQtyRow(ref,btn){
+  if(document.querySelectorAll('#'+CSS.escape(ref+'-rows')+' .qty-row').length<2)return;
+  btn.closest('.qty-row').remove();onQtySplitInput(ref);
+}
+function onQtySplitInput(ref){
+  const w=document.getElementById(ref+'-wrap');if(!w)return;
+  w.querySelectorAll('.q-d,.q-c').forEach(el=>{const norm=normalizeDigits(el.value);if(norm!==el.value){const pos=el.selectionStart;el.value=norm;try{el.setSelectionRange(pos,pos);}catch(e){}}});
+  const r=readQtySplit(ref),g=qtyParts(r);
+  const rows=w.querySelectorAll('.qty-row');
+  w.classList.toggle('multi',rows.length>1);
+  rows.forEach((row,i)=>{row.querySelector('.qty-total').textContent=g?_qtySum([g[i]]):'—';});
+  document.getElementById(ref+'-hint').innerHTML=g?qtyLines(r).map(esc).join('<br>'):'';
+  document.getElementById(ref+'-ask').style.display=(!g&&r.qty)?'block':'none';
+  if(!ref.startsWith('oq-'))return;
+  const id=ref.slice(3);
+  const l=(window._orderLines||[]).find(x=>x.id===id);if(!l)return;
+  l.qty=r.qty||1;l.qtyGroups=g;
+  updateOrderLineTotalDisplay(id);recalcOrderTotal();saveOrderDraftDebounced();renderOrderSummaryPanelDebounced();
+}
+// What an order line contributes to the saved item.
+function orderLineQtyFields(l){
+  const qty=_qtyNum(l.qty)||1,g=qtyParts(l)||(qty===1?[{d:1,c:1}]:null);
+  return{qty,...(g?{qtyGroups:g}:{})};
+}
+// Opens the first named line whose quantity still needs explaining.
+function orderLinesQtyClear(){
+  const l=(window._orderLines||[]).find(x=>(x.name||'').trim()&&!orderLineQtyFields(x).qtyGroups);
+  if(!l)return true;
+  l.collapsed=false;renderOrderLines();
+  toast(`⚠️ وضّح كمية البند "${l.name}": تصاميم مختلفة أم تكرار؟`);
+  document.getElementById('oq-'+l.id+'-wrap')?.scrollIntoView({behavior:'smooth',block:'center'});
+  return false;
 }
 function renderOrderLines(){
   const wrap=document.getElementById('order-lines-wrap');if(!wrap)return;
@@ -14746,7 +14894,7 @@ function renderOrderLines(){
   // glance without expanding it, matching every other field's own data
   // (never a separate/duplicate description of the item).
   const collapsedSummary=l=>{
-    const parts=[`${l.qty??1} وحدة`];
+    const parts=[esc(qtyText({...l,qty:l.qty||1}))];
     if(l.template&&PRODUCT_TEMPLATES[l.template])parts.push(esc(PRODUCT_TEMPLATES[l.template].label));
     const specsTxt=(l.template&&PRODUCT_TEMPLATES[l.template]&&l.specs)?Object.values(l.specs).filter(Boolean).join(' / '):'';
     if(specsTxt)parts.push(esc(specsTxt));
@@ -14771,7 +14919,7 @@ function renderOrderLines(){
       ${l.collapsed?'':`
       <div style="display:flex;flex-direction:column;gap:10px;">
         <div class="fg"><label>اسم البند *</label><input placeholder="مثال: لوحة إعلانية" value="${l.name.replace(/"/g,'&quot;')}" oninput="updateOrderLine('${l.id}','name',this.value)"/></div>
-        <div class="fg"><label style="font-size:13px;font-weight:800;color:var(--maroon);">الكمية / الإعدادات *</label><input type="text" inputmode="decimal" placeholder="1" min="1" value="${(l.qty??1).toString().replace(/"/g,'&quot;')}" oninput="updateOrderLineQty(this,'${l.id}')" onfocus="this.select()" style="max-width:260px;font-size:20px;font-weight:800;text-align:center;padding:12px;border:2px solid var(--gold);border-radius:10px;background:var(--gold-soft);"/></div>
+        <div class="fg"><label style="font-size:13px;font-weight:800;color:var(--maroon);">الكمية *</label>${qtySplitHtml('oq-'+l.id,l)}</div>
         ${buildItemTemplateFieldsHtml(l)}
         <div class="fg"><label>مرفقات البند (يمكن إرفاق أكثر من ملف)</label>
           <label style="cursor:pointer;border:1.5px dashed var(--border);border-radius:8px;padding:7px 14px;font-size:11px;display:inline-flex;align-items:center;gap:6px;">
@@ -14821,6 +14969,7 @@ async function submitOrder(isUrgentQuick=false){
   if(!c){toast('⚠️ يجب تعبئة حقل العميل');return;}
   const _lines=(window._orderLines||[]).filter(l=>l.name.trim());
   if(!_lines.length){toast('⚠️ يجب إضافة بند واحد على الأقل');return;}
+  if(!orderLinesQtyClear())return;
   const s=_lines[0].name.trim()||'خدمة إعلانية';
   if(!phone){toast('⚠️ يرجى إدخال رقم الجوال');return;}
   if(!isValidSaudiPhone(phone)){toast('⚠️ رقم الجوال يجب أن يكون رقم سعودي صحيح (05XXXXXXXX)');return;}
@@ -14872,7 +15021,7 @@ async function submitOrder(isUrgentQuick=false){
   const primaryLines=(window._orderLines||[]).filter(l=>!claimedItemIds.has(l.id));
   const primaryService=(primaryLines.find(l=>l.name.trim())||_lines[0]).name.trim()||s;
   const ord={
-    client:c,service:primaryService,orderItems:primaryLines.map(l=>({name:l.name,details:l.details,price:parseFloat(normalizeDigits(l.price))||0,priceExclVat:parseFloat(normalizeDigits(l.priceExclVat))||0,qty:parseFloat(normalizeDigits(l.qty))||1,files:l.files||[],template:l.template||'',specs:l.specs||{}})),date:today,createdAt:new Date().toISOString(),stageStartDate:new Date().toISOString(),
+    client:c,service:primaryService,orderItems:primaryLines.map(l=>({name:l.name,details:l.details,price:parseFloat(normalizeDigits(l.price))||0,priceExclVat:parseFloat(normalizeDigits(l.priceExclVat))||0,...orderLineQtyFields(l),files:l.files||[],template:l.template||'',specs:l.specs||{}})),date:today,createdAt:new Date().toISOString(),stageStartDate:new Date().toISOString(),
     priority:document.getElementById('fpr').value,phone:normalizeSaudiPhone(phone),
     paymentStatus:payStatus,paidAmount:paidAmt,
     paidNetwork,paidCash,paidTransfer,paymentMethod:payChannelsText,
@@ -14926,7 +15075,7 @@ async function submitOrder(isUrgentQuick=false){
       const lineDept=_lineWfOrder.find(k=>_lineDeptToVal[k]!=='none')||'design';
       const lineOrd={
         client:c,service:(lineItems.length?lineItems.map(x=>x.name).join(' + '):s)+' — خط إنتاج موازٍ #'+(i+2),
-        orderItems:lineItems.map(x=>({name:x.name,details:x.details,price:parseFloat(normalizeDigits(x.price))||0,priceExclVat:parseFloat(normalizeDigits(x.priceExclVat))||0,qty:parseFloat(normalizeDigits(x.qty))||1,files:x.files||[],template:x.template||'',specs:x.specs||{}})),
+        orderItems:lineItems.map(x=>({name:x.name,details:x.details,price:parseFloat(normalizeDigits(x.price))||0,priceExclVat:parseFloat(normalizeDigits(x.priceExclVat))||0,...orderLineQtyFields(x),files:x.files||[],template:x.template||'',specs:x.specs||{}})),
         date:today,createdAt:new Date().toISOString(),stageStartDate:new Date().toISOString(),
         priority:document.getElementById('fpr').value,phone:normalizeSaudiPhone(phone),
         deadline:document.getElementById('fd').value||'—',notes:'خط إنتاج موازٍ مرتبط بالطلب '+newId,
