@@ -3509,6 +3509,9 @@ function restoreOrderDraft(draft){
   renderWorkflowStageTrack();
   renderOrderLines();renderProductionLines();renderPrimaryLineItems();
   onPaymentChange(document.getElementById('fpay')?.value||'');
+  // onPaymentChange() starts the amounts afresh — put the drafted ones back.
+  ['f-amt-cash','f-amt-transfer','f-amt-network'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=(draft.fields||{})[id]||'';});
+  recalcOrderPaidChannels();
   onExternalChange(document.getElementById('fw-external')?.value||'none');
   recalcOrderTotal();
 }
@@ -14241,6 +14244,7 @@ function renderOrderReviewStep(){
   let delivery='—';
   if(deliveryRaw){try{delivery=new Date(deliveryRaw).toLocaleString('ar-SA',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});}catch(e){}}
   const pay=document.getElementById('fpay')?.value||'—';
+  const payChannels=(pay==='تم الدفع'||pay==='دفع جزئي')?[['شبكة','network'],['كاش','cash'],['تحويل','transfer']].map(([n,id])=>[n,parseFloat(normalizeDigits(document.getElementById('f-amt-'+id)?.value))||0]).filter(x=>x[1]).map(x=>`${x[0]} ${fmtMoney(x[1])}`).join(' + '):'';
   const lines=(window._orderLines||[]).filter(l=>(l.name||'').trim());
   const totalAmt=lines.reduce((s,l)=>s+orderLineTotal(l),0);
   const wfOrder=window._workflowOrder||['design','external','print','workshop'];
@@ -14264,7 +14268,7 @@ function renderOrderReviewStep(){
       <div class="aow-review-row"><span>الأولوية</span><strong>${esc(priority)}</strong></div>
       <div class="aow-review-row"><span>نوع الطلب</span><strong>${esc(orderType)}</strong></div>
       <div class="aow-review-row"><span>التسليم المتوقع</span><strong>${esc(delivery)}</strong></div>
-      <div class="aow-review-row"><span>حالة الدفع</span><strong>${esc(pay)}</strong></div>
+      <div class="aow-review-row"><span>حالة الدفع</span><strong>${esc(pay)}${payChannels?` (${esc(payChannels)})`:''}</strong></div>
     </div>
     <div class="aow-review-group">
       <div class="aow-review-group-head"><span class="aow-review-group-title"><i class="ti ti-list-details"></i> البنود (${lines.length})</span><button type="button" class="btn btn-out btn-xs" onclick="goToAddOrderStep(3)"><i class="ti ti-pencil"></i> تعديل</button></div>
@@ -14326,6 +14330,27 @@ function recalcOrderPaidChannels(){
   calcRemaining();
   return{network,cash,transfer,total};
 }
+// "تم الدفع": the network field is filled in automatically with whatever the
+// other channels don't cover — never the full total on top of them, which used
+// to record such orders as paid twice. A figure typed into it by hand is left
+// alone; paidChannelsMatchTotal() then catches any mismatch before saving.
+function autofillNetworkChannel(){
+  const net=document.getElementById('f-amt-network');
+  if(!net||net.dataset.manual==='1'||document.getElementById('fpay')?.value!=='تم الدفع')return;
+  const val=id=>parseFloat(normalizeDigits(document.getElementById(id)?.value))||0;
+  const rest=val('f-total-amount')-val('f-amt-cash')-val('f-amt-transfer');
+  net.value=rest>0.004?fmtMoney(rest):'';
+}
+function paidChannelsMatchTotal(){
+  if(document.getElementById('fpay')?.value!=='تم الدفع')return true;
+  const total=parseFloat(normalizeDigits(document.getElementById('f-total-amount')?.value))||0;
+  const paid=recalcOrderPaidChannels().total;
+  if(Math.abs(paid-total)<0.05)return true;
+  goToAddOrderStep(2);
+  toast(`⚠️ مجموع وسائل الدفع (${fmtMoney(paid)}) لا يساوي إجمالي الطلب (${fmtMoney(total)}) — صحّح المبالغ`);
+  document.getElementById('f-amt-network')?.focus();
+  return false;
+}
 function onPayChannelInput(el){
   if(!el)return;
   const norm=normalizeDigits(el.value);
@@ -14334,6 +14359,8 @@ function onPayChannelInput(el){
     el.value=norm;
     try{el.setSelectionRange(pos,pos);}catch(e){}
   }
+  if(el.id==='f-amt-network')el.dataset.manual=el.value.trim()?'1':'';
+  else autofillNetworkChannel();
   recalcOrderPaidChannels();
 }
 function recalcOrderTotal(){
@@ -14341,7 +14368,7 @@ function recalcOrderTotal(){
   const totEl=document.getElementById('f-total-amount');
   if(totEl)totEl.value=fmtMoney(sum);
   if(document.getElementById('fpay')?.value==='تم الدفع'){
-    const netEl=document.getElementById('f-amt-network');if(netEl)netEl.value=sum?fmtMoney(sum):'';
+    autofillNetworkChannel();
     recalcOrderPaidChannels();
   }else{
     calcRemaining();
@@ -14357,14 +14384,11 @@ function onPaymentChange(v){
   if(remaining)remaining.style.display=v==='دفع جزئي'?'block':'none';
   if(delivery)delivery.style.display=v==='عند التسليم'?'block':'none';
   if(showChannels){
-    ['f-amt-network','f-amt-cash','f-amt-transfer'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+    ['f-amt-network','f-amt-cash','f-amt-transfer'].forEach(id=>{const el=document.getElementById(id);if(el){el.value='';el.dataset.manual='';}});
     recalcOrderPaidChannels();
   }
   if(v==='تم الدفع'){
-    // Full payment: prefill the network channel with the full order total so the
-    // matrix always sums to it by default, while still letting the user re-split it.
-    const total=parseFloat(normalizeDigits(document.getElementById('f-total-amount')?.value))||0;
-    const netEl=document.getElementById('f-amt-network');if(netEl)netEl.value=total?fmtMoney(total):'';
+    autofillNetworkChannel();
     recalcOrderPaidChannels();
   }
 }
@@ -15017,6 +15041,7 @@ async function submitOrder(isUrgentQuick=false){
     if(!_paid||parseFloat(_paid)<=0){toast('⚠️ يرجى إدخال المبلغ المدفوع');return;}
     if(parseFloat(_paid)>parseFloat(_tot)){toast('⚠️ المبلغ المدفوع أكبر من المبلغ الإجمالي');return;}
   }
+  if(!paidChannelsMatchTotal())return;
   const dU=document.getElementById('fw-design').value,extU=document.getElementById('fw-external').value,pU=document.getElementById('fw-print').value,wU=document.getElementById('fw-workshop').value;
   if(dU==='none'&&extU==='none'&&pU==='none'&&wU==='none'){toast('⚠️ يجب اختيار قسم تنفيذي واحد');return;}
   // Parallel lines each take over ONE specific item; that item must be identified up
