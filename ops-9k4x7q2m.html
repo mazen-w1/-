@@ -2336,11 +2336,10 @@ function _withTimeout(p,ms,label){
   let t;
   return Promise.race([p,new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error(`⚠️ انتهت مهلة الاتصال بقاعدة البيانات (${label})`)),ms);})]).finally(()=>clearTimeout(t));
 }
-// Set this to a deployed Google Apps Script Web App /exec URL (bound to the Financial
-// Obligations sheet) to turn on auto-export of رفع طلب/الالتمامات المالية submissions.
-// Left blank, syncFinancialObligationToSheet() below is a safe no-op — nothing breaks,
-// it simply doesn't sync until a real endpoint is supplied.
-const FINANCIAL_SHEET_ENDPOINT='https://script.google.com/macros/s/AKfycbxr4fQAfjtR5z3PkUzQVzhCunCYAVX__gdqORdbaznSy6Ng7yRZr-ZbroWwvIRZ0TM/exec';
+// Google Sheets sync: writes to the agency's "الاعمال" spreadsheet through the
+// same Vercel project that issues Drive tokens (api/sheet-sync.js there). It
+// accepts signed-in staff only.
+const SHEET_SYNC_ENDPOINT='https://rawaee-drive-proxy.vercel.app/api/sheet-sync';
 // Set this to a deployed Google Apps Script Web App /exec URL (see gdrive-upload-script.gs
 // delivered alongside this file) bound to a Drive folder, to route large department uploads
 // (proof files, workshop plans, done photos, external files) to Google Drive instead of
@@ -2802,6 +2801,7 @@ async function enterApp(u){
   // rebuild only when the orders data genuinely changed (_ordersSignature),
   // with refreshCurrentPage()'s own guards for open modals/typing intact.
   _startLiveSync();
+  if(_sheetPending.order.size||_sheetPending.financial.size)_sheetTimer=setTimeout(flushSheetSync,8000);
   if(!window._visRefreshBound){
     window._visRefreshBound=true;
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cu){try{_applyLiveChanges();}catch(e){}}});
@@ -2885,11 +2885,13 @@ function guardWrite(ok,msg){
 // ============================================================
 const _trackingQueue=new Set();let _trackingTimer=null;
 function _afterWrite(path,patch){
-  const m=/^orders\/([^/]+)/.exec(path||'');
-  if(m){_queueTrackingSync(m[1]);return;}
-  if(!path&&patch&&typeof patch==='object'){
-    Object.keys(patch).forEach(k=>{const mm=/^orders\/([^/]+)/.exec(k);if(mm)_queueTrackingSync(mm[1]);});
-  }
+  const touched=p=>{
+    const m=/^(orders|requests)\/([^/]+)/.exec(p||'');if(!m)return;
+    if(m[1]==='orders'){_queueTrackingSync(m[2]);queueSheetSync('order',m[2]);}
+    else queueSheetSync('financial',m[2]);
+  };
+  if(path)touched(path);
+  else if(patch&&typeof patch==='object')Object.keys(patch).forEach(touched);
 }
 function _queueTrackingSync(key){_trackingQueue.add(key);clearTimeout(_trackingTimer);_trackingTimer=setTimeout(_flushTrackingSync,800);}
 function _trackingId(o,key){return String((o&&o.id)||key).trim().replace(/[.#$\[\]\/]/g,'_').slice(0,120)||key;}
@@ -6247,60 +6249,96 @@ function generateQR(containerId,text,size=100){
 // SMS SIMULATION
 // ============================================================
 async function sendSmsNotification(phone,message){console.log(`📱 SMS to ${phone}: ${message}`);return true;}
-async function syncOrderToSheet(orderNo,clientName,clientPhone,paymentStatus,items,extra){
-  if(window._isLocalDev)return; // test orders must never reach the real sheet
-  try{
-    // orderNo is the stable key the Apps Script side must match an existing row on
-    // (search-and-update-in-place) rather than blindly appending a new row every
-    // time payment status changes. paymentMethod carries the exact channel
-    // breakdown (شبكة/كاش/تحويل) so it lands in its own dedicated sheet column
-    // instead of being folded into paymentStatus.
-    await fetch('https://script.google.com/macros/s/AKfycbzQxHJXHtYAZqwYxBEbr1t7CXbwDxtel9801xfw5bgwGM-hQcrBoYy-3tNERhVZSpM4Ig/exec',{
-      method:'POST',
-      mode:'no-cors',
-      body:JSON.stringify({orderNo,clientName,clientPhone,paymentStatus,paymentMethod:(extra&&extra.paymentMethod)||'',items,totalAmount:(extra&&extra.totalAmount)||0,paidAmount:(extra&&extra.paidAmount)||0,remainingAmount:(extra&&extra.remainingAmount)||0,date:(extra&&extra.date)||'',deadline:(extra&&extra.deadline)||'',createdBy:(extra&&extra.createdBy)||'',rowColor:(extra&&extra.rowColor)||'red'})
-    });
-  }catch(e){console.warn('syncOrderToSheet failed',e);}
+// ── Google Sheets sync ──
+// Every write to an order or a financial request queues that record; the
+// queue is sent in one batch a few seconds later. Pending record keys (keys
+// only, no data) survive a reload, a failed send is retried, and managers are
+// told when it keeps failing — the previous sync failed silently for months.
+const SHEET_PENDING_KEY='rawaee_sheet_pending';
+const _sheetPending=(()=>{
+  let p={};try{p=JSON.parse(localStorage.getItem(SHEET_PENDING_KEY)||'{}')||{};}catch(e){}
+  return{order:new Set(p.order||[]),financial:new Set(p.financial||[])};
+})();
+let _sheetTimer=null,_sheetSending=false,_sheetFails=0,_sheetWarnedAt=0;
+function _sheetEndpoint(){return window._isLocalDev?(window._testSheetEndpoint||''):SHEET_SYNC_ENDPOINT;}
+function _saveSheetPending(){try{localStorage.setItem(SHEET_PENDING_KEY,JSON.stringify({order:[..._sheetPending.order],financial:[..._sheetPending.financial]}));}catch(e){}}
+function queueSheetSync(kind,key,delay=3000){
+  if(!_sheetEndpoint()||!key)return;
+  _sheetPending[kind].add(key);_saveSheetPending();
+  clearTimeout(_sheetTimer);_sheetTimer=setTimeout(flushSheetSync,delay);
 }
-// Business-sheet row coloring: green = fully done + fully paid, orange = partial
-// payment, red = anything still unpaid. The Apps Script endpoint above must read
-// this rowColor field and apply it as the row background for it to actually
-// paint the sheet — this call only supplies the up-to-date status.
+// Row colour: green = delivered and fully paid, orange = partly paid, red = unpaid.
 function computeOrderSheetColor(o){
-  if(!o)return'red';
+  if(o.cancelled)return'grey';
   if(o.currentDept==='done'&&o.paymentStatus==='تم الدفع')return'green';
   if(o.paymentStatus==='دفع جزئي')return'orange';
   return'red';
 }
-async function resyncOrderToSheet(key){
-  const o=orders[key];if(!o)return;
-  const svc=(o.orderItems&&o.orderItems.length?o.orderItems[0].name:o.service)||'';
-  await syncOrderToSheet(o.id||key,o.client,o.phone,o.paymentStatus,svc,{
-    totalAmount:o.totalAmount||0,paidAmount:o.paidAmount||0,remainingAmount:o.remainingAmount||0,
-    date:o.date||'',deadline:o.deadline||'',createdBy:o.createdBy||'',rowColor:computeOrderSheetColor(o),
-    paymentMethod:o.paymentMethod||[o.paidNetwork?('شبكة: '+fmtMoney(Number(o.paidNetwork))+' ر.س'):'',o.paidCash?('كاش: '+fmtMoney(Number(o.paidCash))+' ر.س'):'',o.paidTransfer?('تحويل: '+fmtMoney(Number(o.paidTransfer))+' ر.س'):''].filter(Boolean).join(' | ')
-  });
+function orderSheetRow(key){
+  const o=orders[key];if(!o)return{key,deleted:true};
+  const num=v=>Number(v)||0;
+  const items=(o.orderItems||[]).filter(it=>it&&it.name).map(it=>{const q=qtyText(it);return it.name+(q?` (${q})`:'');}).join('\n');
+  return{key,orderNo:o.id||key,client:o.client||'',phone:o.phone||'',items:items||o.service||'',
+    stage:o.cancelled?'ملغي':o.currentDept==='done'?'مكتمل':(WF_DEPT_META[o.currentDept]?.label||o.currentDept||'')+(o.onHold?' (معلّق)':''),
+    payStatus:o.paymentStatus||'',
+    payMethod:o.paymentMethod||[['شبكة',o.paidNetwork],['كاش',o.paidCash],['تحويل',o.paidTransfer]].filter(x=>num(x[1])).map(x=>`${x[0]}: ${fmtMoney(num(x[1]))} ر.س`).join(' | '),
+    total:num(o.totalAmount),paid:num(o.paidAmount),remaining:num(o.remainingAmount),
+    date:o.date||'',deadline:(o.deadline&&o.deadline!=='—')?String(o.deadline).replace('T',' '):'',createdBy:o.createdBy||'',color:computeOrderSheetColor(o)};
 }
-
-// Fire-and-forget export of a رفع طلب / financial-obligation record to the
-// dedicated Financial Obligations Google Sheet, mirroring syncOrderToSheet's
-// request shape so the same kind of Apps Script endpoint can receive it.
-async function syncFinancialObligationToSheet(key){
-  if(window._isLocalDev)return;
-  if(!FINANCIAL_SHEET_ENDPOINT)return;
-  const r=submittedRequests[key];if(!r)return;
-  const relatedOrder=r.orderKey?orders[r.orderKey]:null;
+function financialSheetRow(key){
+  const r=submittedRequests[key];if(!r)return{key,deleted:true};
+  const num=v=>Number(v)||0;const rel=r.orderKey?orders[r.orderKey]:null;
+  return{key,orderNo:(rel&&rel.id)||'',client:r.client||'',payMethod:r.payMethod||'',network:num(r.paidNetwork),cash:num(r.paidCash),transfer:num(r.paidTransfer),
+    amount:num(r.amountPaid),priority:r.priority||'',status:({pending:'بانتظار المراجعة',accountant_approved:'موافقة مبدئية',done:'مكتمل'})[r.status]||r.status||'',
+    date:r.date||'',createdBy:r.createdBy||'',color:r.status==='done'?'green':r.status==='accountant_approved'?'orange':'red'};
+}
+async function _postSheetRows(kind,rows){
+  const idToken=await firebase.auth().currentUser.getIdToken();
+  const res=await fetchWithTimeout(_sheetEndpoint(),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+idToken},body:JSON.stringify({kind,rows})},60000);
+  if(!res.ok){const j=await res.json().catch(()=>null);throw new Error('sheet sync: '+((j&&j.error)||res.status));}
+}
+// Returns true once nothing is left to send.
+async function flushSheetSync(onProgress){
+  if(_sheetSending||!_sheetEndpoint()||!cu||!_liveReadyPromise)return false;
+  _sheetSending=true;clearTimeout(_sheetTimer);
   try{
-    await fetch(FINANCIAL_SHEET_ENDPOINT,{
-      method:'POST',
-      mode:'no-cors',
-      body:JSON.stringify({
-        requestId:key,orderNo:(relatedOrder&&relatedOrder.id)||r.orderKey||'',client:r.client||'',
-        paymentMethod:r.payMethod||'',paidNetwork:r.paidNetwork||0,paidCash:r.paidCash||0,paidTransfer:r.paidTransfer||0,
-        amountPaid:r.amountPaid||0,priority:r.priority||'',status:r.status||'',createdBy:r.createdBy||'',date:r.date||''
-      })
-    });
-  }catch(e){console.warn('syncFinancialObligationToSheet failed',e);}
+    await _liveReadyPromise;
+    // An empty in-memory tree means "not loaded", never "everything was deleted".
+    if(!Object.keys(orders).length)return false;
+    for(const[kind,toRow]of[['order',orderSheetRow],['financial',financialSheetRow]]){
+      while(_sheetPending[kind].size){
+        const keys=[..._sheetPending[kind]].slice(0,100);
+        // Taken off first: a change made while this batch is in flight re-queues itself.
+        keys.forEach(k=>_sheetPending[kind].delete(k));
+        try{await _postSheetRows(kind,keys.map(toRow));}
+        catch(e){keys.forEach(k=>_sheetPending[kind].add(k));throw e;}
+        _saveSheetPending();
+        if(typeof onProgress==='function')onProgress(_sheetPending.order.size+_sheetPending.financial.size);
+      }
+    }
+    _sheetFails=0;return true;
+  }catch(e){
+    console.warn('sheet sync failed',e);_saveSheetPending();_sheetFails++;
+    if(_sheetFails>=3&&['admin','receiver','accountant'].includes(cu.type)&&Date.now()-_sheetWarnedAt>1800000){
+      _sheetWarnedAt=Date.now();
+      toast(`⚠️ تعذر تحديث جدول Google Sheets (${_sheetPending.order.size+_sheetPending.financial.size} سجل بالانتظار) — الطلبات محفوظة في النظام، وستُعاد المحاولة تلقائياً`);
+    }
+    _sheetTimer=setTimeout(flushSheetSync,Math.min(600000,15000*2**_sheetFails));
+    return false;
+  }finally{_sheetSending=false;}
+}
+async function syncAllToSheet(){
+  if(cu.type!=='admin'){toast('⚠️ هذا الإجراء متاح للمدير فقط');return;}
+  if(!_sheetEndpoint())return;
+  const total=Object.keys(orders).length+Object.keys(submittedRequests).length;
+  if(!confirm(`إرسال كل السجلات (${total}) إلى جدول Google Sheets؟ السجلات الموجودة تُحدَّث ولا تتكرر.`))return;
+  Object.keys(orders).forEach(k=>_sheetPending.order.add(k));
+  Object.keys(submittedRequests).forEach(k=>_sheetPending.financial.add(k));
+  _saveSheetPending();
+  showSaving('جاري تحديث جدول Google Sheets...');
+  const ok=await flushSheetSync(left=>{document.getElementById('saving-msg').textContent=`جاري تحديث الجدول... المتبقي ${left}`;});
+  hideSaving();
+  toast(ok?`✓ تم تحديث الجدول — ${total} سجل`:'⚠️ لم يكتمل تحديث الجدول، وستُعاد المحاولة تلقائياً');
 }
 // ============================================================
 // QUICK TASKS
@@ -6900,6 +6938,7 @@ function buildDash(){
     <button class="qa-strip-btn" onclick="nav('quote')"><i class="ti ti-receipt-2"></i> عرض سعر فوري</button>
     <button class="qa-strip-btn" onclick="openQuickTaskPicker()"><i class="ti ti-bolt"></i> تكليف مهمة فورية</button>
     <button class="qa-strip-btn qa-strip-btn-out" onclick="nav('wf')"><i class="ti ti-list-details"></i> سجل العمليات الكامل</button>
+    ${cu.type==='admin'?`<button class="qa-strip-btn qa-strip-btn-out" onclick="syncAllToSheet()"><i class="ti ti-table"></i> تحديث جدول Google</button>`:''}
   </div>`:'';
   const deptWorkload=['admin','follower','receiver'].includes(t)?buildDeptWorkloadHtml():'';
   // Tasks management is centralized here instead of its own sidebar-linked
@@ -12576,7 +12615,6 @@ async function submitOrderPaymentFromModal(key){
     const payload={orderKey:key,client:o.client,payMethod:method,paidNetwork:method==='شبكة'?amountPaid:0,paidCash:method==='كاش'?amountPaid:0,paidTransfer:method==='حوالة'?amountPaid:0,amountPaid,priority:'عادية',status:'pending',fileData:window._apmFileB64||'',fileName:window._apmFileName||'',createdBy:cu.name,createdByUname:cu._uname,createdByRole:cu.role||cu.type,date:new Date().toISOString().split('T')[0],createdAt:new Date().toISOString()};
     const _res=await fbPush('requests',payload);
     await loadData();hideSaving();closeModal('add-item-modal');toast('✓ تم إرسال السند للمحاسب');
-    if(_res&&_res.name&&typeof syncFinancialObligationToSheet==='function')syncFinancialObligationToSheet(_res.name);
     openOrderPage(key);
   }catch(e){hideSaving();toast('❌ فشل الإرسال');}
 }
@@ -13597,7 +13635,6 @@ async function finishOrder(key){
     dispatchAutoWhatsapp(o,'ready_for_delivery');
     pushNotification({type:'completed',message:`اكتمل الطلب ${esc(o.id||key)} — ${esc(o.client)}`,orderKey:key,orderId:o.id,client:o.client});
     await loadData();hideSaving();closeModal('order-modal');
-    resyncOrderToSheet(key);
     toast('✓ تم إغلاق الطلب');refreshCurrentPage();
   }catch(e){hideSaving();toast('❌ فشل إغلاق الطلب، حاول مرة أخرى');}
 }
@@ -13620,7 +13657,6 @@ async function archiveOrder(key){
     if(o?.phone&&o.phone!=='—')await sendSmsNotification(o.phone,`مرحباً ${esc(o.client)}، طلبكم ${o.id||key} تم إغلاقه. روائع الأفكار الإعلانية.`);
     pushNotification({type:'completed',message:`تم إنهاء وأرشفة الطلب ${esc(o.id||key)} — ${esc(o.client)}`,orderKey:key,orderId:o.id,client:o.client});
     await loadData();hideSaving();closeModal('order-modal');
-    resyncOrderToSheet(key);
     toast('✓ تم إنهاء الطلب وأرشفته');refreshCurrentPage();
   }catch(e){hideSaving();toast('❌ فشل إنهاء الطلب، حاول مرة أخرى');}
 }
@@ -13739,7 +13775,6 @@ async function markAsIncomplete(key){
   try{
     await fbPatch(`orders/${key}`,{incompleteClient:true,incompleteAt:new Date().toISOString(),currentDept:'done',status:'غير مكتمل'});
     await loadData();hideSaving();closeModal('order-modal');
-    resyncOrderToSheet(key);
     toast('✓ تم نقل الطلب لقائمة غير المكتملة');refreshCurrentPage();
   }catch(e){hideSaving();toast('❌ فشل التحديث، حاول مرة أخرى');}
 }
@@ -15094,7 +15129,6 @@ async function submitOrder(isUrgentQuick=false){
       await fbPatch(`orders/${lineRes.name}`,{id:newId+'-L'+(i+2)});
     }
     if(_extraLines.length)await loadData();
-    syncOrderToSheet(newId,c,phone,payStatus,_lines.map(l=>l.name.trim()).join('، '),{totalAmount:totalAmt,paidAmount:paidAmt,remainingAmount:remainingAmt,date:today,deadline:document.getElementById('fd').value||'—',createdBy:cu.name,rowColor:payStatus==='دفع جزئي'?'orange':'red'});
     if(phone)await sendSmsNotification(phone,`مرحباً ${c}، تم استلام طلبكم رقم ${newId} وهو قيد التنفيذ. روائع الأفكار الإعلانية - 0500447999`);
     if(window._pendingQuickTaskKey){
       try{await fbDelete('orders/'+window._pendingQuickTaskKey);}catch(e2){}
@@ -15747,7 +15781,6 @@ async function submitRequest(){
   try{
     const _reqRes=await fbPush('requests',{orderKey,client:clientName,payMethod:payMethods.join('، '),paidNetwork:network,paidCash:cash,paidTransfer:transfer,amountPaid,priority,status:'pending',fileData:window.reqFileB64||'',fileName:window.reqFileName||'',createdBy:cu.name,createdByUname:cu._uname,createdByRole:cu.role||cu.type,date:new Date().toISOString().split('T')[0],createdAt:new Date().toISOString()});
     await loadData();hideSaving();toast('✓ تم إرسال الطلب للمحاسب');buildRequestPage();
-    if(_reqRes&&_reqRes.name)syncFinancialObligationToSheet(_reqRes.name);
   }catch(e){hideSaving();toast('❌ فشل الإرسال');}
 }
 // ============================================================
@@ -15896,7 +15929,7 @@ function applyRevenueMetricFilter(metric){window._revenueMetricFilter=metric;bui
 async function accountantApproveRequest(key){
   if(cu.type!=='admin'&&cu.type!=='accountant'){toast('⚠️ الموافقة غير متاحة لهذا الدور');return;}
   showSaving('جاري الموافقة المبدئية...');
-  try{await fbPatch('requests/'+key,{status:'accountant_approved',accountantApprovedAt:new Date().toISOString(),accountantName:cu.name});await loadData();hideSaving();toast('✓ تمت الموافقة المبدئية');buildRequestsPage();syncFinancialObligationToSheet(key);}
+  try{await fbPatch('requests/'+key,{status:'accountant_approved',accountantApprovedAt:new Date().toISOString(),accountantName:cu.name});await loadData();hideSaving();toast('✓ تمت الموافقة المبدئية');buildRequestsPage();}
   catch(e){hideSaving();toast('❌ خطأ');}
 }
 async function managerApproveRequest(key){
@@ -15924,8 +15957,6 @@ async function managerApproveRequest(key){
       logOrderActivity(reqData.orderKey,'ti-cash',`💳 تم تحديث حالة الدفع: ${chosenStatus}`);
     }
     await loadData();hideSaving();
-    if(reqData&&reqData.orderKey)resyncOrderToSheet(reqData.orderKey);
-    syncFinancialObligationToSheet(key);
     toast('✓ تمت الموافقة النهائية — الحالة: '+chosenStatus);buildRequestsPage();
   }catch(e){hideSaving();toast('❌ خطأ');}
 }
