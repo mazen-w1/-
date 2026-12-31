@@ -1937,6 +1937,32 @@ input:focus,select:focus,textarea:focus{box-shadow:inset 0 1px 3px rgba(74,14,23
 }
 .ms-extras{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;}
 .ms-extras small{display:block;margin-top:4px;font-size:12px;color:var(--text-2);}
+.ms-box{margin-bottom:16px;}.ms-box-b{padding:14px 16px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;}.ms-box-b>.ms-cap{flex-basis:100%;}
+.ms-grp{flex:var(--n) 1 min(100%,calc(var(--n)*250px));min-width:0;}
+.ms-from{font-size:11.5px;font-weight:700;color:var(--text-3);}.ms-from a{color:var(--maroon);}
+.ms-grp-h{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;margin-bottom:8px;}
+.ms-grp-h:has(>span:only-child){display:none;}
+.ms-grp-h b{background:var(--maroon);color:#fff;border-radius:8px;min-width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;}
+.ms-grp-h>span{font-size:11px;font-weight:700;color:var(--text-3);}
+.ms-grp.none{background:#FFFBEB;border:1.5px solid #FCD34D;border-radius:12px;padding:12px;}.ms-grp.none .ms-grp-h{color:#92400E;}
+.ms-phs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:12px;align-items:start;}
+.ms-ph{border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--surface);container-type:inline-size;}
+.ms-ph-in{display:grid;gap:8px;}.ms-ph-d{display:flex;flex-direction:column;gap:8px;min-width:0;}
+@container(min-width:460px){.ms-ph-in{grid-template-columns:1.2fr 1fr;gap:14px;align-items:center;}}
+.ms-ph-n{font-size:11.5px;font-weight:700;color:var(--text-2);overflow-wrap:anywhere;}
+.ms-pick{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;}
+.ms-pick select{flex:1;min-width:0;min-height:40px;border:1.5px solid var(--border);border-radius:9px;padding:6px 10px;font-family:inherit;font-size:13px;font-weight:700;background:var(--surface);}
+.ms-pick.none select{border-color:#F59E0B;}
+.ms-next{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;border-inline-start:5px solid #0F766E;}
+.ms-next.archived{border-color:#9CA3AF;}.ms-next.quoted{border-color:#F59E0B;}.ms-next.linked{border-color:#16A34A;}
+.ms-next>div{display:flex;gap:8px;flex-wrap:wrap;}
+.ms-link-row{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:6px;cursor:pointer;font-family:inherit;color:var(--text-1,inherit);}
+.ms-link-row:hover{border-color:var(--maroon);}.ms-link-row>span{flex:1;min-width:0;}.ms-link-row strong{font-size:13px;}
+.ms-link-row small{display:block;font-size:11.5px;color:var(--text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ms-link-row em{font-style:normal;font-size:11px;font-weight:800;color:var(--maroon);}
+.ms-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.ms-rejected{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:#991B1B;}
+@media(max-width:768px){.ms-next>div,.ms-next .btn{width:100%;justify-content:center;}.ms-phs{grid-template-columns:1fr;}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -3668,6 +3694,7 @@ function saveOrderDraft(){
       workflowOrder:window._workflowOrder||['design','external','print','workshop'],
       workshopDeptFileB64:window._workshopDeptFileB64||'',
       workshopDeptFileName:window._workshopDeptFileName||'',
+      measures:window._orderMeasures||null,measuresVia:window._orderMeasuresVia||null,
       savedAt:Date.now()
     }));
   }catch(e){/* localStorage full/unavailable — autosave is best-effort */}
@@ -3684,6 +3711,7 @@ function restoreOrderDraft(draft){
     if(el.type==='checkbox')el.checked=!!draft.fields[id];else el.value=draft.fields[id]||'';
   });
   window._orderLines=draft.orderLines||[];
+  window._orderMeasures=draft.measures||null;window._orderMeasuresVia=draft.measuresVia||null;
   window._prodLines=draft.prodLines||[];
   window._primaryLineItemIds=draft.primaryLineItemIds||[];
   window._workflowOrder=(draft.workflowOrder&&draft.workflowOrder.length)?draft.workflowOrder:['design','external','print','workshop'];
@@ -3736,6 +3764,7 @@ function saveQuoteDraft(){
       showMeters:!!window._quoteShowMeters,
       attachmentB64:window._quoteAttachmentB64||'',
       attachmentName:window._quoteAttachmentName||'',
+      measures:window._quoteMeasures||null,
       savedAt:Date.now()
     }));
   }catch(e){/* localStorage full/unavailable — autosave is best-effort */}
@@ -3756,6 +3785,7 @@ function restoreQuoteDraft(draft){
   window._quoteShowMeters=!!draft.showMeters;
   window._quoteAttachmentB64=draft.attachmentB64||'';
   window._quoteAttachmentName=draft.attachmentName||'';
+  window._quoteMeasures=draft.measures||null;
   const calcRadio=document.querySelector(`input[name="q-calc-mode"][value="${window._quoteCalcMode}"]`);
   if(calcRadio)calcRadio.checked=true;
   const attNote=document.getElementById('q-attachment-note');
@@ -9519,6 +9549,7 @@ function buildItemWorkspacePage(){
         </div>
       </div>
     </div>
+    ${msOrderItemHtml(key,idx)}
     ${(cu.type==='admin'||cu.type==='receiver')?(()=>{
       // The per-stage file boxes below are deliberately gated to the item's
       // CURRENT stage only (design's boxes disappear once it moves to print,
@@ -10010,15 +10041,16 @@ function quoteMatches(q){
 }
 function quoteState(q){
   if(q.convertedToOrder)return q.partiallyConverted?'partial':'converted';
+  if(q.rejectedAt)return'rejected';
   if(q.validity&&q.validity<localDateStr())return'expired';
   if(q.validity&&q.validity<=localDateStr(3))return'soon';
   return'open';
 }
 const QUOTE_STATE_META={
   open:['بانتظار العميل','#DBEAFE','#1E40AF'],soon:['تنتهي قريباً','#FEF3C7','#92400E'],expired:['منتهية الصلاحية','#F3F4F6','#4B5563'],
-  partial:['محوّل جزئياً','#FEF3C7','#92400E'],converted:['محوّل لأمر','#DCFCE7','#166534'],
+  partial:['محوّل جزئياً','#FEF3C7','#92400E'],converted:['محوّل لأمر','#DCFCE7','#166534'],rejected:['رفضه العميل','#FEE2E2','#991B1B'],
 };
-const DASH_QUOTE_FILTERS=[['all','الكل',()=>true],['open','بانتظار العميل',s=>s==='open'||s==='soon'],['soon','تنتهي خلال 3 أيام',s=>s==='soon'],['expired','منتهية',s=>s==='expired'],['converted','محوّلة',s=>s==='converted'||s==='partial']];
+const DASH_QUOTE_FILTERS=[['all','الكل',()=>true],['open','بانتظار العميل',s=>s==='open'||s==='soon'],['soon','تنتهي خلال 3 أيام',s=>s==='soon'],['expired','منتهية',s=>s==='expired'],['converted','محوّلة',s=>s==='converted'||s==='partial'],['rejected','مرفوضة',s=>s==='rejected']];
 function dashQuotesHtml(){
   return`<div class="card" id="dash-quotes" style="margin-bottom:16px;">
     <div class="card-header"><span class="card-title"><i class="ti ti-receipt-2"></i> عروض الأسعار</span>
@@ -10106,7 +10138,7 @@ function setQuoteValidity(days){setQuoteField('q-validity',localDateStr(days));}
 function _quoteFingerprint(q){
   const num=v=>Math.round((Number(v)||0)*1e4)/1e4;
   return JSON.stringify([q.client||'',normalizeSaudiPhone(q.phone||''),q.validity||'',q.sales||'',q.delivery||'',q.paymentTerms||'',q.terms||'',num(q.paidAmount),q.calcMode||'combined',!!q.showMeters,q.attachmentFile||'',
-    (q.lines||[]).map(l=>[l.lbl||'',num(l.m??1),num(l.q),num(l.p),l.img||'',(l.dims||[]).map(d=>[num(d.w),num(d.h),num(d.q)])])]);
+    (q.lines||[]).map(l=>[l.lbl||'',num(l.m??1),num(l.q),num(l.p),l.img||'',(l.dims||[]).map(d=>[num(d.w),num(d.h),num(d.q)])]),msQuotePrint(q.measures,q.lines)]);
 }
 function quoteFormDirty(){
   const saved=window._editingQuoteKey&&standaloneQuotes[window._editingQuoteKey];
@@ -10300,7 +10332,7 @@ function msSync(){
 }
 function msLiveRefresh(){
   msSync();updateMeasureBadge();
-  const snap=JSON.stringify([!!window._msLoaded,Object.entries(measureOrders).map(([k,o])=>[k,o.workshopTo,o.deadline,o.client,o.phone,o.measureLocation,o.measureMapUrl,o.notes]),Object.entries(measureData).map(([k,d])=>[k,d.status,d.items,Object.keys(d.submissions||{}).length,Object.keys(d.photos||{}).length])]);
+  const snap=JSON.stringify([!!window._msLoaded,Object.entries(measureOrders).map(([k,o])=>[k,msIsAdmin()?msStage({...o,_key:k}):'',o.quoteKey,o.workshopTo,o.deadline,o.client,o.phone,o.measureLocation,o.measureMapUrl,o.notes]),Object.entries(measureData).map(([k,d])=>[k,d.status,d.items,Object.keys(d.submissions||{}).length,Object.keys(d.photos||{}).length])]);
   if(snap===_msSnap)return;_msSnap=snap;
   if(_curPage==='measureview'){const y=window.scrollY;buildMeasureView();window.scrollTo(0,y);}
   else if(_curPage==='measurements')renderMeasureList(); // keeps the search box as typed
@@ -10343,10 +10375,10 @@ async function msSendImages(ids,blobs,data){
   return msApi({...ids,action:'finish',files,data});
 }
 // Private images come through the server in parts and live only in this tab.
-function msImage(rid,sid,kind,size,photo){
+function msImage(rid,sid,kind,size,photo,via){
   const id=[rid,sid,kind].join('|');
   if(!_msImages.has(id)){
-    const p=(async()=>{const parts=[];let from=0;while(from<size){const b=await msApi({action:'image',request_id:rid,submission_id:sid,kind,photo:!!photo,from},true);if(!b.byteLength)throw new Error('empty');parts.push(b);from+=b.byteLength;}return URL.createObjectURL(new Blob(parts,{type:'image/jpeg'}));})();
+    const p=(async()=>{const parts=[];let from=0;while(from<size){const b=await msApi({action:'image',request_id:rid,submission_id:sid,kind,photo:!!photo,from,...(via?{via}:{})},true);if(!b.byteLength)throw new Error('empty');parts.push(b);from+=b.byteLength;}return URL.createObjectURL(new Blob(parts,{type:'image/jpeg'}));})();
     p.catch(()=>_msImages.delete(id));_msImages.set(id,p);
   }
   return _msImages.get(id);
@@ -10487,6 +10519,7 @@ function buildMeasureView(){
       ${adm?`<div style="display:flex;gap:8px;">${open?`<button class="btn btn-out btn-sm" onclick="openMeasureForm('','${key}')"><i class="ti ti-pencil"></i> تعديل</button>`:''}${measureData[key]&&!d.submissions?`<button class="btn btn-red btn-sm" onclick="deleteMeasure('${key}')"><i class="ti ti-trash"></i> حذف</button>`:''}</div>`
         :`<div class="ms-langs">${[['ar','العربية'],['ur','اردو'],['en','English']].map(([l,n])=>`<button class="${l===lang?'on':''}" onclick="setMsLang('${l}')">${n}</button>`).join('')}</div>`}</div>
     <div class="ms-head"><h2><span dir="ltr">${esc(o.id||key)}</span> ${msTagHtml()} ${msStatusHtml(st,lang)}</h2></div>
+    ${adm?msNextHtml({...o,_key:key}):''}
     ${st==='returned'&&d.reason?`<div class="ms-reason"><i class="ti ti-refresh"></i> ${esc(msT('reason'))}: ${esc(d.reason)}</div>`:''}
     <div class="card"><div class="ms-facts">
       ${fact('client',o.client)}${fact('phone',o.phone,'',true)}${fact('when',msTime(o.deadline),'w2')}${fact('place',o.measureLocation,'w2')}${fact('notes',o.notes,'w2')}
@@ -10517,7 +10550,8 @@ async function approveMeasure(key){
   if(!confirm(`اعتماد مقاسات ${o.id}؟ لا يمكن تعديلها بعد الاعتماد.`))return;
   const TS=firebase.database.ServerValue.TIMESTAMP,m=`measurements/${key}/`;
   try{
-    await msUpdate({[m+'status']:'approved',[m+'approvedAt']:TS,[m+'approvedBy']:cu._uname,[m+'reviews/'+msNewId()]:{at:TS,by:cu._uname,action:'approved'},[`orders/${key}/measureStatus`]:'approved'});
+    const linked=orders[o.linkedOrderKey];
+    await msUpdate({...(linked?{[`orders/${o.linkedOrderKey}/measures/${key}`]:msSnapshot(key,linked.orderItems||[])}:{}),[m+'status']:'approved',[m+'approvedAt']:TS,[m+'approvedBy']:cu._uname,[m+'reviews/'+msNewId()]:{at:TS,by:cu._uname,action:'approved'},[`orders/${key}/measureStatus`]:'approved'});
     if(o.linkedOrderKey&&orders[o.linkedOrderKey])logOrderActivity(o.linkedOrderKey,'ti-ruler-2',`📐 تم اعتماد مقاسات الطلب ${o.id}`);
     toast('✓ تم اعتماد المقاسات');
   }catch(e){toast('❌ لم يتم الاعتماد، حاول مرة أخرى');}
@@ -10548,23 +10582,28 @@ async function returnMeasure(key,btn){
 function buildMeasurementsPage(){
   const el=document.getElementById('measurements-content');if(!el)return;
   if(!msIsAdmin()){el.innerHTML='<div class="card" style="padding:40px;text-align:center;">هذه الصفحة للإدارة فقط</div>';return;}
-  const f=window._msFilter=window._msFilter||{q:'',st:''};
+  const f=window._msFilter=window._msFilter||{q:'',st:'',tab:'now'};
   el.innerHTML=`<div class="page-header"><div class="ptitle"><i class="ti ti-ruler-2"></i> المقاسات</div><button class="btn btn-brand" onclick="openMeasureForm()"><i class="ti ti-plus"></i> طلب أخذ مقاس</button></div>
     <div class="controls-row" style="flex-wrap:wrap;gap:10px;"><div class="search-bar" style="flex:1 1 260px;"><i class="ti ti-search"></i><input id="ms-q" placeholder="بحث بالعميل أو رقم الطلب..." value="${esc(f.q)}" oninput="window._msFilter.q=this.value;renderMeasureList()"/></div><div id="ms-chips" class="q-chips" style="flex-wrap:wrap;"></div></div>
-    <div id="ms-list"></div>`;
+    <div id="ms-tabs" class="ms-tabs"></div><div id="ms-list"></div>`;
   renderMeasureList();
 }
 function renderMeasureList(){
   const f=window._msFilter,box=document.getElementById('ms-list');if(!box)return;
   const q=arNorm(toEnglishDigits(f.q||'')).trim();
-  const found=msList().filter(o=>!q||arNorm([o.client,o.id,o.linkedOrderId,o.phone].join(' ')).includes(q));
+  const hits=msList().filter(o=>!q||arNorm([o.client,o.id,o.linkedOrderId,o.quoteRef,o.phone].join(' ')).includes(q));
+  // An approved request stays under "الحالية" until the client answers.
+  const TABS=[['now','المقاسات الحالية',s=>s!=='linked'&&s!=='archived'],['linked','مرتبطة بطلبات',s=>s==='linked'],['archived','الأرشيف',s=>s==='archived']];
+  document.getElementById('ms-tabs').innerHTML=TABS.map(([k,l,fn])=>`<button class="tab-btn ${f.tab===k?'active':''}" onclick="Object.assign(window._msFilter,{tab:'${k}',st:''});renderMeasureList()">${l} (${hits.filter(o=>fn(msStage(o))).length})</button>`).join('');
+  const inTab=TABS.find(x=>x[0]===f.tab)[2],found=hits.filter(o=>inTab(msStage(o)));
+  document.getElementById('ms-chips').style.display=f.tab==='now'?'':'none';
   const cnt=s=>found.filter(o=>msStatus(o._key)===s).length;
   document.getElementById('ms-chips').innerHTML=[['','الكل',found.length],...MS_STATUSES.map(s=>[s,MS_TEXT.ar[s],cnt(s)])].map(([s,l,n])=>`<button class="dq-chip ${f.st===s?'on':''}" onclick="window._msFilter.st='${s}';renderMeasureList()">${l} (${n})</button>`).join('');
   const rows=found.filter(o=>!f.st||msStatus(o._key)===f.st);
   box.innerHTML=rows.length?`<div class="card"><div class="tbl-wrap"><table><thead><tr><th>رقم الطلب</th><th>العميل</th><th>الموقع</th><th>الموعد</th><th>العامل</th><th>البنود</th><th>الإرسال</th><th>الحالة</th></tr></thead><tbody>${rows.map(o=>{
     const d=measureData[o._key]||{},it=msItems(o._key);
-    return`<tr style="cursor:pointer;" onclick="openMeasure('${o._key}')"><td><strong style="color:var(--maroon);">${esc(o.id)}</strong>${o.linkedOrderId?`<div style="font-size:10.5px;color:var(--text-3);">${esc(o.linkedOrderId)}</div>`:''}</td><td><strong>${esc(o.client)}</strong></td><td>${esc(o.measureLocation||'—')}</td><td>${esc(msTime(o.deadline))}</td><td>${esc((d.sentBy&&USERS[d.sentBy]&&USERS[d.sentBy].name)||o.workshopName||'—')}</td><td>${it.filter(i=>(d.done||{})[i.id]).length} / ${it.length}</td><td>${esc(msTime(d.sentAt))}</td><td>${msStatusHtml(msStatus(o._key))}</td></tr>`;}).join('')}</tbody></table></div></div>`
-    :`<div class="card" style="padding:40px;text-align:center;color:var(--text-3);">${msList().length?'لا توجد نتائج':'لا توجد طلبات أخذ مقاس بعد'}</div>`;
+    return`<tr style="cursor:pointer;" onclick="openMeasure('${o._key}')"><td><strong style="color:var(--maroon);">${esc(o.id)}</strong>${o.linkedOrderId||o.quoteRef?`<div style="font-size:10.5px;color:var(--text-3);">${esc(o.linkedOrderId||o.quoteRef)}</div>`:''}</td><td><strong>${esc(o.client)}</strong></td><td>${esc(o.measureLocation||'—')}</td><td>${esc(msTime(o.deadline))}</td><td>${esc((d.sentBy&&USERS[d.sentBy]&&USERS[d.sentBy].name)||o.workshopName||'—')}</td><td>${it.filter(i=>(d.done||{})[i.id]).length} / ${it.length}</td><td>${esc(msTime(d.sentAt))}</td><td>${msStageHtml(o)||msStatusHtml(msStatus(o._key))}</td></tr>`;}).join('')}</tbody></table></div></div>`
+    :`<div class="card" style="padding:40px;text-align:center;color:var(--text-3);">${!msList().length?'لا توجد طلبات أخذ مقاس بعد':q?'لا توجد نتائج في هذه الخانة':'لا توجد مقاسات في هذه الخانة'}</div>`;
 }
 
 // ---- pieces shown inside existing pages ----
@@ -10575,7 +10614,7 @@ function msCardHtml(o){
 const msQueueHtml=()=>{const a=msMine();return a.length?`<div class="ptitle" style="font-size:15px;margin-bottom:10px;"><i class="ti ti-ruler-2"></i> ${esc(msT('tag'))} (${a.length})</div><div class="wf-grid">${a.map(msCardHtml).join('')}</div>`:'';};
 function msLinkedHtml(orderKey){
   if(!msIsAdmin())return'';
-  const a=msList().filter(o=>o.linkedOrderKey===orderKey);
+  const a=msList().filter(o=>o.linkedOrderKey===orderKey&&!((orders[orderKey]||{}).measures||{})[o._key]);
   return a.length?`<div class="card" style="padding:10px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;"><strong style="font-size:12.5px;"><i class="ti ti-ruler-2"></i> طلبات أخذ المقاس</strong>${a.map(o=>`<button class="btn btn-out btn-sm" onclick="openMeasure('${o._key}')">${esc(o.id)} ${msStatusHtml(msStatus(o._key))}</button>`).join('')}</div>`:'';
 }
 
@@ -10627,6 +10666,265 @@ async function msHandleToolPost(form,ctx){
   }
 }
 // ============================================================
+// ---- from measurement to quote to order ----
+// Approved measurements wait here until the client answers. They are copied
+// into the quote, then into the order, as
+//   measures/{measurement key} = {id, photos:{submission id: {o,i,name,src,rows,original,w,h,notes}}}
+// where i/name say which item the photo belongs to. Copies carry only what the
+// departments need; the worker's own record is never changed.
+const msCanAssign=()=>!!cu&&(cu.type==='admin'||cu.type==='receiver');
+const MS_STAGES={saved:['بانتظار عرض السعر','#E0F2FE','#075985'],quoted:['بانتظار العميل','#FEF3C7','#92400E'],linked:['مرتبط بطلب','#DCFCE7','#166534'],archived:['مؤرشف','#F3F4F6','#4B5563']};
+const msQuoteOf=o=>o&&o.quoteKey&&standaloneQuotes[o.quoteKey]||null;
+// Derived from the quote and the order themselves, so it can never disagree with them.
+function msStage(o){
+  if(msStatus(o._key)!=='approved')return'';
+  if(o.linkedOrderKey&&orders[o.linkedOrderKey])return'linked';
+  if(o.msArchivedAt)return'archived';
+  const q=msQuoteOf(o);
+  return q?(quoteState(q)==='rejected'?'archived':'quoted'):'saved';
+}
+function msStageHtml(o){
+  const s=msStage(o);if(!s)return'';const[l,bg,fg]=MS_STAGES[s];
+  return`<span class="ms-st" style="background:${bg};color:${fg};">${esc(l)}</span>`;
+}
+function msSnapshot(key,items){
+  const o=measureOrders[key],d=measureData[key]||{},photos={};let n=0;
+  for(const it of msItems(key)){
+    const i=(items||[]).findIndex(x=>x&&arNorm(x.name)===arNorm(it.name));
+    const subs=msSubmissions(key,it.id).filter(s=>!s.old).reverse();
+    for(const s of[...subs.filter(s=>s.rows),...subs.filter(s=>!s.rows)])
+      photos[s.id]={o:n++,src:it.name,rows:s.rows?Object.values(s.rows):null,original:{id:s.original.id,size:s.original.size},w:s.image_width||0,h:s.image_height||0,notes:s.notes||null,...(i>=0?{i,name:items[i].name}:{})};
+  }
+  return{id:o.id,photos};
+}
+// Which item a photo belongs to now. Items can be renamed, removed or reordered later.
+function msItemIndex(p,items){
+  if(p.i===undefined||p.i===null)return-1;
+  if(items[p.i]&&items[p.i].name===p.name)return p.i;
+  return items.findIndex(x=>x&&x.name===p.name);
+}
+// Everything about one order/quote, numbered item by item: 1-1, 1-2, 2-1 ...
+function msNumbered(measures,items){
+  const list=[];
+  for(const[ms,m]of Object.entries(measures||{}))for(const[sid,p]of Object.entries((m&&m.photos)||{}))list.push({...p,ms,msId:m.id,sid,idx:msItemIndex(p,items)});
+  list.sort((a,b)=>String(a.msId).localeCompare(String(b.msId))||a.o-b.o);
+  const count={};
+  for(const p of list){p.rows=Object.values(p.rows||{});p.labels=p.rows.map((r,i)=>p.idx<0?String(i+1):`${p.idx+1}-${count[p.idx]=(count[p.idx]||0)+1}`);}
+  return list;
+}
+// ctx: where the photos are shown → t: 'orders' (saved order), 'qf'/'of' (open quote/order form)
+function msPhotoHtml(p,items,ctx){
+  const sel=msCanAssign()?`<label class="ms-pick ${p.idx<0?'none':''}"><span>البند</span><select onchange="msAssign('${ctx.t}','${ctx.key||''}','${p.ms}','${p.sid}',this.value)"><option value="-1">غير محددة</option>${items.map((x,i)=>x&&String(x.name||'').trim()?`<option value="${i}"${i===p.idx?' selected':''}>${i+1}. ${esc(x.name)}</option>`:'').join('')}</select></label>`:'';
+  const via=cu.type==='admin'?null:ctx.via;
+  return`<div class="ms-ph"><div class="ms-ph-in"><div class="ms-img" data-msn="${esc(JSON.stringify({ms:p.ms,sid:p.sid,size:p.original.size,via,rows:p.rows,labels:p.labels}))}">${esc(msT('loading'))}</div>
+    <div class="ms-ph-d">${p.rows.length?`<table class="ms-table"><thead><tr><th>#</th><th>النوع</th><th>المقاس</th><th>بالسنتيمتر</th></tr></thead><tbody>${p.rows.map((r,i)=>`<tr><td><strong dir="ltr">${esc(p.labels[i])}</strong></td><td>${esc(MS_TEXT.ar[r.type]||r.type)}</td><td><strong dir="ltr">${esc(r.value)} ${esc(r.unit)}</strong></td><td dir="ltr">${esc(r.value_cm)}</td></tr>`).join('')}</tbody></table>`:'<div class="ms-cap" style="text-align:center;">صورة إضافية بدون مقاسات</div>'}
+    ${p.notes?`<div class="ms-ph-n"><i class="ti ti-note"></i> ${esc(p.notes)}</div>`:''}${p.idx<0?`<div class="ms-ph-n">من طلب المقاس: ${esc(p.src||'')}</div>`:''}${sel}</div></div></div>`;
+}
+function msGroupsHtml(measures,items,ctx,only){
+  const list=msNumbered(measures,items),group=(title,a,c='')=>a.length?`<div class="ms-grp ${c}" style="--n:${Math.min(a.length,3)}"><div class="ms-grp-h">${title}<span>${a.length===1?'صورة واحدة':a.length+' صور'}</span></div><div class="ms-phs">${a.map(p=>msPhotoHtml(p,items,ctx)).join('')}</div></div>`:'';
+  setTimeout(msLoadNumbered,0);
+  if(only!==undefined)return group('',list.filter(p=>p.idx===only));
+  return group('<i class="ti ti-alert-circle"></i> صور غير محددة البند',list.filter(p=>p.idx<0),'none')+items.map((x,i)=>group(`<b>${i+1}</b> ${esc((x&&x.name)||'')}`,list.filter(p=>p.idx===i))).join('');
+}
+const msIds=m=>Object.entries(m||{}).map(([k,v])=>msIsAdmin()&&measureOrders[k]?`<a href="javascript:void 0" onclick="openMeasure('${esc(k)}')">${esc(v.id)}</a>`:esc(v.id)).join('، ');
+const msHead=m=>`<div class="card-header"><span class="card-title"><i class="ti ti-ruler-2"></i> المقاسات</span><span class="ms-from">من ${msIds(m)}</span></div>`;
+// On the order page: this order and its parallel lines, for everyone who can open it.
+function msOrderHtml(key){
+  const keys=[key,...Object.keys(orders).filter(k=>orders[k].parentOrderKey===key)].filter(k=>orders[k]&&orders[k].measures);
+  return keys.map(k=>`<div class="card ms-box">${msHead(orders[k].measures)}<div class="ms-box-b">${k!==key?`<div class="ms-cap">${esc(orders[k].id||'')}</div>`:''}${msGroupsHtml(orders[k].measures,orders[k].orderItems||[],{t:'orders',key:k,via:{type:'orders',key:k}})}</div></div>`).join('');
+}
+function msOrderItemHtml(key,idx){
+  const o=orders[key];if(!o||!o.measures)return'';
+  const h=msGroupsHtml(o.measures,o.orderItems||[],{t:'orders',key,via:{type:'orders',key}},idx);
+  return h?`<div class="card ms-box" style="margin-bottom:14px;">${msHead(o.measures)}<div class="ms-box-b">${h}</div></div>`:'';
+}
+async function msAssign(t,key,ms,sid,val){
+  const i=Number(val);
+  if(t==='orders'){
+    const o=orders[key];if(!o||!guardWrite(msCanAssign()))return;
+    const x=(o.orderItems||[])[i],p=`orders/${key}/measures/${ms}/photos/${sid}/`;
+    try{await msUpdate({[p+'i']:x?i:null,[p+'name']:x?x.name:null});toast(x?`✓ الصورة للبند: ${x.name}`:'✓ الصورة غير محددة');}
+    catch(e){toast('❌ لم يتم الحفظ، حاول مرة أخرى');}
+    if(_curPage==='orderdetails'||_curPage==='itemwork')refreshCurrentPage();
+    return;
+  }
+  const p=((MS_FORMS[t].get()||{})[ms]||{photos:{}}).photos[sid],l=MS_FORMS[t].lines()[i];if(!p)return;
+  p.line=l?l.id:null;p.name=l?l.name:null;MS_FORMS[t].draft();msRenderForm(t);
+}
+// Keeps photos on their item when an order's items are edited. Returns extra update paths.
+function msItemsChanged(o,change){
+  const upd={};
+  for(const[ms,m]of Object.entries(o.measures||{}))for(const[sid,p]of Object.entries(m.photos||{})){
+    const was=msItemIndex(p,o.orderItems||[]);if(was<0)continue;
+    const now=change(was),b=`measures/${ms}/photos/${sid}/`;
+    upd[b+'i']=now?now.i:null;upd[b+'name']=now?now.name:null;
+  }
+  return upd;
+}
+
+// ---- the open quote / order form: photos point at a line's id until it is saved ----
+const MS_FORMS={
+  qf:{box:'q-measures',get:()=>window._quoteMeasures,lines:()=>(window._quoteLines||[]).map(l=>({id:l.id,name:l.lbl})),draft:()=>saveQuoteDraft(),via:()=>window._editingQuoteKey?{type:'standalone_quotes',key:window._editingQuoteKey}:null},
+  of:{box:'o-measures',get:()=>window._orderMeasures,lines:()=>(window._orderLines||[]).map(l=>({id:l.id,name:l.name})),draft:()=>saveOrderDraft(),via:()=>window._orderMeasuresVia||null}
+};
+function msToForm(measures,lines){
+  if(!measures)return null;const out=JSON.parse(JSON.stringify(measures));
+  for(const m of Object.values(out))for(const p of Object.values(m.photos||{})){const l=lines[msItemIndex(p,lines)];p.line=l?l.id:null;delete p.i;}
+  return out;
+}
+function msLineOf(p,lines){let i=lines.findIndex(l=>l.id===p.line);if(i<0&&p.name)i=lines.findIndex(l=>l.name===p.name);return i;}
+// Saved shape for the given lines. Photos of other lines are left out; unassigned ones only if asked.
+function msFromForm(measures,lines,all,keepFree){
+  const out={};
+  for(const[ms,m]of Object.entries(measures||{})){
+    const photos={};
+    for(const[sid,p]of Object.entries(m.photos||{})){
+      const{line,name,i,...rest}=p,n=msLineOf(p,lines);
+      if(n>=0)photos[sid]={...rest,i:n,name:lines[n].name};
+      else if(keepFree&&msLineOf(p,all)<0)photos[sid]=rest;
+    }
+    if(Object.keys(photos).length)out[ms]={id:m.id,photos};
+  }
+  return Object.keys(out).length?out:null;
+}
+function msRenderForm(t){
+  const f=MS_FORMS[t],box=document.getElementById(f.box),m=f.get();if(!box)return;
+  if(!m||!Object.keys(m).length){box.innerHTML='';return;}
+  const lines=f.lines(),view=JSON.parse(JSON.stringify(m));
+  for(const x of Object.values(view))for(const p of Object.values(x.photos||{})){const n=msLineOf(p,lines);if(n>=0){p.i=n;p.name=lines[n].name;}else delete p.i;}
+  box.innerHTML=`<div class="card ms-box">${msHead(m)}<div class="ms-box-b">${msGroupsHtml(view,lines,{t,via:f.via()})}</div></div>`;
+}
+function msRenderFormLater(t){setTimeout(()=>msRenderForm(t),0);} // after the lines are on the page
+const msRenderFormSoon=debounce(()=>{msRenderForm('qf');msRenderForm('of');},500);
+const msQuotePrint=(measures,lines)=>msNumbered(measures,(lines||[]).map(l=>({name:l.lbl}))).map(p=>[p.sid,p.idx]).sort();
+// Once a quote/order holding measurements is saved, the measurement request points at it.
+async function msLinkSaved(measures,fields){for(const k of Object.keys(measures||{}))try{await fbPatch('orders/'+k,fields);}catch(e){console.warn('measure link',e);}}
+
+// ---- numbered pictures: the drawing tool itself paints the numbers ----
+let _msPainter=null;const _msNumberedImages=new Map();
+function msPainter(){
+  if(!_msPainter){
+    _msPainter=new Promise((ok,no)=>{const f=document.createElement('iframe');f.style.cssText='position:fixed;left:-4000px;top:0;width:400px;height:400px;visibility:hidden;';f.tabIndex=-1;f.setAttribute('aria-hidden','true');f.onload=()=>f.contentWindow.annotate?ok(f.contentWindow):no(new Error('old tool'));f.onerror=no;f.src=MS_TOOL_PAGE+'?paint=2';document.body.append(f);});
+    _msPainter.catch(()=>{_msPainter=null;});
+  }
+  return _msPainter;
+}
+function msNumberedImage(d){
+  const id=JSON.stringify([d.sid,d.labels]);
+  if(!_msNumberedImages.has(id)){
+    const p=(async()=>{
+      const url=await msImage(d.ms,d.sid,'original',d.size,false,d.via);if(!d.rows.length)return url;
+      const w=await msPainter();return URL.createObjectURL(await w.annotate(await(await fetch(url)).blob(),d.rows,d.labels));
+    })();
+    p.catch(()=>_msNumberedImages.delete(id));_msNumberedImages.set(id,p);
+  }
+  return _msNumberedImages.get(id);
+}
+function msLoadNumbered(){
+  const show=async el=>{
+    try{const url=await msNumberedImage(JSON.parse(el.dataset.msn));el.innerHTML=`<img src="${url}" alt=""/>`;el.onclick=()=>openChatImageLightbox(url,encodeURIComponent('مقاس.jpg'));}
+    catch(e){console.warn('measure image',e);el.innerHTML='<i class="ti ti-refresh"></i>';el.onclick=()=>{el.textContent='...';show(el);};}
+  };
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);show(e.target);}}),{rootMargin:'300px'});
+  document.querySelectorAll('[data-msn]:not([data-on])').forEach(el=>{el.dataset.on=1;io.observe(el);});
+}
+
+// ---- next step on an approved measurement (admin) ----
+function msNextHtml(o){
+  const s=msStage(o),k=o._key,q=msQuoteOf(o);if(!s)return'';
+  const b=(c,fn,ic,l)=>`<button class="btn ${c}" onclick="${fn}"><i class="ti ${ic}"></i> ${l}</button>`;
+  const text={saved:'المقاسات محفوظة. ما الخطوة التالية؟',quoted:q?`عرض السعر ${esc(q.ref||'')} — ${esc(QUOTE_STATE_META[quoteState(q)][0])}`:'',linked:`المقاسات مرتبطة بالطلب ${esc((orders[o.linkedOrderKey]||{}).id||'')}`,archived:`مؤرشف${q&&quoteState(q)==='rejected'?` — رفض العميل عرض السعر ${esc(q.ref||'')}${q.rejectReason?': '+esc(q.rejectReason):''}`:o.msArchiveReason?': '+esc(o.msArchiveReason):''}`}[s];
+  const acts={
+    saved:b('btn-brand',`msStartQuote('${k}')`,'ti-receipt-2','إنشاء عرض سعر')+b('btn-green',`msStartOrder('${k}')`,'ti-circle-plus','تسجيل طلب مباشرة')+b('btn-out',`openMsLink('${k}')`,'ti-link','ربط بطلب أو عرض موجود')+b('btn-out',`msArchive('${k}')`,'ti-archive','أرشفة'),
+    quoted:q&&q.convertedToOrder?b('btn-out',`openQuoteByKey('${o.quoteKey}')`,'ti-receipt-2','فتح العرض')+b('btn-out',`openMsLink('${k}')`,'ti-link','ربط بطلب موجود'):b('btn-green',`startQuoteToOrderConversion('${o.quoteKey}')`,'ti-circle-check','وافق العميل: تسجيل الطلب')+b('btn-red',`openRejectQuote('${o.quoteKey}')`,'ti-thumb-down','رفض العميل')+b('btn-out',`openQuoteByKey('${o.quoteKey}')`,'ti-receipt-2','فتح العرض'),
+    linked:b('btn-brand',`openOrderPage('${o.linkedOrderKey}')`,'ti-file-text','فتح الطلب'),
+    archived:q&&quoteState(q)==='rejected'?b('btn-out',`reopenQuote('${o.quoteKey}')`,'ti-rotate','إعادة فتح العرض'):b('btn-out',`msUnarchive('${k}')`,'ti-rotate','إرجاع من الأرشيف')
+  }[s];
+  return`<div class="card ms-next ${s}"><strong>${text}</strong><div>${acts}</div></div>`;
+}
+async function msStartQuote(key){
+  const o=measureOrders[key];if(!o||!guardWrite(msIsAdmin())||!canLeaveQuoteForm())return;
+  const d=loadQuoteDraft();
+  if(d&&((d.fields||{})['q-client']||(d.quoteLines||[]).some(l=>(l.lbl||'').trim()))&&!confirm('لديك مسودة عرض لم تُحفظ، وسيحل العرض الجديد مكانها. متابعة؟'))return;
+  window._quoteSkipDraft=true;
+  try{await nav('quote');window._editingQuoteKey=null;buildQuotePage();}finally{window._quoteSkipDraft=false;}
+  const lines=msItems(key).map((it,i)=>({id:'q'+Date.now()+'_'+i,lbl:it.name,m:1,q:1,p:0}));
+  restoreQuoteDraft({fields:{'q-client':o.client||'','q-phone':o.phone||'','q-sales':cu.name,'q-payment-terms':'عند الاستلام'},quoteLines:lines,measures:msToForm({[key]:msSnapshot(key,lines.map(l=>({name:l.lbl})))},lines.map(l=>({id:l.id,name:l.lbl})))});
+  saveQuoteDraft();toast('✓ جُهز العرض من المقاسات، أضف الأسعار ثم أصدره');
+}
+function msStartOrder(key){
+  const o=measureOrders[key];if(!o||!guardWrite(msIsAdmin()))return;
+  const items=msItems(key).map(i=>({name:i.name,qty:1}));
+  window._prefillClient=o.client||'';window._prefillPhone=o.phone||'';window._prefillItems=items;window._prefillMeasures={measures:{[key]:msSnapshot(key,items)},via:null};
+  nav('add');
+}
+function msReason(title,label,chips,btn,fn){
+  document.getElementById('measure-modal-title').innerHTML=title;
+  document.getElementById('measure-modal-body').innerHTML=`<div class="ms-form"><div class="fg w"><label>${label}</label><div class="q-chips" style="margin-bottom:8px;">${chips.map(c=>`<button type="button" class="dq-chip" onclick="document.getElementById('ms-why').value=this.textContent">${c}</button>`).join('')}</div><textarea id="ms-why" maxlength="500"></textarea></div><button class="btn btn-red w" style="justify-content:center;" onclick="${fn}">${btn}</button></div>`;
+  openModal('measure-modal');
+}
+function msArchive(key){const o=measureOrders[key];if(o&&guardWrite(msIsAdmin()))msReason(`<i class="ti ti-archive"></i> أرشفة ${esc(o.id)}`,'السبب (اختياري)',['العميل لم يكمل','تأجل المشروع'],'أرشفة المقاسات',`msArchiveSave('${key}',this)`);}
+async function msArchiveSave(key,btn){
+  if(btn.disabled||!guardWrite(msIsAdmin()))return;btn.disabled=true;
+  try{await msUpdate({[`orders/${key}/msArchivedAt`]:new Date().toISOString(),[`orders/${key}/msArchiveReason`]:document.getElementById('ms-why').value.trim()||null});closeModal('measure-modal');toast('✓ انتقل إلى الأرشيف، والمقاسات محفوظة');refreshMsPage();}
+  catch(e){btn.disabled=false;toast('❌ لم تتم الأرشفة، حاول مرة أخرى');}
+}
+async function msUnarchive(key){
+  if(!guardWrite(msIsAdmin()))return;
+  try{await msUpdate({[`orders/${key}/msArchivedAt`]:null,[`orders/${key}/msArchiveReason`]:null});toast('✓ رجع إلى المقاسات الحالية');refreshMsPage();}catch(e){toast('❌ لم يتم الإرجاع، حاول مرة أخرى');}
+}
+// Link to something that already exists.
+function openMsLink(key){
+  const o=measureOrders[key];if(!o)return;window._msLinkKey=key;
+  document.getElementById('measure-modal-title').innerHTML=`<i class="ti ti-link"></i> ربط ${esc(o.id)} بطلب أو عرض سعر`;
+  document.getElementById('measure-modal-body').innerHTML=`<div class="search-bar" style="max-width:none;margin-bottom:10px;"><i class="ti ti-search"></i><input id="ms-link-q" placeholder="اسم العميل أو رقم الطلب أو رقم العرض..." value="${esc(o.client||'')}" oninput="msLinkResults()"/></div><div id="ms-link-r"></div>`;
+  openModal('measure-modal');msLinkResults();
+}
+function msLinkResults(){
+  const q=arNorm(document.getElementById('ms-link-q').value),hit=(...a)=>q&&arNorm(a.join(' ')).includes(q);
+  const os=ordersArr().filter(o=>!o.cancelled&&!o.isQuickTask&&hit(o.client,o.id,o.phone)).map(o=>['orders',o._key,o.id,o.client,(o.orderItems||[]).map(i=>i&&i.name).filter(Boolean).join('، ')||o.service||'','ti-file-text','طلب']);
+  const qs=quotesArr().filter(x=>!x.convertedToOrder&&quoteState(x)!=='rejected'&&hit(x.client,x.ref,x.phone)).map(x=>['standalone_quotes',x._key,x.ref,x.client,(x.lines||[]).map(l=>l.lbl).filter(Boolean).join('، '),'ti-receipt-2','عرض سعر']);
+  const a=[...qs,...os];
+  document.getElementById('ms-link-r').innerHTML=a.length?a.slice(0,20).map(([t,k,id,c,d,ic,l])=>`<button class="ms-link-row" onclick="msLinkTo('${t}','${esc(k)}',this)"><i class="ti ${ic}"></i><span><strong><bdi>${esc(id||'—')}</bdi> — ${esc(c||'')}</strong><small>${esc(d)}</small></span><em>${l}</em></button>`).join('')+(a.length>20?`<div class="ms-cap" style="padding:8px;">يظهر 20 من ${a.length}، اكتب رقم الطلب للوصول إليه</div>`:''):'<div style="padding:24px;text-align:center;color:var(--text-3);">لا توجد نتائج</div>';
+}
+async function msLinkTo(type,target,btn){
+  const key=window._msLinkKey,o=measureOrders[key],rec=(type==='orders'?orders:standaloneQuotes)[target];
+  if(!o||!rec||btn.disabled||!guardWrite(msIsAdmin()))return;btn.disabled=true;
+  const items=type==='orders'?(rec.orderItems||[]):(rec.lines||[]).map(l=>({name:l.lbl||''})),upd={[`${type}/${target}/measures/${key}`]:msSnapshot(key,items)};
+  if(type==='orders')Object.assign(upd,{[`orders/${key}/linkedOrderKey`]:target,[`orders/${key}/linkedOrderId`]:rec.id||target});
+  else Object.assign(upd,{[`orders/${key}/quoteKey`]:target,[`orders/${key}/quoteRef`]:rec.ref||''});
+  try{
+    await msUpdate(upd);if(type==='orders')logOrderActivity(target,'ti-ruler-2',`📐 رُبطت مقاسات ${o.id} بالطلب`);
+    closeModal('measure-modal');toast('✓ تم الربط، حدد بند كل صورة');type==='orders'?openOrderPage(target):openQuoteByKey(target);
+  }catch(e){btn.disabled=false;toast('❌ لم يتم الربط، حاول مرة أخرى');}
+}
+
+// ---- the client said no ----
+function openRejectQuote(key){
+  const q=standaloneQuotes[key];if(!q||!guardWrite(canUseQuotes()))return;
+  if(q.convertedToOrder){toast('⚠️ العرض محوّل إلى طلب');return;}
+  msReason(`<i class="ti ti-thumb-down"></i> رفض العميل ${esc(q.ref||'')} — ${esc(q.client||'')}`,'سبب الرفض (اختياري)',['السعر مرتفع','اختار جهة أخرى','تأجل المشروع'],'تأكيد الرفض والأرشفة',`rejectQuote('${key}',this)`);
+}
+async function rejectQuote(key,btn){
+  if(btn.disabled||!guardWrite(canUseQuotes()))return;btn.disabled=true;
+  try{await fbPatch('standalone_quotes/'+key,{rejectedAt:new Date().toISOString(),rejectedBy:cu.name,rejectReason:document.getElementById('ms-why').value.trim()||null});await loadData();closeModal('measure-modal');toast('✓ أُرشف العرض'+(standaloneQuotes[key]&&standaloneQuotes[key].measures?' مع مقاساته':''));msAfterQuote(key);}
+  catch(e){btn.disabled=false;toast('❌ لم يتم الحفظ، حاول مرة أخرى');}
+}
+async function reopenQuote(key){
+  if(!guardWrite(canUseQuotes()))return;
+  try{await fbPatch('standalone_quotes/'+key,{rejectedAt:null,rejectedBy:null,rejectReason:null});await loadData();toast('✓ العرض مفتوح من جديد');msAfterQuote(key);}
+  catch(e){toast('❌ لم يتم الحفظ، حاول مرة أخرى');}
+}
+function msAfterQuote(key){
+  if(_curPage!=='quote'){refreshMsPage();return;}
+  // Only the list below the form changes; whatever is typed in the form stays.
+  const b=document.getElementById('quotes-archive-tbody');if(b){b.innerHTML=buildQuoteArchiveRows();filterQuotesArchiveCombined();}
+  if(window._editingQuoteKey===key){const s=document.getElementById('q-reject');if(s)s.outerHTML=msRejectBtnHtml(key);}
+}
+function msRejectBtnHtml(key){
+  const q=standaloneQuotes[key];if(!q||q.convertedToOrder)return'';
+  return q.rejectedAt?`<span id="q-reject" class="ms-rejected">رفضه العميل${q.rejectReason?': '+esc(q.rejectReason):''} <button class="btn btn-out btn-sm" onclick="reopenQuote('${key}')"><i class="ti ti-rotate"></i> إعادة فتح</button></span>`:`<button id="q-reject" class="btn btn-out" style="color:#DC2626;" onclick="openRejectQuote('${key}')"><i class="ti ti-thumb-down"></i> رفض العميل</button>`;
+}
 // QUOTE PAGE
 // ============================================================
 function quoteArchiveSectionHtml(){
@@ -10642,6 +10940,7 @@ function quoteArchiveSectionHtml(){
           <option value="">كل الحالات</option>
           <option value="converted">محوّل لأمر عمل</option>
           <option value="not">غير محوّل</option>
+          <option value="rejected">رفضه العميل</option>
         </select>
       </div>
       <div style="display:flex;align-items:center;gap:6px;">
@@ -10677,7 +10976,7 @@ function buildQuotePage(){
     window._quoteLines=[];
     window._quoteCalcMode='combined';
     window._quoteShowMeters=false;
-    window._quoteAttachmentB64='';window._quoteAttachmentName='';
+    window._quoteAttachmentB64='';window._quoteAttachmentName='';window._quoteMeasures=null;
   }
   const cArr=Object.values(clients);
   // Auto-generate quote number (RA-0001 format, locked)
@@ -10760,9 +11059,10 @@ function buildQuotePage(){
           </div>
           </div>
         </div>
-        ${window._editingQuoteKey?`<div style="margin-top:16px;"><button class="btn btn-green" onclick="convertSelectedQuoteItemsToOrder()"><i class="ti ti-file-certificate"></i> تحويل البنود المحددة فقط إلى أمر عمل</button></div>`:''}
+        ${window._editingQuoteKey?`<div style="margin-top:16px;"><button class="btn btn-green" onclick="convertSelectedQuoteItemsToOrder()"><i class="ti ti-file-certificate"></i> تحويل البنود المحددة فقط إلى أمر عمل</button> ${msRejectBtnHtml(window._editingQuoteKey)}</div>`:''}
       </div>
     </div>
+    <div id="q-measures"></div>
     <div class="q-bar">
       <div class="q-bar-total"><span id="q-bar-label">الإجمالي شامل الضريبة</span><strong id="q-bar-total">0.00 ر.س</strong></div>
       <button class="btn btn-out btn-sm" onclick="previewQuoteForm()"><i class="ti ti-eye"></i> معاينة</button>
@@ -10815,7 +11115,9 @@ function filterQuotesArchiveCombined(){
     if(to && d && d>to)show=false;
     const conv=r.getAttribute('data-converted')==='1';
     if(status==='converted' && !conv)show=false;
-    if(status==='not' && conv)show=false;
+    const rej=r.getAttribute('data-rejected')==='1';
+    if(status==='not' && (conv||rej))show=false;
+    if(status==='rejected' && !rej)show=false;
     r.style.display=show?'':'none';
   });
 }
@@ -10853,7 +11155,7 @@ function buildQuoteArchiveRows(){
     const convIdxs=q.convertedItemIndices?new Set(q.convertedItemIndices.map(String)):null;
     const convertedNames=convIdxs?(q.lines||[]).filter((l,i)=>convIdxs.has(String(i))).map(l=>l.lbl).filter(Boolean):[];
     const retainedNames=convIdxs?(q.lines||[]).filter((l,i)=>!convIdxs.has(String(i))).map(l=>l.lbl).filter(Boolean):[];
-    return `<tr data-key="${q._key}" data-date="${q.date||''}" data-converted="${conv?'1':'0'}" style="${conv?'background:#F0FDF4;':''}">
+    return `<tr data-key="${q._key}" data-date="${q.date||''}" data-converted="${conv?'1':'0'}" data-rejected="${!conv&&q.rejectedAt?'1':'0'}" style="${conv?'background:#F0FDF4;':q.rejectedAt?'background:#FEF2F2;':''}">
     <td><div style="display:flex;align-items:center;gap:8px;">
       ${firstImg?`<img src="${cloudinaryThumb(firstImg.img,80)}" title="يحتوي على صور مرفقة" style="width:26px;height:26px;object-fit:cover;border-radius:6px;border:1px solid var(--border);flex-shrink:0;" loading="lazy"/>`:''}
       <strong>${esc(q.client)}</strong>
@@ -10862,7 +11164,7 @@ function buildQuoteArchiveRows(){
     <td><span class="badge b-proc" style="font-size:12px;">${fmtMoney(Number(q.totalWithVat||q.total||0))} ر.س</span></td>
     <td style="font-size:11px">${q.date}</td>
     <td><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-      ${conv?`<span class=\"badge\" style=\"background:${isPartial?'#FEF3C7':'#DCFCE7'};color:${isPartial?'#92400E':'#166534'};font-weight:800;\"><i class=\"ti ti-circle-check\"></i> ${isPartial?'محوّل جزئياً لأمر':'محوّل بالكامل لأمر'} ${conv}</span>${convIdxs?`<span title="${esc('محوّلة لأمر التشغيل: '+(convertedNames.join('، ')||'—')+' | مستبعدة/محتفظ بها في العرض: '+(retainedNames.join('، ')||'—'))}" style="cursor:help;font-size:14px;color:var(--text-3);"><i class=\"ti ti-info-circle\"></i></span>`:''}${isPartial?`<button class=\"btn btn-purple btn-xs\" onclick=\"startQuoteToOrderConversion('${q._key}',${JSON.stringify((q.lines||[]).map((_,i)=>i).filter(i=>!convIdxs.has(String(i))))})\"><i class=\"ti ti-transfer\"></i> تحويل المتبقي</button>`:''}`:`<button class=\"btn btn-purple btn-xs\" onclick=\"startQuoteToOrderConversion('${q._key}')\"><i class=\"ti ti-transfer\"></i> أمر</button>`}
+      ${conv?`<span class=\"badge\" style=\"background:${isPartial?'#FEF3C7':'#DCFCE7'};color:${isPartial?'#92400E':'#166534'};font-weight:800;\"><i class=\"ti ti-circle-check\"></i> ${isPartial?'محوّل جزئياً لأمر':'محوّل بالكامل لأمر'} ${conv}</span>${convIdxs?`<span title="${esc('محوّلة لأمر التشغيل: '+(convertedNames.join('، ')||'—')+' | مستبعدة/محتفظ بها في العرض: '+(retainedNames.join('، ')||'—'))}" style="cursor:help;font-size:14px;color:var(--text-3);"><i class=\"ti ti-info-circle\"></i></span>`:''}${isPartial?`<button class=\"btn btn-purple btn-xs\" onclick=\"startQuoteToOrderConversion('${q._key}',${JSON.stringify((q.lines||[]).map((_,i)=>i).filter(i=>!convIdxs.has(String(i))))})\"><i class=\"ti ti-transfer\"></i> تحويل المتبقي</button>`:''}`:q.rejectedAt?`<span class="ms-st" style="background:#FEE2E2;color:#991B1B;" title="${esc(q.rejectReason||'')}">رفضه العميل</span>`:`<button class=\"btn btn-purple btn-xs\" onclick=\"startQuoteToOrderConversion('${q._key}')\"><i class=\"ti ti-transfer\"></i> أمر</button>`}
       <div class="row-menu-wrap">
         <button class="btn btn-out btn-xs" onclick="toggleRowMenu('qarm-${q._key}')"><i class="ti ti-dots-vertical"></i> الإجراءات</button>
         <div class="row-menu" id="qarm-${q._key}" style="display:none;">
@@ -10870,6 +11172,7 @@ function buildQuoteArchiveRows(){
           <button onclick="closeAllRowMenus();openQuotePreview('${q._key}')"><i class="ti ti-eye"></i> المعاينة والطباعة</button>
           <button onclick="closeAllRowMenus();duplicateQuote('${q._key}')"><i class="ti ti-copy"></i> نسخ كعرض جديد</button>
           <button onclick="closeAllRowMenus();downloadQuotePDF('${q._key}')"><i class="ti ti-download"></i> التنزيل</button>
+          ${conv?'':q.rejectedAt?`<button onclick="closeAllRowMenus();reopenQuote('${q._key}')"><i class="ti ti-rotate"></i> إعادة فتح العرض</button>`:`<button style="color:#DC2626;" onclick="closeAllRowMenus();openRejectQuote('${q._key}')"><i class="ti ti-thumb-down"></i> رفض العميل</button>`}
           ${cu.type==='admin'?`<button style="color:#DC2626;" onclick="closeAllRowMenus();deleteQuoteArchiveRow('${q._key}')"><i class="ti ti-trash"></i> الحذف</button>`:''}
         </div>
       </div>
@@ -10898,6 +11201,7 @@ async function editQuote(key){
   window._quoteShowMeters=q.showMeters!==undefined?!!q.showMeters:(q.lines||[]).some(l=>l.m!==undefined&&l.m!==1);
   renderQuoteGridHeader();
   window._quoteLines=(q.lines||[]).map(l=>({...l,id:'q'+Date.now()+Math.random().toString(36).slice(2)}));
+  window._quoteMeasures=msToForm(q.measures,window._quoteLines.map(l=>({id:l.id,name:l.lbl||''})));
   renderQuoteLines();
   document.getElementById('page-quote')?.scrollIntoView({behavior:'smooth',block:'start'});
   toast('✏️ وضع التعديل: عرض رقم '+(q.ref||key));
@@ -10913,6 +11217,7 @@ function updateQuoteLine(id,f,v){
   const l=window._quoteLines.find(x=>x.id===id);
   if(l){
     l[f]=f==='lbl'?v:parseFloat(v)||0;
+    if(f==='lbl')msRenderFormSoon();
     if(f==='p'){
       const wtaxEl=document.getElementById('q-line-wtax-'+id);
       if(wtaxEl)wtaxEl.value=fmtMoney((l.p*1.15));
@@ -11056,6 +11361,7 @@ function quoteLineDimsBoxHtml(l){
   </div>`;
 }
 function renderQuoteLines(){
+  msRenderFormLater('qf');
   const wrap=document.getElementById('quote-lines-wrap');if(!wrap)return;
   const showMeters=window._quoteShowMeters;
   const isEditing=!!window._editingQuoteKey;
@@ -11239,7 +11545,8 @@ function getQuoteData(){
   const paidAmount=parseFloat(document.getElementById('q-paid-amount')?.value)||0;
   const remainingAmount=Math.max(0,totalWithVat-paidAmount);
   const qDate=document.getElementById('q-date')?.value||new Date().toISOString().split('T')[0];
-  return{client,ref,phone:normalizeSaudiPhone(phone),validity,sales,delivery,paymentTerms,terms,bank,lines,subtotal,vat,totalWithVat,paidAmount,remainingAmount,date:qDate,createdBy:cu.name,calcMode,showMeters,
+  const msLines=lines.map(l=>({id:l.id,name:l.lbl}));
+  return{measures:msFromForm(window._quoteMeasures,msLines,msLines,true),client,ref,phone:normalizeSaudiPhone(phone),validity,sales,delivery,paymentTerms,terms,bank,lines,subtotal,vat,totalWithVat,paidAmount,remainingAmount,date:qDate,createdBy:cu.name,calcMode,showMeters,
     attachmentFile:window._quoteAttachmentB64||'',attachmentFileName:window._quoteAttachmentName||''};
 }
 // Returns true only when the record was really written. The busy flag stops a
@@ -11302,6 +11609,7 @@ async function _saveQuoteToDbInner(){
     const res=await fbPush('standalone_quotes',data);
     window._editingQuoteKey=res.name;
     clearQuoteDraft();
+    await msLinkSaved(data.measures,{quoteKey:res.name,quoteRef:data.ref});
     // If this quote was created from a "مرحلة التجهيز" quick task, remove the
     // original quick-task order now that it has become a real quote — otherwise
     // it would keep sitting in both the department's active list and the
@@ -11710,6 +12018,7 @@ function renderA4Quote(data,key=''){
 async function startQuoteToOrderConversion(key,selectedIdxs=null){
   const q=standaloneQuotes[key]||await fbGet(`standalone_quotes/${key}`).catch(()=>null);
   if(!q){toast('⚠️ تعذر العثور على عرض السعر');return;}
+  if(quoteState(q)==='rejected'){toast('⚠️ العرض مرفوض من العميل، أعد فتحه أولاً');return;}
   const lines=q.lines||[];
   const includedIdxs=(selectedIdxs&&selectedIdxs.length)?new Set(selectedIdxs.map(String)):new Set(lines.map((_,i)=>String(i)));
   const includedLines=lines.map((l,i)=>({l,i})).filter(({i})=>includedIdxs.has(String(i)));
@@ -11755,6 +12064,12 @@ async function startQuoteToOrderConversion(key,selectedIdxs=null){
   // partiallyConverted/convertedItemIndices tracking the old modal-based flow
   // used, so the quote's own `lines` array is never touched and the archive
   // can still show which items converted vs. were retained.
+  if(q.measures){
+    // Photos follow their line; those with no line go with the first order made from the quote.
+    const all=lines.map((l,i)=>({id:i,name:l.lbl||''})),inc=includedLines.map(({l,i})=>({id:i,name:l.lbl||'بند'}));
+    const m=msFromForm(msToForm(q.measures,all),inc,all,!q.convertedToOrder);
+    if(m)window._prefillMeasures={measures:m,via:{type:'standalone_quotes',key}};
+  }
   window._prefillFromQuoteConversion={quoteKey:key,includedIdxs:Array.from(includedIdxs).map(Number)};
   closeModal('order-modal');
   // buildAddForm() shows its own "N بند من عرض السعر" toast once the prefilled
@@ -12624,7 +12939,7 @@ async function confirmDeleteOrderItem(key,idx){
   showSaving('جاري الحذف...');
   try{
     const newItems=items.filter((_,i)=>i!==idx);
-    const upd={orderItems:newItems,lastItemUpdateAt:new Date().toISOString(),lastItemUpdateBy:cu.name};
+    const upd={...msItemsChanged(o,i=>i===idx?null:{i:i>idx?i-1:i,name:items[i].name}),orderItems:newItems,lastItemUpdateAt:new Date().toISOString(),lastItemUpdateBy:cu.name};
     const newOrderDept=computeOrderDeptFromItems(o,newItems);
     if(newOrderDept&&newOrderDept!==o.currentDept)upd.currentDept=newOrderDept;
     await fbPatch(`orders/${key}`,upd);
@@ -13914,6 +14229,7 @@ function buildOrderDetailsPage(){
     ${fromQuoteHtml}
     ${msLinkedHtml(key)}
     ${updateBannerHtml}
+    ${msOrderHtml(key)}
     <div class="od-split">
       <div class="od-left-col">
         ${renderParallelLineSections(o,key,canAct)}
@@ -14110,6 +14426,7 @@ async function submitNewOrderItem(key){
     // desyncing them from what the invoice table's own rows displayed.
     const newTotal=items.reduce((s,it)=>s+orderLineTotal(it),0);
     const upd={orderItems:items,lastItemUpdateAt:new Date().toISOString(),lastItemUpdateBy:cu.name,lastItemUpdateType:isEdit?'edit':'add'};
+    if(isEdit)Object.assign(upd,msItemsChanged(o,i=>({i,name:items[i].name})));
     if(o.paymentStatus){
       upd.totalAmount=newTotal;
       if(o.paymentStatus==='تم الدفع'){upd.paidAmount=newTotal;upd.remainingAmount=0;}
@@ -14773,6 +15090,7 @@ function buildAddForm(isUrgentQuick=false){
   // abandoned conversion never leaks onto an unrelated later order.
   window._pendingQuoteConversion=window._prefillFromQuoteConversion||null;
   window._prefillFromQuoteConversion=null;
+  const _prefillMs=window._prefillMeasures||null;window._prefillMeasures=null;window._orderMeasures=null;window._orderMeasuresVia=null;
   window._prefillClient='';window._prefillPhone='';window._prefillFiles=[];window._prefillItems=[];
   const mkOpts=arr=>arr.map(w=>`<option value="${esc(w.uname)}">${esc(w.name)}</option>`).join('');
   const cArr=Object.values(clients);
@@ -14871,6 +15189,7 @@ function buildAddForm(isUrgentQuick=false){
         <div class="card-header"><span class="card-title"><i class="ti ti-list-details"></i> بنود الطلب والخدمات</span><button class="btn btn-out btn-sm" type="button" onclick="addOrderLine()"><i class="ti ti-plus"></i> إضافة بند</button></div>
         <div style="padding:16px;">
           <div id="order-lines-wrap"><div style="text-align:center;color:var(--text-3);padding:20px;font-size:12px;"><i class="ti ti-list" style="font-size:28px;display:block;margin-bottom:8px;color:var(--border)"></i>اضغط "إضافة بند" لإضافة خدمات الطلب</div></div>
+          <div id="o-measures" style="margin-top:14px;"></div>
           <div style="font-size:11px;color:var(--text-3);margin-top:8px;">يُستخدم اسم أول بند كاسم الخدمة الرئيسي في السجلات</div>
         </div>
       </div>
@@ -14964,8 +15283,9 @@ function buildAddForm(isUrgentQuick=false){
         const line=window._orderLines[window._orderLines.length-1];
         Object.assign(line,{name:pi.name||'',details:pi.details||'',price:pi.price||'',priceExclVat:pi.priceExclVat||'',qty:pi.qty||1,files:pi.files||[]});
       });
+      if(_prefillMs){window._orderMeasuresVia=_prefillMs.via;window._orderMeasures=msToForm(_prefillMs.measures,window._orderLines);saveOrderDraft();}
       renderOrderLines();
-      toast(`✓ تم تجهيز ${_prefillIt.length} بند من عرض السعر — راجع الأسعار والمواصفات ثم أكمل باقي بيانات الطلب`);
+      toast(`✓ تم تجهيز ${_prefillIt.length} بند من ${window._pendingQuoteConversion?'عرض السعر':'المقاسات'} — راجع الأسعار والمواصفات ثم أكمل باقي بيانات الطلب`);
     }else{
       addOrderLine();
     }
@@ -15617,7 +15937,7 @@ function updateOrderLine(id,f,v){
   const l=(window._orderLines||[]).find(x=>x.id===id);if(l)l[f]=v;
   // Keep the "نوع البند" checkboxes inside every parallel track in sync live —
   // their labels/options are derived directly from the order's item list above.
-  if(f==='name'){renderProductionLines();renderPrimaryLineItems();}
+  if(f==='name'){renderProductionLines();renderPrimaryLineItems();msRenderFormSoon();}
 }
 // Dual price fields, same convention as the quotes module's own
 // q-line-notax/q-line-wtax pair: l.price stays the single canonical,
@@ -15789,6 +16109,7 @@ function orderLinesQtyClear(){
   return false;
 }
 function renderOrderLines(){
+  msRenderFormLater('of');
   const wrap=document.getElementById('order-lines-wrap');if(!wrap)return;
   if(!window._orderLines||!window._orderLines.length){
     wrap.innerHTML='<div style="text-align:center;color:var(--text-3);padding:20px;font-size:12px;"><i class="ti ti-list" style="font-size:28px;display:block;margin-bottom:8px;color:var(--border)"></i>لم يتم إضافة بنود — اضغط "إضافة بند"</div>';
@@ -15929,9 +16250,10 @@ async function submitOrder(isUrgentQuick=false){
   const payChannelsText=[paidNetwork?('شبكة: '+fmtMoney(paidNetwork)+' ر.س'):'',paidCash?('كاش: '+fmtMoney(paidCash)+' ر.س'):'',paidTransfer?('تحويل: '+fmtMoney(paidTransfer)+' ر.س'):''].filter(Boolean).join(' | ');
   if(!Object.values(clients).find(c2=>c2.name===c))await fbPush('clients',{name:c,phone:normalizeSaudiPhone(phone),date:today});
   const primaryLines=(window._orderLines||[]).filter(l=>!claimedItemIds.has(l.id));
+  const _msAll=(window._orderLines||[]).map(l=>({id:l.id,name:l.name})),_msFor=(ls,free)=>msFromForm(window._orderMeasures,ls.map(l=>({id:l.id,name:l.name})),_msAll,free);
   const primaryService=(primaryLines.find(l=>l.name.trim())||_lines[0]).name.trim()||s;
   const ord={
-    client:c,service:primaryService,orderItems:primaryLines.map(l=>({name:l.name,details:l.details,price:parseFloat(normalizeDigits(l.price))||0,priceExclVat:parseFloat(normalizeDigits(l.priceExclVat))||0,...orderLineQtyFields(l),files:l.files||[],template:l.template||'',specs:l.specs||{}})),date:today,createdAt:new Date().toISOString(),stageStartDate:new Date().toISOString(),
+    client:c,measures:_msFor(primaryLines,true),service:primaryService,orderItems:primaryLines.map(l=>({name:l.name,details:l.details,price:parseFloat(normalizeDigits(l.price))||0,priceExclVat:parseFloat(normalizeDigits(l.priceExclVat))||0,...orderLineQtyFields(l),files:l.files||[],template:l.template||'',specs:l.specs||{}})),date:today,createdAt:new Date().toISOString(),stageStartDate:new Date().toISOString(),
     priority:document.getElementById('fpr').value,phone:normalizeSaudiPhone(phone),
     paymentStatus:payStatus,paidAmount:paidAmt,
     paidNetwork,paidCash,paidTransfer,paymentMethod:payChannelsText,
@@ -15963,6 +16285,11 @@ async function submitOrder(isUrgentQuick=false){
     const newId='ORD-'+String(ordersArr().length).padStart(3,'0');
     await fbPatch(`orders/${res.name}`,{id:newId});await loadData();
     logOrderActivity(res.name,'ti-flag','تم إنشاء الطلب');
+    if(window._orderMeasures){
+      const m=window._orderMeasures,free=Object.fromEntries(Object.entries(m).filter(([k])=>!(measureOrders[k]&&orders[measureOrders[k].linkedOrderKey])));
+      await msLinkSaved(free,{linkedOrderKey:res.name,linkedOrderId:newId});
+      logOrderActivity(res.name,'ti-ruler-2',`📐 رُبطت المقاسات ${Object.values(m).map(x=>x.id).join('، ')} بالطلب`);
+    }
     {
       const _startAssignee={design:dU,external:extU,print:pU,workshop:wU}[startDept];
       pushNotification({type:'new_order',message:`طلب جديد ${esc(newId)} — ${esc(c)}`,orderKey:res.name,orderId:newId,client:c,targetUname:(_startAssignee&&_startAssignee!=='none')?_startAssignee:'all-admin'});
@@ -15984,7 +16311,7 @@ async function submitOrder(isUrgentQuick=false){
       const _lineDeptToVal={design:l.design,external:l.external,print:l.print,workshop:l.workshop};
       const lineDept=_lineWfOrder.find(k=>_lineDeptToVal[k]!=='none')||'design';
       const lineOrd={
-        client:c,service:(lineItems.length?lineItems.map(x=>x.name).join(' + '):s)+' — خط إنتاج موازٍ #'+(i+2),
+        client:c,service:(lineItems.length?lineItems.map(x=>x.name).join(' + '):s)+' — خط إنتاج موازٍ #'+(i+2),measures:_msFor(lineItems,false),
         orderItems:lineItems.map(x=>({name:x.name,details:x.details,price:parseFloat(normalizeDigits(x.price))||0,priceExclVat:parseFloat(normalizeDigits(x.priceExclVat))||0,...orderLineQtyFields(x),files:x.files||[],template:x.template||'',specs:x.specs||{}})),
         date:today,createdAt:new Date().toISOString(),stageStartDate:new Date().toISOString(),
         priority:document.getElementById('fpr').value,phone:normalizeSaudiPhone(phone),
@@ -16037,7 +16364,7 @@ async function submitOrder(isUrgentQuick=false){
       window._pendingQuoteConversion=null;
       await loadData();
     }
-    hideSaving();window.globalAttachedFiles=[];window._workshopDeptFileB64='';window._workshopDeptFileName='';window._prodLines=[];
+    hideSaving();window.globalAttachedFiles=[];window._workshopDeptFileB64='';window._workshopDeptFileName='';window._prodLines=[];window._orderMeasures=null;
     clearOrderDraft();
     toast('✓ تم إنشاء الطلب: '+newId+(_extraLines.length?` مع ${_extraLines.length} خط إنتاج موازٍ`:''));nav('wf');
   }catch(e){hideSaving();toast('❌ فشل الاتصال');}

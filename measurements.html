@@ -255,7 +255,7 @@ function paintLine(c,l,i,u){
 // Number, type and value drawn as separate pieces, so Arabic and digits never swap places.
 function paintLabel(c,l,i,u,W,H,taken,type){
   const fs=14*u,pad=6*u,h=24*u;c.font=`700 ${fs}px Cairo,Tahoma,Arial,sans-serif`;c.textBaseline='middle';c.textAlign='left';
-  const parts=[String(i+1),type,`${l.value} ${l.unit}`],ws=parts.map(p=>c.measureText(p).width),w=ws[0]+ws[1]+ws[2]+pad*6;
+  const parts=[l.label||String(i+1),type,`${l.value} ${l.unit}`],ws=parts.map(p=>c.measureText(p).width),w=ws[0]+ws[1]+ws[2]+pad*6;
   const mx=(l.x1+l.x2)/2,my=(l.y1+l.y2)/2,len=Math.hypot(l.x2-l.x1,l.y2-l.y1)||1,nx=-(l.y2-l.y1)/len,ny=(l.x2-l.x1)/len;
   const reach=Math.abs(nx)*w/2+Math.abs(ny)*h/2+7*u;let box=null;
   for(const d of[-1,1,-2,2,-3,3,0]){
@@ -377,6 +377,11 @@ async function drawnPhoto(p){
   const c=toCanvas(await decode(p.blob),CONFIG.maxSide),x=c.getContext('2d'),u=Math.max(c.width,c.height)/600,taken=[];
   p.lines.forEach((l,i)=>paintLine(x,l,i,u));p.lines.forEach((l,i)=>paintLabel(x,l,i,u,c.width,c.height,taken,T.ar[l.type])); // the office reads Arabic
   const size={w:c.width,h:c.height},blob=p.lines.length?await toJpg(c):null;free(c);return{...size,blob};
+}
+// Used by the ops page: the same drawing with the order's own numbers (1-1, 1-2 ...).
+async function annotate(blob,rows,labels){
+  if(document.fonts)await document.fonts.load('700 14px Cairo').catch(()=>{});
+  return(await drawnPhoto({blob,lines:rows.map((r,i)=>({...r,label:labels[i]}))})).blob;
 }
 async function sendPhoto(p,left){
   const r1=n=>Math.round(n*10)/10,d=await drawnPhoto(p);
