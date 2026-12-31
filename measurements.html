@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="robots" content="noindex, nofollow"/>
+<title>تحديد المقاسات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{--maroon:#4A0E17;--gold:#D4AF37;--bg:#F8F7F4;--border:#E7E9ED;--t1:#1A0F0A;--t2:#5C4A3A;--t3:#7d6b5c;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--t1);display:flex;flex-direction:column;}
+button,input,textarea{font-family:inherit;}
+button{cursor:pointer;}
+[hidden]{display:none!important;}
+.info{display:flex;gap:8px;padding:8px 12px;background:#fff;border-bottom:1px solid var(--border);}
+.info label{flex:1;min-width:0;font-size:11px;font-weight:700;color:var(--t3);}
+.info input{width:100%;border:0;background:none;font-size:14px;font-weight:800;color:var(--t1);outline:none;text-overflow:ellipsis;}
+.info input:not([readonly]){border-bottom:1px solid var(--border);}
+.langs{display:flex;gap:4px;align-items:center;}
+.langs button{border:1px solid var(--border);background:#fff;border-radius:8px;min-width:38px;height:38px;font-size:12px;font-weight:700;color:var(--t2);}
+.langs button.on{background:var(--maroon);color:#fff;border-color:var(--maroon);}
+/* start */
+#start{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:20px;max-width:460px;width:100%;margin:auto;text-align:center;}
+#start h1{font-size:20px;color:var(--maroon);}
+#start p{font-size:14px;color:var(--t2);margin-bottom:8px;}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border-radius:14px;border:0;font-size:16px;font-weight:800;background:var(--maroon);color:#fff;width:100%;cursor:pointer;}
+.big.alt{background:#fff;color:var(--maroon);border:1.5px solid var(--maroon);}
+.big:disabled{opacity:.55;}
+.big svg,.tool svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}
+/* editor */
+#editor{flex:1;min-height:0;display:flex;flex-direction:column;}
+#stage{position:relative;flex:1;min-height:0;background:#23181a;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+#hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:98%;background:rgba(0,0,0,.72);color:#fff;font-size:12px;font-weight:700;border-radius:20px;padding:5px 12px;text-align:center;pointer-events:none;}
+.tools{position:absolute;bottom:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;}
+.tools>div{display:flex;gap:8px;}
+.tool{pointer-events:auto;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.94);color:var(--maroon);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.3);}
+.tool:disabled{opacity:.4;}
+.panel{background:#fff;border-top:1px solid var(--border);padding:8px 12px max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;}
+#list{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;}
+#list::-webkit-scrollbar{display:none;}
+#list button{flex-shrink:0;display:flex;align-items:center;gap:6px;border:1.5px solid var(--border);background:#fff;border-radius:20px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--t1);min-height:38px;}
+#list i{width:12px;height:12px;border-radius:50%;}
+#notes{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:9px 12px;font-size:16px;height:44px;resize:none;}
+#msg{font-size:13.5px;font-weight:700;color:#B91C1C;text-align:center;}
+#msg.ok{color:#15803D;}
+/* value sheet: at the top, so the phone keyboard never covers it */
+#sheet{position:fixed;inset:0;z-index:5;background:rgba(20,8,10,.45);display:flex;align-items:flex-start;justify-content:center;padding:10px;overflow:auto;}
+.card{background:#fff;border-radius:16px;padding:14px;width:100%;max-width:460px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);}
+.card h2{font-size:15px;color:var(--maroon);}
+.val{display:flex;gap:8px;}
+#value{flex:1;min-width:0;height:54px;border:2px solid var(--maroon);border-radius:12px;font-size:24px;font-weight:800;text-align:center;direction:ltr;outline:none;}
+#value.bad{border-color:#DC2626;background:#FEF2F2;}
+.seg{display:flex;gap:6px;}
+.seg button{flex:1;min-height:44px;border:1.5px solid var(--border);border-radius:10px;background:#fff;font-size:14px;font-weight:700;color:var(--t2);padding:0 4px;}
+.seg button.on{background:var(--maroon);border-color:var(--maroon);color:#fff;}
+.val .seg{width:150px;}
+.acts{display:flex;gap:8px;}
+.acts .big{min-height:48px;font-size:15px;}
+.acts .del{background:#fff;color:#DC2626;border:1.5px solid #DC2626;}
+</style>
+</head>
+<body>
+<div class="info">
+  <label><span data-t="order"></span><input id="order" name="order" autocomplete="off" maxlength="60"/></label>
+  <label><span data-t="worker"></span><input id="worker" name="worker" autocomplete="off" maxlength="80"/></label>
+  <div class="langs"><button data-lang="ar">ع</button><button data-lang="ur">اردو</button><button data-lang="en">EN</button></div>
+</div>
+
+<div id="start">
+  <h1 data-t="title"></h1><p data-t="intro"></p>
+  <label class="big"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-t="camera"></span><input type="file" id="cam" accept="image/*" capture="environment"/></label>
+  <label class="big alt"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 5 5 3-3 5 5"/></svg><span data-t="gallery"></span><input type="file" id="gal" accept="image/*"/></label>
+  <div id="startMsg" role="alert" style="font-weight:700;font-size:13.5px;"></div>
+</div>
+
+<div id="editor" hidden>
+  <div id="stage"><canvas id="cv"></canvas><div id="hint"></div>
+    <div class="tools"><div>
+      <button class="tool" id="undo" data-a="undo"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 12" transform="translate(0 -3)"/></svg></button>
+      <button class="tool" id="retake" data-a="retake"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div><div>
+      <button class="tool" id="zin" data-a="zin"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="tool" id="zout" data-a="zout"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div></div>
+  </div>
+  <div class="panel">
+    <div id="list"></div>
+    <textarea id="notes" maxlength="2000"></textarea>
+    <div id="msg" role="alert" hidden></div>
+    <button class="big" id="send" hidden></button>
+  </div>
+</div>
+
+<div id="sheet" hidden><div class="card">
+  <h2 id="sheetTitle"></h2>
+  <div class="seg" id="types"></div>
+  <div class="val"><input id="value" inputmode="decimal" autocomplete="off" maxlength="12"/><div class="seg" id="units"></div></div>
+  <div class="acts"><button class="big" id="ok"></button><button class="big del" id="del"></button></div>
+</div></div>
+
+<script>
+// Photo measuring tool. Works alone, or opened by the ops page, which fills in
+// the order and worker and sets CONFIG.endpoint (the send button appears then).
+const CONFIG={
+  get endpoint(){return this._e||'';},
+  set endpoint(v){this._e=v;if(typeof refresh==='function')refresh();},
+  maxSide:2560,            // longest side of the stored photo, in pixels
+  maxBytes:10*1024*1024,
+  maxLines:50
+};
+const T={
+ ar:{order:'رقم الطلب',worker:'اسم العامل',title:'تصوير وتحديد المقاس',intro:'صوّر المكان، ثم اسحب بإصبعك خطاً على كل مقاس واكتب الرقم.',camera:'التقاط صورة',gallery:'اختيار صورة من الجوال',hint:'اسحب بإصبعك لرسم خط المقاس',hint2:'اضغط على الخط لتعديله، واضغط مطولاً على طرفه لتحريكه',notes:'ملاحظات (اختياري)',send:'إرسال',sending:'جاري الإرسال...',sent:'✓ تم الإرسال',fail:'لم يتم الإرسال. شغلك محفوظ هنا، حاول مرة أخرى.',need:'ارسم مقاساً واحداً على الأقل',newLine:'مقاس جديد',edit:'تعديل المقاس',save:'حفظ',del:'حذف',cancel:'إلغاء',width:'العرض',height:'الارتفاع',depth:'العمق',other:'أخرى',retake:'تغيير الصورة؟ ستُحذف المقاسات المرسومة.',opening:'جاري فتح الصورة...',badImg:'تعذر فتح الصورة، جرّب صورة أخرى',max:'وصلت الحد الأقصى للمقاسات',undo:'تراجع',photo:'تغيير الصورة',zin:'تكبير',zout:'تصغير',cm:'سم',mm:'مم',m:'متر'},
+ ur:{order:'آرڈر نمبر',worker:'کارکن کا نام',title:'تصویر لیں اور پیمائش لگائیں',intro:'جگہ کی تصویر لیں، پھر ہر پیمائش پر انگلی سے لکیر کھینچیں اور نمبر لکھیں۔',camera:'تصویر لیں',gallery:'موبائل سے تصویر چنیں',hint:'پیمائش کی لکیر کے لیے انگلی سے کھینچیں',hint2:'تبدیلی کے لیے لکیر دبائیں، ہلانے کے لیے سرے کو دبا کر رکھیں',notes:'نوٹس (اختیاری)',send:'بھیجیں',sending:'بھیجا جا رہا ہے...',sent:'✓ بھیج دیا گیا',fail:'نہیں بھیجا جا سکا۔ آپ کا کام یہیں محفوظ ہے، دوبارہ کوشش کریں۔',need:'کم از کم ایک پیمائش لگائیں',newLine:'نئی پیمائش',edit:'پیمائش تبدیل کریں',save:'محفوظ کریں',del:'حذف کریں',cancel:'منسوخ',width:'چوڑائی',height:'اونچائی',depth:'گہرائی',other:'دیگر',retake:'تصویر بدلیں؟ لگائی گئی پیمائشیں حذف ہو جائیں گی۔',opening:'تصویر کھل رہی ہے...',badImg:'تصویر نہیں کھل سکی، دوسری تصویر آزمائیں',max:'پیمائشوں کی حد پوری ہو گئی',undo:'واپس کریں',photo:'تصویر بدلیں',zin:'بڑا کریں',zout:'چھوٹا کریں',cm:'سم',mm:'مم',m:'میٹر'},
+ en:{order:'Order',worker:'Worker',title:'Take photo and measure',intro:'Take a photo, then drag a line over each measurement and type the number.',camera:'Take a photo',gallery:'Choose from phone',hint:'Drag to draw a measurement line',hint2:'Tap a line to edit it, hold its end to move it',notes:'Notes (optional)',send:'Send',sending:'Sending...',sent:'✓ Sent',fail:'Not sent. Your work is still here, please try again.',need:'Draw at least one measurement',newLine:'New measurement',edit:'Edit measurement',save:'Save',del:'Delete',cancel:'Cancel',width:'Width',height:'Height',depth:'Depth',other:'Other',retake:'Change the photo? The lines you drew will be deleted.',opening:'Opening the photo...',badImg:'The photo could not be opened, try another one',max:'You reached the maximum number of measurements',undo:'Undo',photo:'Change photo',zin:'Zoom in',zout:'Zoom out',cm:'cm',mm:'mm',m:'m'}
+};
+const TYPES=['width','height','depth','other'],UNITS=['cm','mm','m'],TO_CM={cm:1,mm:.1,m:100};
+const COLORS=['#E11D48','#2563EB','#059669','#D97706','#7C3AED','#0891B2','#DB2777','#65A30D'];
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+let lang=T[params.get('lang')]?params.get('lang'):'ar';
+let photo=null,lines=[],history=[],draft=null,editing=null,sending=false,sent=false;
+let lastUnit='cm',lastType='width';
+const view={s:1,x:0,y:0,fit:1};
+const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
+const t=k=>T[lang][k];
+
+// ---- words ----
+function setLang(l){
+  lang=l;document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));
+  $('notes').placeholder=t('notes');
+  for(const[id,k]of[['undo','undo'],['retake','photo'],['zin','zin'],['zout','zout']]){$(id).title=t(k);$(id).setAttribute('aria-label',t(k));}
+  refresh();
+}
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+
+function refresh(){
+  $('send').hidden=!CONFIG.endpoint;$('send').disabled=sending||sent;$('send').textContent=sending?t('sending'):sent?t('sent'):t('send');
+  $('undo').disabled=!history.length||sending;$('retake').disabled=sending;
+  $('hint').textContent=lines.length?t('hint2'):t('hint');
+  $('list').hidden=!lines.length;$('list').textContent='';
+  lines.forEach((l,i)=>{const b=document.createElement('button'),d=document.createElement('i'),s=document.createElement('span'),v=document.createElement('b');d.style.background=color(i);s.textContent=`${i+1}. ${t(l.type)}`;v.dir='ltr';v.textContent=`${l.value} ${l.unit}`;b.append(d,s,v);b.onclick=()=>openSheet(i);$('list').append(b);});
+  draw();
+}
+function say(m,ok){$('msg').hidden=!m;$('msg').textContent=m||'';$('msg').className=ok?'ok':'';}
+const color=i=>COLORS[i%COLORS.length];
+
+// ---- photo ----
+async function loadPhoto(file){
+  if(!file)return;
+  $('startMsg').style.color='';$('startMsg').textContent=t('opening');
+  const url=URL.createObjectURL(file);
+  try{
+    const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url;}); // the browser applies the camera's rotation
+    const f=Math.min(1,CONFIG.maxSide/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*f);c.height=Math.round(img.naturalHeight*f);
+    if(!c.width||!c.height)throw new Error('empty');
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    photo=c;lines=[];history=[];draft=null;sent=false;say('');
+    $('startMsg').textContent='';$('start').hidden=true;$('editor').hidden=false;fit();refresh();
+  }catch(e){$('startMsg').style.color='#B91C1C';$('startMsg').textContent=t('badImg');}
+  finally{URL.revokeObjectURL(url);}
+}
+for(const id of['cam','gal'])$(id).onchange=e=>{const f=e.target.files[0];e.target.value='';loadPhoto(f);};
+$('retake').onclick=()=>{if(lines.length&&!confirm(t('retake')))return;photo=null;lines=[];history=[];$('editor').hidden=true;$('start').hidden=false;};
+
+// ---- view ----
+function fit(keep){
+  const r=stage.getBoundingClientRect(),d=window.devicePixelRatio||1;
+  if(!photo||!r.width||!r.height)return;
+  // The area resizes when the list or the keyboard appears: stay zoomed in on the same spot.
+  const zoomed=keep&&view.s>view.fit*1.01,mx=(cv.width/d/2-view.x)/view.s,my=(cv.height/d/2-view.y)/view.s;
+  cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);
+  view.fit=Math.min(r.width/photo.width,r.height/photo.height);
+  if(zoomed){view.s=Math.max(view.s,view.fit);view.x=r.width/2-mx*view.s;view.y=r.height/2-my*view.s;clampView();draw();return;}
+  view.s=view.fit;
+  view.x=(r.width-photo.width*view.s)/2;view.y=(r.height-photo.height*view.s)/2;draw();
+}
+new ResizeObserver(()=>fit(true)).observe(stage);
+function zoom(k,cx,cy){
+  const s=Math.min(Math.max(view.s*k,view.fit),view.fit*10);k=s/view.s;
+  view.x=cx-(cx-view.x)*k;view.y=cy-(cy-view.y)*k;view.s=s;clampView();draw();
+}
+function clampView(){
+  const w=stage.clientWidth,h=stage.clientHeight,pw=photo.width*view.s,ph=photo.height*view.s;
+  view.x=pw<=w?(w-pw)/2:Math.min(0,Math.max(w-pw,view.x));view.y=ph<=h?(h-ph)/2:Math.min(0,Math.max(h-ph,view.y));
+}
+$('zin').onclick=()=>zoom(1.5,stage.clientWidth/2,stage.clientHeight/2);
+$('zout').onclick=()=>zoom(1/1.5,stage.clientWidth/2,stage.clientHeight/2);
+stage.addEventListener('wheel',e=>{if(!photo)return;e.preventDefault();const p=local(e);zoom(e.deltaY<0?1.15:1/1.15,p.x,p.y);},{passive:false});
+
+// ---- drawing: `u` is the size of one screen pixel in the target's units ----
+function paintLine(c,l,i,u){
+  const col=color(i),dx=l.x2-l.x1,dy=l.y2-l.y1,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,ax=dx/len,ay=dy/len,a=Math.min(11*u,len/3),k=9*u;
+  const path=()=>{c.beginPath();c.moveTo(l.x1,l.y1);c.lineTo(l.x2,l.y2);
+    for(const[x,y,d]of[[l.x1,l.y1,1],[l.x2,l.y2,-1]]){c.moveTo(x+nx*k,y+ny*k);c.lineTo(x-nx*k,y-ny*k);c.moveTo(x+d*ax*a+nx*a*.5,y+d*ay*a+ny*a*.5);c.lineTo(x,y);c.lineTo(x+d*ax*a-nx*a*.5,y+d*ay*a-ny*a*.5);}};
+  c.lineCap='round';c.lineJoin='round';path();c.strokeStyle='#fff';c.lineWidth=6*u;c.stroke();path();c.strokeStyle=col;c.lineWidth=3*u;c.stroke();
+}
+// Number, type and value drawn as separate pieces, so Arabic and digits never swap places.
+function paintLabel(c,l,i,u,W,H,taken,type){
+  const fs=14*u,pad=6*u,h=24*u;c.font=`700 ${fs}px Cairo,Tahoma,Arial,sans-serif`;c.textBaseline='middle';c.textAlign='left';
+  const parts=[String(i+1),type,`${l.value} ${l.unit}`],ws=parts.map(p=>c.measureText(p).width),w=ws[0]+ws[1]+ws[2]+pad*6;
+  const mx=(l.x1+l.x2)/2,my=(l.y1+l.y2)/2,len=Math.hypot(l.x2-l.x1,l.y2-l.y1)||1,nx=-(l.y2-l.y1)/len,ny=(l.x2-l.x1)/len;
+  const reach=Math.abs(nx)*w/2+Math.abs(ny)*h/2+7*u;let box=null;
+  for(const d of[-1,1,-2,2,-3,3,0]){
+    const x=Math.min(Math.max(mx+nx*reach*d-w/2,2*u),W-w-2*u),y=Math.min(Math.max(my+ny*reach*d-h/2,2*u),H-h-2*u),b={x,y,w,h};
+    box=box||b;if(!taken.some(o=>o.x<x+w&&x<o.x+o.w&&o.y<y+h&&y<o.y+o.h)){box=b;break;}
+  }
+  taken.push(box);const{x,y}=box,nw=ws[0]+pad*2;
+  c.fillStyle='#fff';c.fillRect(x-1.5*u,y-1.5*u,w+3*u,h+3*u);c.fillStyle=color(i);c.fillRect(x,y,nw,h);
+  c.fillStyle='#fff';c.direction='ltr';c.fillText(parts[0],x+pad,y+h/2+u);
+  c.fillStyle='#1A0F0A';c.fillText(parts[1],x+nw+pad,y+h/2+u);c.fillText(parts[2],x+nw+pad*3+ws[1],y+h/2+u);
+  return box;
+}
+let boxes=[];
+function draw(){
+  if(!photo||!cv.width)return;
+  const d=window.devicePixelRatio||1;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.setTransform(d*view.s,0,0,d*view.s,d*view.x,d*view.y);ctx.drawImage(photo,0,0);
+  const u=1/view.s;
+  lines.forEach((l,i)=>paintLine(ctx,l,i,u));if(draft)paintLine(ctx,draft,lines.length,u);
+  boxes=[];lines.forEach((l,i)=>paintLabel(ctx,l,i,u,photo.width,photo.height,boxes,t(l.type)));
+  $('hint').hidden=!!finger||lines.length>1; // out of the way once the worker has the idea
+  if(finger)loupe(d);
+}
+// Magnified view of the point under the finger, on the side away from it.
+function loupe(d){
+  const R=58,left=finger.x>stage.clientWidth/2,cx=left?R+12:stage.clientWidth-R-12,cy=R+12,p=toPhoto(finger),z=view.s*2.6;
+  ctx.setTransform(d,0,0,d,0,0);ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.clip();ctx.fillStyle='#23181a';ctx.fillRect(cx-R,cy-R,R*2,R*2);
+  ctx.translate(cx,cy);ctx.scale(z,z);ctx.translate(-p.x,-p.y);ctx.drawImage(photo,0,0);
+  lines.forEach((l,i)=>paintLine(ctx,l,i,1/z));if(draft)paintLine(ctx,draft,lines.length,1/z);ctx.restore();
+  ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.stroke();
+  ctx.lineWidth=1.5;ctx.strokeStyle='#D4AF37';ctx.beginPath();ctx.moveTo(cx-10,cy);ctx.lineTo(cx+10,cy);ctx.moveTo(cx,cy-10);ctx.lineTo(cx,cy+10);ctx.stroke();
+}
+
+// ---- touch: one finger draws, holding an end moves it, two fingers zoom ----
+const pts=new Map();let finger=null,drag=null,pinch=null,downAt=null;
+const local=e=>{const r=stage.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
+const toPhoto=p=>({x:Math.min(Math.max((p.x-view.x)/view.s,0),photo.width),y:Math.min(Math.max((p.y-view.y)/view.s,0),photo.height)});
+const snapshot=()=>JSON.stringify(lines);
+const remember=s=>{history.push(s);if(history.length>100)history.shift();sent=false;say('');};
+const endNear=p=>{let best=null,bd=24;lines.forEach((l,i)=>[1,2].forEach(n=>{const q=Math.hypot(l['x'+n]*view.s+view.x-p.x,l['y'+n]*view.s+view.y-p.y);if(q<bd){bd=q;best={i,n};}}));return best;};
+function lineNear(p){
+  const q=toPhoto(p);const b=boxes.findIndex(o=>q.x>=o.x&&q.x<=o.x+o.w&&q.y>=o.y&&q.y<=o.y+o.h);if(b>=0)return b;
+  let best=-1,bd=18/view.s;lines.forEach((l,i)=>{const dx=l.x2-l.x1,dy=l.y2-l.y1,k=Math.min(1,Math.max(0,((q.x-l.x1)*dx+(q.y-l.y1)*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(l.x1+k*dx-q.x,l.y1+k*dy-q.y);if(d<bd){bd=d;best=i;}});return best;
+}
+function cancelDrag(){if(drag&&drag.before)lines=JSON.parse(drag.before);drag=draft=finger=null;}
+stage.addEventListener('pointerdown',e=>{
+  if(!photo||sending||e.target.closest('.tool'))return;
+  e.preventDefault();if(document.activeElement)document.activeElement.blur();
+  try{stage.setPointerCapture(e.pointerId);}catch(x){}
+  const p=local(e);pts.set(e.pointerId,p);
+  if(pts.size===2){cancelDrag();const[a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2};draw();return;}
+  if(pts.size>2||pinch)return;
+  downAt=p;drag={};
+  // Two measurements often share a corner, so a quick drag always draws a new
+  // line; an existing end moves only after holding a finger on it.
+  const end=endNear(p),g=drag;
+  if(end)setTimeout(()=>{if(drag===g&&!g.moved&&!pinch){g.end=end;g.before=snapshot();finger=p;draw();}},350);
+});
+stage.addEventListener('pointermove',e=>{
+  if(!pts.has(e.pointerId))return;const p=local(e);pts.set(e.pointerId,p);
+  if(pinch&&pts.size>=2){const[a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y)||1,x=(a.x+b.x)/2,y=(a.y+b.y)/2;view.x+=x-pinch.x;view.y+=y-pinch.y;zoom(d/pinch.d,x,y);pinch={d,x,y};return;}
+  if(!drag||pinch)return;
+  if(!drag.moved&&Math.hypot(p.x-downAt.x,p.y-downAt.y)<8)return;
+  drag.moved=true;finger=p;const q=toPhoto(p);
+  if(drag.end){const l=lines[drag.end.i];l['x'+drag.end.n]=q.x;l['y'+drag.end.n]=q.y;}
+  else{const a=toPhoto(downAt);draft={x1:a.x,y1:a.y,x2:q.x,y2:q.y};}
+  draw();
+});
+function up(e){
+  if(!pts.delete(e.pointerId))return;
+  if(pinch){if(!pts.size)pinch=null;return;}
+  const g=drag;drag=finger=null;if(!g)return;
+  if(e.type==='pointercancel'){if(g.before)lines=JSON.parse(g.before);draft=null;draw();return;}
+  if(!g.moved){if(g.end){draw();return;}const i=lineNear(downAt);if(i>=0)openSheet(i);else draw();return;}
+  if(g.end){remember(g.before);refresh();return;}
+  if(!draft||Math.hypot(draft.x2-draft.x1,draft.y2-draft.y1)*view.s<15){draft=null;draw();return;}
+  if(lines.length>=CONFIG.maxLines){draft=null;draw();say(t('max'));return;}
+  draw();openSheet(-1);
+}
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+stage.addEventListener('contextmenu',e=>e.preventDefault());
+$('undo').onclick=()=>{if(history.length){lines=JSON.parse(history.pop());refresh();}};
+
+// ---- value sheet ----
+let pick={};
+function seg(id,items,key){$(id).textContent='';for(const k of items){const b=document.createElement('button');b.textContent=t(k);b.className=pick[key]===k?'on':'';b.onclick=()=>{pick[key]=k;seg(id,items,key);};$(id).append(b);}}
+function openSheet(i){
+  if(sending)return;editing=i;const l=lines[i];
+  // A mostly vertical line is most likely a height.
+  const guess=draft?(Math.abs(draft.y2-draft.y1)>Math.abs(draft.x2-draft.x1)*1.5?'height':'width'):lastType;
+  pick={type:l?l.type:guess,unit:l?l.unit:lastUnit};
+  $('sheetTitle').textContent=(l?t('edit'):t('newLine'))+' '+((l?i:lines.length)+1);
+  $('ok').textContent=t('save');$('del').textContent=l?t('del'):t('cancel');
+  $('value').value=l?l.value:'';$('value').className='';seg('types',TYPES,'type');seg('units',UNITS,'unit');
+  $('sheet').hidden=false;$('value').focus();
+}
+function closeSheet(){$('sheet').hidden=true;$('value').blur();draft=null;editing=null;refresh();}
+function readNumber(s){
+  s=s.trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٫،,]/g,'.');
+  if(!/^(\d+\.?\d*|\.\d+)$/.test(s))return null;const n=Number(s);return n>0&&n<=1e6?n:null;
+}
+$('ok').onclick=()=>{
+  if(editing===null)return;
+  const v=readNumber($('value').value);if(v===null){$('value').className='bad';$('value').focus();return;}
+  remember(snapshot());lastUnit=pick.unit;lastType=pick.type;
+  if(editing>=0)Object.assign(lines[editing],{value:v,...pick});else lines.push({...draft,value:v,...pick});
+  closeSheet();
+};
+$('del').onclick=()=>{if(editing>=0){remember(snapshot());lines.splice(editing,1);}closeSheet();};
+$('value').oninput=()=>{$('value').className='';};
+$('value').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('ok').click();}};
+
+// ---- send ----
+async function toJpg(canvas){
+  for(let q=.9;q>.3;q-=.15){const b=await new Promise(r=>canvas.toBlob(r,'image/jpeg',q));if(b&&b.size<=CONFIG.maxBytes)return b;}
+  throw new Error('image');
+}
+function drawnPhoto(){
+  const c=document.createElement('canvas');c.width=photo.width;c.height=photo.height;const x=c.getContext('2d');x.drawImage(photo,0,0);
+  const u=Math.max(photo.width,photo.height)/600,taken=[];
+  lines.forEach((l,i)=>paintLine(x,l,i,u));lines.forEach((l,i)=>paintLabel(x,l,i,u,c.width,c.height,taken,T.ar[l.type])); // the office reads Arabic
+  return c;
+}
+async function send(){
+  if(sending||sent||!CONFIG.endpoint)return;
+  if(!lines.length){say(t('need'));return;}
+  sending=true;say('');refresh();
+  try{
+    const r1=n=>Math.round(n*10)/10;
+    const data={order:$('order').value,worker:$('worker').value,notes:$('notes').value.trim(),created_at:new Date().toISOString(),image_width:photo.width,image_height:photo.height,
+      measurements:lines.map((l,i)=>({no:i+1,type:l.type,value:l.value,unit:l.unit,value_cm:Math.round(l.value*TO_CM[l.unit]*1e4)/1e4,x1:r1(l.x1),y1:r1(l.y1),x2:r1(l.x2),y2:r1(l.y2)}))};
+    const form=new FormData();form.append('data',JSON.stringify(data));
+    form.append('image',await toJpg(drawnPhoto()),'measured.jpg');form.append('original',await toJpg(photo),'original.jpg');
+    const r=await fetch(CONFIG.endpoint,{method:'POST',body:form});const j=await r.json().catch(()=>null);
+    if(!r.ok){say((j&&(j.message||j.error))||t('fail'));return;}
+    sent=true;say(t('sent'),true);
+  }catch(e){say(t('fail'));}
+  finally{sending=false;refresh();}
+}
+$('send').onclick=send;
+if(params.get('order'))$('order').value=params.get('order');
+setLang(lang);
+if(document.fonts)document.fonts.load('700 14px Cairo').then(()=>draw(),()=>{});
+</script>
+</body>
+</html>

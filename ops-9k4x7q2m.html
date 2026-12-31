@@ -1887,6 +1887,54 @@ input:focus,select:focus,textarea:focus{box-shadow:inset 0 1px 3px rgba(74,14,23
 .gov-cal-red{background:#DC2626;}
 .gov-cal-orange{background:#F59E0B;}
 .gov-cal-green{background:#10B981;}
+/* ===== طلب أخذ مقاس ===== */
+.ms-tag{display:inline-flex;align-items:center;gap:4px;background:#0F766E;color:#fff;border-radius:20px;padding:3px 10px;font-size:10.5px;font-weight:800;white-space:nowrap;}
+.ms-st{display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:4px 11px;font-size:11px;font-weight:800;white-space:nowrap;}
+.ms-st.new{background:#E0F2FE;color:#075985;}.ms-st.in_progress{background:#FEF3C7;color:#92400E;}.ms-st.sent{background:#EDE9FE;color:#5B21B6;}.ms-st.approved{background:#DCFCE7;color:#166534;}.ms-st.returned{background:#FEE2E2;color:#991B1B;}
+.ms-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.ms-form .w{grid-column:1/-1;}
+#ms-list table{min-width:820px;}
+#page-measurements .search-bar{max-width:none;}
+#measure-modal .modal-box{max-width:760px;}
+.ms-item-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+.ms-item-row input{flex:1;min-width:0;}
+.ms-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.ms-head h2{font-size:19px;font-weight:800;color:var(--maroon);display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;}
+.ms-langs{display:flex;gap:4px;}
+.ms-langs button{border:1.5px solid var(--border);background:var(--surface);border-radius:8px;padding:8px 12px;font:700 12px inherit;font-family:inherit;cursor:pointer;color:var(--text-2);}
+.ms-langs button.on{background:var(--maroon);border-color:var(--maroon);color:#fff;}
+.ms-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:14px 16px;}
+.ms-facts .w2{grid-column:span 2;}.ms-facts .w4{grid-column:1/-1;}
+.ms-facts small{display:block;font-size:11px;font-weight:700;color:var(--text-3);margin-bottom:3px;}
+.ms-facts b{font-size:14px;overflow-wrap:anywhere;white-space:pre-wrap;}
+.ms-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 14px;}
+.ms-acts a,.ms-big{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;font-size:14px;font-weight:800;text-decoration:none;color:#fff;border:none;cursor:pointer;font-family:inherit;width:100%;}
+.ms-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:14px;}
+.ms-items.full{grid-template-columns:1fr;}
+.ms-item{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:14px;}
+.ms-item.ok{border-color:#86EFAC;}.ms-item.redo{border-color:#FCA5A5;}
+.ms-item-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-size:15px;font-weight:800;}
+.ms-sub{border-top:1px solid var(--border-soft);padding-top:12px;margin-top:12px;}
+.ms-sub.old{opacity:.75;}
+.ms-sub-meta{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:11.5px;color:var(--text-3);font-weight:700;margin-bottom:8px;}
+.ms-sub-grid{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:12px;align-items:start;}
+.ms-img{border:1px solid var(--border);border-radius:10px;background:var(--surface-2);overflow:hidden;min-height:120px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text-3);cursor:pointer;}
+.ms-img img{width:100%;max-height:300px;object-fit:contain;display:block;}
+.ms-cap{font-size:11px;font-weight:800;color:var(--text-2);margin-bottom:4px;}
+.ms-thumbs{display:flex;gap:8px;flex-wrap:wrap;}
+.ms-thumbs .ms-img{width:92px;height:92px;min-height:0;}.ms-thumbs .ms-img img{height:92px;object-fit:cover;}
+.ms-reason{background:#FEF2F2;border:1.5px solid #FCA5A5;color:#991B1B;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:13.5px;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere;}
+.ms-table{width:100%;font-size:12px;}.ms-table td,.ms-table th{padding:6px 8px;text-align:center;}
+.main:has(#page-measureview.active){overflow-x:clip;overflow-y:visible;}
+.ms-end{position:sticky;bottom:44px;z-index:40;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px;box-shadow:0 -6px 18px rgba(0,0,0,.08);display:flex;gap:10px;align-items:center;}
+.ms-tool{position:fixed;inset:0;z-index:99990;background:#fff;display:flex;flex-direction:column;}
+.ms-tool-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:var(--maroon);color:#fff;font-size:13.5px;font-weight:800;}
+.ms-tool iframe{flex:1;width:100%;border:0;}
+@media(max-width:900px){.ms-sub-grid{grid-template-columns:1fr 1fr;}.ms-sub-grid>.t{grid-column:1/-1;}}
+@media(max-width:768px){
+  .ms-form{grid-template-columns:1fr;}.ms-facts{grid-template-columns:1fr 1fr;}.ms-items{grid-template-columns:1fr;}
+  body:has(#page-measureview.active) .floating-teamchat{display:none;}
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -2069,6 +2117,8 @@ input:focus,select:focus,textarea:focus{box-shadow:inset 0 1px 3px rgba(74,14,23
         <div class="page" id="page-orderdetails"><div id="orderdetails-content"></div></div>
         <div class="page" id="page-orderpresets"><div id="orderpresets-content"></div></div>
         <div class="page" id="page-instanttasks"><div id="instanttasks-content"></div></div>
+        <div class="page" id="page-measurements"><div id="measurements-content"></div></div>
+        <div class="page" id="page-measureview"><div id="measureview-content"></div></div>
       </div>
     </div>
   </div>
@@ -2206,6 +2256,12 @@ input:focus,select:focus,textarea:focus{box-shadow:inset 0 1px 3px rgba(74,14,23
   <div class="modal-box" dir="rtl">
     <div class="modal-header"><span class="modal-title" id="qt-modal-title">مهمة سريعة</span><button class="btn-close" onclick="closeModal('quick-task-modal')">×</button></div>
     <div id="qt-modal-body"></div>
+  </div>
+</div>
+<div class="modal-overlay" id="measure-modal">
+  <div class="modal-box" dir="rtl">
+    <div class="modal-header"><span class="modal-title" id="measure-modal-title"></span><button class="btn-close" onclick="closeModal('measure-modal')">×</button></div>
+    <div id="measure-modal-body"></div>
   </div>
 </div>
 <div class="modal-overlay" id="workshop-feedback-modal">
@@ -2875,6 +2931,9 @@ async function enterApp(u){
       // dashboard instead of showing "تعذر العثور على هذا الطلب" cold.
       const savedKey=localStorage.getItem('rawaee_last_orderkey_'+u);
       if(savedKey&&orders[savedKey]){window._orderDetailsKey=savedKey;_restorePage='orderdetails';}
+    }else if(_saved==='measureview'){
+      const mk=localStorage.getItem('rawaee_last_measure_'+u);
+      if(mk){window._measureKey=mk;_restorePage='measureview';}
     }else if(_saved==='itemwork'){
       try{
         const savedIw=JSON.parse(localStorage.getItem('rawaee_last_itemwork_'+u)||'null');
@@ -2984,6 +3043,7 @@ const _trackingQueue=new Set();let _trackingTimer=null;
 function _afterWrite(path,patch){
   const touched=p=>{
     const m=/^(orders|requests)\/([^/]+)/.exec(p||'');if(!m)return;
+    if(m[1]==='orders'&&measureOrders[m[2]])return; // not a sale: no public tracking, no sheet row
     if(m[1]==='orders'){_queueTrackingSync(m[2]);queueSheetSync('order',m[2]);}
     else queueSheetSync('financial',m[2]);
   };
@@ -3133,15 +3193,17 @@ function _startLiveSync(){
     const ref=db.ref('orders');
     let ready=false;
     const changed=()=>{if(ready)_liveChanged('orders');};
-    ref.on('child_added',s=>{orders[s.key]=s.val();changed();},err=>{console.warn('orders sync failed',err);_ordersLoadFailed=true;});
-    ref.on('child_changed',s=>{orders[s.key]=s.val();changed();});
-    ref.on('child_removed',s=>{delete orders[s.key];changed();});
+    // Measurement requests are kept apart from sales orders (see MEASUREMENT REQUESTS).
+    const put=s=>{const v=s.val();(v&&v.orderKind==='measurement'?measureOrders:orders)[s.key]=v;changed();};
+    ref.on('child_added',put,err=>{console.warn('orders sync failed',err);_ordersLoadFailed=true;});
+    ref.on('child_changed',put);
+    ref.on('child_removed',s=>{delete orders[s.key];delete measureOrders[s.key];changed();});
     // Resolves after every initial child_added has fired; also drops any
     // stale entries the cold-start cache painted that no longer exist.
     ref.once('value').then(s=>{
       const live=s.val()||{};
       Object.keys(orders).forEach(k=>{if(!(k in live))delete orders[k];});
-      ready=true;res();
+      ready=true;window._msLoaded=true;res();
     },err=>{console.warn('orders initial load failed',err);_ordersLoadFailed=true;ready=true;res();});
   }));
   for(const[path,assign,opt]of _LIVE_TREES){
@@ -3185,6 +3247,7 @@ function _postProcessData(){
   if(!cu)return; // badges/alerts are per-user; enterApp() runs this once cu exists
   try{
     updateNotifBell();updateRequestsBadgeSidebar();updateTeamChatBadge();updatePrepBadgeSidebar();updateWfBadgeSidebar();updateInstantTasksBadgeSidebar();
+    msLiveRefresh();
     checkForNewEventNotifsAndAlert();
     checkNewAssignments();
     checkNewEventNotifs();
@@ -3228,10 +3291,10 @@ function playNotifSound(){
 }
 function _myAssignKeys(){
   if(!cu)return[];
-  return Object.entries(orders).filter(([,o])=>
+  return msMine().map(o=>o._key).concat(Object.entries(orders).filter(([,o])=>
     o.designTo===cu._uname||o.printTo===cu._uname||o.workshopTo===cu._uname||o.externalTo===cu._uname||
     (o.isQuickTask&&(o.assignedTo===cu._uname||o.assignedTo==='all'))
-  ).map(([k])=>k);
+  ).map(([k])=>k));
 }
 function checkNewAssignments(){
   if(!cu)return;
@@ -3334,6 +3397,11 @@ function getNotifications(){
       else if(hoursLeft<0)notifs.push({type:'overdue',msg:`تجاوز موعد التسليم: ${o.id||o._key} — ${esc(o.client)}`,key:o._key,color:'#DC2626'});
     }
   });
+  (msIsAdmin()?msList().filter(o=>msOpen(msStatus(o._key))):msMine()).forEach(o=>{
+    const h=Math.round((new Date(o.deadline)-now)/3600000);
+    if(h<0)notifs.push({type:'overdue',msg:`فات موعد أخذ المقاس: ${esc(o.id)} — ${esc(o.client)}`,key:o._key,color:'#DC2626'});
+    else if(h<=24)notifs.push({type:'deadline',msg:`موعد أخذ مقاس قريب (${h} ساعة): ${esc(o.id)} — ${esc(o.client)}`,key:o._key,color:'#F59E0B'});
+  });
   return notifs;
 }
 // ── Event notification log (new orders, transfers, uploads, comments,
@@ -3356,6 +3424,7 @@ const NOTIF_TYPE_META={
   client_rejected:{label:'رفض العميل',icon:'ti-thumb-down',color:'#DC2626'},
   client_feedback:{label:'طلب تعديل من العميل',icon:'ti-refresh',color:'#EA580C'},
   message:{label:'رسالة جديدة',icon:'ti-message',color:'#7C3AED'},
+  measure:{label:'أخذ مقاس',icon:'ti-ruler-2',color:'#0F766E'},
   urgent_activity:{label:'نشاط على طلب عاجل',icon:'ti-bolt',color:'#DC2626'},
 };
 async function pushNotification(n){
@@ -3499,6 +3568,7 @@ document.addEventListener('click',function(e){
 const HEADER_SEARCH_MAX_RESULTS=8;
 function headerSearchMatches(q){
   if(!q||!orders)return[];
+  const ms=!msIsAdmin()?[]:msList().filter(o=>`${o.client} ${o.id}`.toLowerCase().includes(q)).map(o=>({...o,stageIcon:'ti-ruler-2',stageColor:'#0F766E',stageLabel:MS_TEXT.ar[msStatus(o._key)]}));
   return Object.entries(orders).map(([k,v])=>({...v,_key:k})).filter(o=>{
     const client=(o.client||'').toLowerCase();
     const idStr=(o.id||o._key||'').toLowerCase();
@@ -3507,7 +3577,7 @@ function headerSearchMatches(q){
   }).sort((a,b)=>new Date(b.date||0)-new Date(a.date||0)).map(o=>{
     const meta=WF_DEPT_META[o.currentDept]||{label:o.currentDept||'—',color:'#475569',icon:'ti-circle'};
     return{...o,stageIcon:meta.icon,stageColor:meta.color,stageLabel:meta.label};
-  });
+  }).concat(ms);
 }
 function onHeaderSearchInput(val){
   const wrap=document.getElementById('header-search-results');if(!wrap)return;
@@ -4731,6 +4801,7 @@ function buildSidebar(){
     h+=navGroup('العمليات',[
       ni('add','ti-plus','تسجيل طلب'),
       ni('maintreq','ti-tool','طلب صيانة'),
+      ni('measurements','ti-ruler-2','المقاسات','','measure-badge'),
       ni('quote','ti-receipt-2','عرض سعر رسمي'),
       ni('wf','ti-grid-dots','سير العمل','','wf-badge'),
       ni('prep','ti-list-check','مرحلة التجهيز','','prep-badge'),
@@ -4814,10 +4885,10 @@ async function nav(p,skipHistory=false){
   // of silently snapping to (0,0) like a fresh page load.
   window._scrollMemory=window._scrollMemory||{};
   const _leavingPage=_curPage;
-  if(_curPage&&(p==='orderdetails'||p==='itemwork')){
+  if(_curPage&&(p==='orderdetails'||p==='itemwork'||p==='measureview')){
     window._scrollMemory[_curPage]=window.scrollY||document.documentElement.scrollTop;
   }
-  const _restoreScrollTo=(_leavingPage==='orderdetails'||_leavingPage==='itemwork')?window._scrollMemory[p]:null;
+  const _restoreScrollTo=(_leavingPage==='orderdetails'||_leavingPage==='itemwork'||_leavingPage==='measureview')?window._scrollMemory[p]:null;
   if(_restoreScrollTo!=null)delete window._scrollMemory[p];
   const _applyScrollRestore=()=>{
     if(_restoreScrollTo==null)return;
@@ -4836,6 +4907,7 @@ async function nav(p,skipHistory=false){
       // to actually render and the restore silently fell back to the
       // dashboard instead of the order the person was just looking at.
       if(p==='orderdetails')localStorage.setItem('rawaee_last_orderkey_'+cu._uname,window._orderDetailsKey||'');
+      else if(p==='measureview')localStorage.setItem('rawaee_last_measure_'+cu._uname,window._measureKey||'');
       else if(p==='itemwork')localStorage.setItem('rawaee_last_itemwork_'+cu._uname,JSON.stringify({key:window._itemworkKey||'',idx:window._itemworkIdx}));
     }catch(e){}
   }
@@ -4861,6 +4933,7 @@ async function nav(p,skipHistory=false){
       // opened most recently.
       const st={page:p};
       if(p==='orderdetails')st.orderKey=window._orderDetailsKey;
+      else if(p==='measureview')st.measureKey=window._measureKey;
       else if(p==='itemwork'){st.itemworkKey=window._itemworkKey;st.itemworkIdx=window._itemworkIdx;}
       if(_isFirstNav||skipHistory)history.replaceState(st,'',url);
       else history.pushState(st,'',url);
@@ -4905,9 +4978,11 @@ async function nav(p,skipHistory=false){
 function navBack(){history.back();}
 window.addEventListener('popstate',e=>{
   if(!cu)return;
+  if(document.getElementById('ms-tool')){history.pushState({page:'measureview',measureKey:window._measureKey},'','#measureview');closeMeasureTool(true);return;}
   const pg=e.state&&e.state.page;
   if(!pg||!document.getElementById('page-'+pg))return;
   if(pg==='orderdetails'&&e.state.orderKey)window._orderDetailsKey=e.state.orderKey;
+  else if(pg==='measureview'&&e.state.measureKey)window._measureKey=e.state.measureKey;
   else if(pg==='itemwork'&&e.state.itemworkKey){window._itemworkKey=e.state.itemworkKey;window._itemworkIdx=e.state.itemworkIdx;}
   window._navFromPop=true;
   try{nav(pg,true);}finally{window._navFromPop=false;}
@@ -6565,7 +6640,7 @@ function openQuickTaskPicker(){
   document.getElementById('qt-modal-body').innerHTML=`
     <div style="font-size:12px;color:var(--text-2);margin-bottom:12px;">اختر نوع المهمة — تُحفظ كمهمة فورية مستقلة بشكل افتراضي، ولا تتحول إلى أمر عمل رسمي إلا إذا اخترت ذلك صراحةً في الخطوة التالية:</div>
     <div style="display:flex;flex-direction:column;gap:10px;">
-      <button class="btn btn-orange" style="justify-content:center;" onclick="openQuickTask('measure')"><i class="ti ti-ruler"></i> قياسات ومعاينة ميدانية</button>
+      <button class="btn btn-orange" style="justify-content:center;" onclick="${msIsAdmin()?'openMeasureForm()':"openQuickTask('measure')"}"><i class="ti ti-ruler"></i> قياسات ومعاينة ميدانية</button>
       <button class="btn btn-purple" style="justify-content:center;" onclick="openQuickTask('proof')"><i class="ti ti-brush"></i> تصميم مستعجل (بروفة عاجلة)</button>
       <button class="btn" style="justify-content:center;background:linear-gradient(135deg,#0EA5E9,#0284C7);color:#fff;" onclick="openQuickTask('test')"><i class="ti ti-flask"></i> عينة تجريبية / تست</button>
     </div>`;
@@ -7859,8 +7934,9 @@ function renderProductionQueueBody(deptForType){
   if(cu.type!=='admin')myAssignedItems().forEach(({o})=>{byKey[o._key]=o;});
   const arr=Object.values(byKey);
   const el=document.getElementById('production-body');if(!el)return;
-  if(!arr.length){el.innerHTML='<div class="card" style="text-align:center;padding:40px;color:var(--text-3);"><i class="ti ti-inbox" style="font-size:30px;display:block;margin-bottom:8px;"></i>لا توجد طلبات في قائمة الإنتاج حالياً</div>';return;}
-  el.innerHTML=`<div class="card"><div class="tbl-wrap"><table class="wf-dense-table">
+  const msHtml=deptForType==='workshop'?msQueueHtml():'';
+  if(!arr.length){el.innerHTML=msHtml||'<div class="card" style="text-align:center;padding:40px;color:var(--text-3);"><i class="ti ti-inbox" style="font-size:30px;display:block;margin-bottom:8px;"></i>لا توجد طلبات في قائمة الإنتاج حالياً</div>';return;}
+  el.innerHTML=msHtml+`<div class="card"><div class="tbl-wrap"><table class="wf-dense-table">
     <thead><tr><th style="width:120px">رقم الطلب</th><th>العميل والخدمة</th><th style="width:135px">موعد التسليم</th><th style="width:105px">إجراءات</th></tr></thead>
     <tbody>${arr.map(o=>{
       const countdown=deliveryCountdownText(o);
@@ -9143,18 +9219,20 @@ function buildMyWork(){
   // legacy order without a per-item breakdown — don't fit the item-workspace
   // model above, so they keep the original whole-order card treatment.
   const simpleOrders=allMyOrders.filter(o=>(!o.orderItems||!o.orderItems.length)&&!isParallelLineParent(o));
-  const itemCards=buildMyWorkItemCards();
   const wfFilter=isWorkshop?(window._myWorkFilter||'all'):'all';
-  const myOrders=wfFilter==='all'?simpleOrders:wfFilter==='maintenance'?simpleOrders.filter(o=>o.orderKind==='maintenance'):simpleOrders.filter(o=>o.orderKind!=='maintenance');
+  const itemCards=wfFilter==='measure'?[]:buildMyWorkItemCards();
+  const measures=msMine();
+  const myOrders=wfFilter==='measure'?[]:wfFilter==='all'?simpleOrders:wfFilter==='maintenance'?simpleOrders.filter(o=>o.orderKind==='maintenance'):simpleOrders.filter(o=>o.orderKind!=='maintenance');
   // Workshop gets a quick filter bar to instantly separate regular production jobs
   // from maintenance/repair requests in their daily working queue.
   const filterBar=isWorkshop?(()=>{
     const regCount=simpleOrders.filter(o=>o.orderKind!=='maintenance').length;
     const mntCount=simpleOrders.filter(o=>o.orderKind==='maintenance').length;
     return`<div class="tab-bar" style="margin-bottom:14px;">
-      <button class="tab-btn ${wfFilter==='all'?'active':''}" onclick="setMyWorkFilter('all')"><i class="ti ti-list"></i> كل الطلبات (${simpleOrders.length})</button>
+      <button class="tab-btn ${wfFilter==='all'?'active':''}" onclick="setMyWorkFilter('all')"><i class="ti ti-list"></i> كل الطلبات (${simpleOrders.length+measures.length})</button>
       <button class="tab-btn ${wfFilter==='regular'?'active':''}" onclick="setMyWorkFilter('regular')"><i class="ti ti-building-factory-2"></i> الطلبات العادية (${regCount})</button>
       <button class="tab-btn ${wfFilter==='maintenance'?'active':''}" onclick="setMyWorkFilter('maintenance')"><i class="ti ti-tool"></i> طلبات الصيانة (${mntCount})</button>
+      <button class="tab-btn ${wfFilter==='measure'?'active':''}" onclick="setMyWorkFilter('measure')"><i class="ti ti-ruler-2"></i> أخذ مقاس (${measures.length})</button>
     </div>`;
   })():'';
   const simpleCards=myOrders.map(o=>{
@@ -9179,7 +9257,7 @@ function buildMyWork(){
   });
   // Item-cards and whole-order "simple task" cards are merged into one unified
   // grid/section (not two separate blocks) per the employee dashboard request.
-  const allCards=[...itemCards,...simpleCards];
+  const allCards=[...(wfFilter==='all'||wfFilter==='measure'?measures.map(msCardHtml):[]),...itemCards,...simpleCards];
   const cards=allCards.length?`<div class="wf-grid">${allCards.join('')}</div>`:'<div style="color:var(--text-3);padding:30px;text-align:center;"><i class="ti ti-check-circle" style="font-size:36px;display:block;margin-bottom:10px;color:#10B981;"></i>لا توجد أعمال موكلة إليك حالياً</div>';
   // Strict automatic department isolation: "أعمالي" shows ONLY orders
   // actively assigned to this specific person in their current stage
@@ -9771,6 +9849,7 @@ function updateWfBadgeSidebar(){
     try{
       const seen=new Set();
       myAssignedItems().forEach(({o})=>{if(!seen.has(o._key)&&hasOrderUpdate(o)){seen.add(o._key);n++;}});
+      n+=msMine().filter(o=>msStatus(o._key)!=='in_progress').length;
     }catch(e){}
     if(n>0){deptBadge.style.display='inline-block';deptBadge.textContent=n;}
     else{deptBadge.style.display='none';}
@@ -10162,6 +10241,386 @@ document.addEventListener('keydown',e=>{
     document.querySelector(`.q-line-lbl[data-line="${id}"]`)?.focus();
   }
 });
+// ============================================================
+// طلب أخذ مقاس — MEASUREMENT REQUESTS
+// A request is a normal record in `orders` (orderKind:'measurement'), so the
+// workshop gets it through the same feed. The live listener keeps these apart
+// in `measureOrders`: they carry no money and no production stages, so they
+// must not reach order numbering, statistics, the Google sheet or tracking.
+// What needs protecting (status, items, submissions, approval) lives in
+// measurements/{same key}, where database.rules.json enforces the workflow.
+// ============================================================
+const MS_API=window._isLocalDev?'http://127.0.0.1:5070/api/measurements':'https://rawaee-drive-proxy.vercel.app/api/measurements';
+const MS_TOOL_PAGE='measurements.html';
+const MS_MAX_ITEMS=20,MS_MAX_IMAGE=10*1024*1024;
+const MS_STATUSES=['new','in_progress','sent','approved','returned'];
+const MS_TEXT={
+  ar:{tag:'أخذ مقاس',new:'جديد',in_progress:'قيد التنفيذ',sent:'تم الإرسال',approved:'معتمد',returned:'مطلوب إعادة',client:'العميل',linked:'الطلب المرتبط',phone:'الجوال',place:'الموقع',when:'الموعد',notes:'ملاحظات',photos:'صور مرفقة',items:'المطلوب قياسه',call:'اتصال بالعميل',map:'فتح الموقع في الخرائط',shoot:'تصوير وتحديد المقاس',more:'إضافة صورة أخرى',count:'صور مرسلة',need:'لم تُرسل صورة بعد',redo:'مطلوب إعادة التصوير',finish:'إنهاء الطلب',finishHint:'أرسل صورة واحدة على الأقل لكل بند لإنهاء الطلب',confirm:'إنهاء الطلب وإرساله للإدارة؟ لن تستطيع إضافة صور بعد ذلك.',finished:'✓ تم إرسال الطلب للإدارة',reason:'سبب الإعادة',saved:'✓ تم حفظ المقاسات',close:'إغلاق',closeAsk:'إغلاق الأداة؟ المقاسات التي لم تُرسل ستضيع.',noTool:'⚠️ تعذر فتح أداة القياس — أبلغ المدير',fail:'❌ لم يتم الإرسال، حاول مرة أخرى',width:'العرض',height:'الارتفاع',depth:'العمق',other:'أخرى',old:'قبل الإعادة',back:'رجوع',waiting:'تم إرسال الطلب، بانتظار مراجعة الإدارة',okd:'تم اعتماد المقاسات',loading:'جاري التحميل...'},
+  ur:{tag:'پیمائش',new:'نیا',in_progress:'جاری ہے',sent:'بھیج دیا گیا',approved:'منظور شدہ',returned:'دوبارہ کرنا ہے',client:'گاہک',linked:'متعلقہ آرڈر',phone:'موبائل',place:'جگہ',when:'وقت',notes:'نوٹس',photos:'منسلک تصاویر',items:'کن چیزوں کی پیمائش کرنی ہے',call:'گاہک کو کال کریں',map:'نقشے میں جگہ کھولیں',shoot:'تصویر لیں اور پیمائش لگائیں',more:'ایک اور تصویر شامل کریں',count:'بھیجی گئی تصاویر',need:'ابھی کوئی تصویر نہیں بھیجی گئی',redo:'دوبارہ تصویر لینی ہے',finish:'کام مکمل کریں',finishHint:'کام مکمل کرنے کے لیے ہر چیز کی کم از کم ایک تصویر بھیجیں',confirm:'کام مکمل کر کے انتظامیہ کو بھیجیں؟ اس کے بعد آپ تصویر شامل نہیں کر سکیں گے۔',finished:'✓ کام انتظامیہ کو بھیج دیا گیا',reason:'واپس کرنے کی وجہ',saved:'✓ پیمائش محفوظ ہو گئی',close:'بند کریں',closeAsk:'ٹول بند کریں؟ جو پیمائش نہیں بھیجی گئی وہ ضائع ہو جائے گی۔',noTool:'⚠️ پیمائش کا ٹول نہیں کھل سکا — مینیجر کو بتائیں',fail:'❌ نہیں بھیجا جا سکا، دوبارہ کوشش کریں',width:'چوڑائی',height:'اونچائی',depth:'گہرائی',other:'دیگر',old:'واپسی سے پہلے',back:'واپس',waiting:'کام بھیج دیا گیا ہے، انتظامیہ کی جانچ کا انتظار ہے',okd:'پیمائش منظور ہو گئی',loading:'لوڈ ہو رہا ہے...'},
+  en:{tag:'Measurement',new:'New',in_progress:'In progress',sent:'Sent',approved:'Approved',returned:'Redo needed',client:'Client',linked:'Linked order',phone:'Mobile',place:'Location',when:'Appointment',notes:'Notes',photos:'Attached photos',items:'What to measure',call:'Call client',map:'Open in Maps',shoot:'Take photo and measure',more:'Add another photo',count:'Photos sent',need:'No photo sent yet',redo:'Needs a new photo',finish:'Finish request',finishHint:'Send at least one photo for every item to finish',confirm:'Finish and send to the office? You will not be able to add photos after this.',finished:'✓ Sent to the office',reason:'Reason for redo',saved:'✓ Measurements saved',close:'Close',closeAsk:'Close the tool? Measurements you have not sent will be lost.',noTool:'⚠️ The measuring tool could not open — tell the manager',fail:'❌ Not sent, please try again',width:'Width',height:'Height',depth:'Depth',other:'Other',old:'Before redo',back:'Back',waiting:'Sent. Waiting for the office to review',okd:'Measurements approved',loading:'Loading...'}
+};
+// Server answers → words. Shown in the worker's language where it matters to them.
+const MS_ERRORS={
+  ar:{image_too_large:'حجم الصورة أكبر من 10 ميجابايت',not_jpg:'الصورة يجب أن تكون JPG',no_measurements:'ارسم مقاساً واحداً على الأقل',bad_measurement:'تأكد من أرقام المقاسات',already_approved:'الطلب معتمد ولا يمكن تعديله',already_sent:'الطلب مُرسل للإدارة',not_allowed:'لا تملك صلاحية على هذا الطلب'},
+  ur:{image_too_large:'تصویر 10 میگا بائٹ سے بڑی ہے',not_jpg:'تصویر JPG ہونی چاہیے',no_measurements:'کم از کم ایک پیمائش لگائیں',bad_measurement:'پیمائش کے نمبر چیک کریں',already_approved:'کام منظور ہو چکا ہے، تبدیلی ممکن نہیں',already_sent:'کام انتظامیہ کو بھیجا جا چکا ہے',not_allowed:'آپ کو اس کام کی اجازت نہیں'},
+  en:{image_too_large:'The image is larger than 10 MB',not_jpg:'The image must be a JPG',no_measurements:'Add at least one measurement',bad_measurement:'Check the measurement numbers',already_approved:'Already approved, it cannot be changed',already_sent:'Already sent to the office',not_allowed:'You do not have access to this request'}
+};
+let measureOrders={},measureData={};
+const _msSubs=new Map(),_msImages=new Map();
+let _msSnap='',_msSending=null;
+const msIsAdmin=()=>!!cu&&cu.type==='admin';
+function msLang(){if(!cu||cu.type!=='workshop')return'ar';try{const l=localStorage.getItem('rawaee_ms_lang');return MS_TEXT[l]?l:'ar';}catch(e){return'ar';}}
+const msT=k=>MS_TEXT[msLang()][k]||MS_TEXT.ar[k]||k;
+const msErr=(e,l=msLang())=>MS_ERRORS[l][e&&e.message]||'';
+function setMsLang(l){try{localStorage.setItem('rawaee_ms_lang',l);}catch(e){}refreshMsPage();}
+const msStatus=k=>(measureData[k]&&measureData[k].status)||(measureOrders[k]&&measureOrders[k].measureStatus)||'new';
+const msOpen=s=>s==='new'||s==='in_progress'||s==='returned';
+const msStatusHtml=(s,l='ar')=>`<span class="ms-st ${s}">${esc(MS_TEXT[l][s]||s)}</span>`;
+const msTagHtml=()=>`<span class="ms-tag"><i class="ti ti-ruler-2"></i> ${esc(msT('tag'))}</span>`;
+function msTime(v){if(!v)return'—';const d=new Date(v);if(isNaN(d))return'—';return d.toLocaleString(msLang()==='en'?'en-GB':'ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true});}
+function msItems(k){const o=measureOrders[k]||{};const m=(measureData[k]&&measureData[k].items)||o.measureItems||{};return Object.entries(m).filter(([,v])=>v&&v.name).sort((a,b)=>Number(a[0].slice(1))-Number(b[0].slice(1))).map(([id,v])=>({id,name:v.name}));}
+function msSubmissions(k,item){
+  const d=measureData[k]||{};
+  // Sent before the last time this item was returned → an older version.
+  const cut=Object.values(d.reviews||{}).filter(r=>r.action==='returned'&&r.items&&r.items[item]).reduce((m,r)=>Math.max(m,r.at||0),0);
+  return Object.entries(d.submissions||{}).filter(([,s])=>s.item_id===item).map(([id,s])=>({...s,id,old:(s.at||0)<=cut})).sort((a,b)=>b.at-a.at);
+}
+const msList=()=>Object.entries(measureOrders).map(([k,v])=>({...v,_key:k})).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+const msMine=()=>(!cu||cu.type!=='workshop')?[]:msList().filter(o=>(o.workshopTo===cu._uname||o.workshopTo==='all')&&msOpen(msStatus(o._key))).sort((a,b)=>String(a.deadline||'').localeCompare(String(b.deadline||'')));
+
+// ---- live data ----
+function msSync(){
+  if(!cu||!myStaff)return;
+  const db=firebase.database();
+  const listen=(path,cb)=>{if(_msSubs.has(path))return;_msSubs.set(path,1);db.ref(path).on('value',s=>{cb(s.val());_liveChanged('measure');},()=>_msSubs.delete(path));};
+  if(cu.type==='admin')listen('measurements',v=>{measureData=v||{};});
+  else if(cu.type==='workshop')for(const[k,o]of Object.entries(measureOrders)){if(o.workshopTo===cu._uname||o.workshopTo==='all')listen('measurements/'+k,v=>{if(v)measureData[k]=v;else delete measureData[k];});}
+}
+function msLiveRefresh(){
+  msSync();updateMeasureBadge();
+  const snap=JSON.stringify([!!window._msLoaded,Object.entries(measureOrders).map(([k,o])=>[k,o.workshopTo,o.deadline,o.client,o.phone,o.measureLocation,o.measureMapUrl,o.notes]),Object.entries(measureData).map(([k,d])=>[k,d.status,d.items,Object.keys(d.submissions||{}).length,Object.keys(d.photos||{}).length])]);
+  if(snap===_msSnap)return;_msSnap=snap;
+  if(_curPage==='measureview'){const y=window.scrollY;buildMeasureView();window.scrollTo(0,y);}
+  else if(_curPage==='measurements')renderMeasureList(); // keeps the search box as typed
+  else if(['my','production','orderdetails'].includes(_curPage))refreshCurrentPage();
+}
+function refreshMsPage(){if(_curPage)_buildPage(_curPage);}
+function updateMeasureBadge(){
+  const b=document.getElementById('measure-badge');if(!b)return;
+  const n=msList().filter(o=>msStatus(o._key)==='sent').length;
+  b.style.display=n?'inline-block':'none';b.textContent=n||'';
+}
+function openMeasure(key){window._measureKey=key;nav('measureview');}
+async function msNotify(o,key,message,targets){for(const u of new Set(targets))if(u&&u!==cu._uname)await pushNotification({type:'measure',message,orderKey:key,orderId:o.id,client:o.client,targetUname:u});}
+const msWorkers=o=>o.workshopTo==='all'?getDeptWorkers('workshop').map(w=>w.uname):[o.workshopTo];
+const msAdmins=()=>Object.entries(USERS).filter(([,u])=>u.type==='admin').map(([k])=>k);
+const msUpdate=u=>_withTimeout(firebase.database().ref().update(u),_DB_TIMEOUT_MS,'measurements');
+
+// ---- server calls ----
+async function msApi(body,raw){
+  const token=await firebase.auth().currentUser.getIdToken();
+  const r=await fetchWithTimeout(MS_API,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(body)},45000);
+  if(!r.ok){const j=await r.json().catch(()=>null);throw new Error((j&&j.error)||'http_'+r.status);}
+  return raw?r.arrayBuffer():r.json();
+}
+async function msSendImages(ids,blobs,data){
+  for(const b of Object.values(blobs)){
+    if(!b||b.size>MS_MAX_IMAGE)throw new Error(b?'image_too_large':'not_jpg');
+    const h=new Uint8Array(await b.slice(0,3).arrayBuffer());
+    if(h[0]!==0xff||h[1]!==0xd8||h[2]!==0xff)throw new Error('not_jpg');
+  }
+  const sizes={};for(const k in blobs)sizes[k]=blobs[k].size;
+  const st=await msApi({...ids,action:'start',files:sizes});
+  if(st.duplicate)return st;
+  const files={};
+  await Promise.all(Object.keys(blobs).map(async k=>{
+    const r=await fetchWithTimeout(st.uploads[k],{method:'PUT',headers:{'Content-Type':'image/jpeg'},body:blobs[k]},120000);
+    if(!r.ok)throw new Error('upload_'+r.status);
+    files[k]=(await r.json()).id;
+  }));
+  return msApi({...ids,action:'finish',files,data});
+}
+// Private images come through the server in parts and live only in this tab.
+function msImage(rid,sid,kind,size,photo){
+  const id=[rid,sid,kind].join('|');
+  if(!_msImages.has(id)){
+    const p=(async()=>{const parts=[];let from=0;while(from<size){const b=await msApi({action:'image',request_id:rid,submission_id:sid,kind,photo:!!photo,from},true);if(!b.byteLength)throw new Error('empty');parts.push(b);from+=b.byteLength;}return URL.createObjectURL(new Blob(parts,{type:'image/jpeg'}));})();
+    p.catch(()=>_msImages.delete(id));_msImages.set(id,p);
+  }
+  return _msImages.get(id);
+}
+const msImgHtml=(rid,sid,kind,size,photo)=>`<div class="ms-img" data-ms="${esc(JSON.stringify([rid,sid,kind,size,!!photo]))}">${esc(msT('loading'))}</div>`;
+function msLoadImages(root){
+  const show=async el=>{
+    try{
+      const url=await msImage(...JSON.parse(el.dataset.ms));
+      el.innerHTML=`<img src="${url}" alt=""/>`;el.onclick=()=>openChatImageLightbox(url,encodeURIComponent('مقاس.jpg'));
+    }catch(e){el.innerHTML='<i class="ti ti-refresh"></i>';el.onclick=()=>{el.textContent='...';show(el);};}
+  };
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);show(e.target);}}),{rootMargin:'300px'});
+  root.querySelectorAll('[data-ms]').forEach(el=>io.observe(el));
+}
+const msNewId=()=>'s'+crypto.randomUUID().replace(/-/g,'');
+async function msToJpeg(file){
+  const bmp=await createImageBitmap(file);const f=Math.min(1,2400/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*f);c.height=Math.round(bmp.height*f);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);bmp.close();
+  return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('not_jpg')),'image/jpeg',.86));
+}
+
+// ---- create / edit (admin) ----
+function openMeasureForm(fromOrderKey,editKey){
+  if(!guardWrite(msIsAdmin(),'⚠️ إنشاء طلب أخذ مقاس متاح للمدير فقط'))return;
+  const src=editKey?measureOrders[editKey]:(fromOrderKey?orders[fromOrderKey]:null)||{};
+  if(editKey&&!msOpen(msStatus(editKey))){toast('⚠️ لا يمكن تعديل الطلب بعد إرساله');return;}
+  closeModal('quick-task-modal');
+  const items=editKey?msItems(editKey).map(i=>({...i,locked:msSubmissions(editKey,i.id).length>0})):(src.orderItems||[]).filter(i=>i&&i.name).slice(0,MS_MAX_ITEMS).map(i=>({name:String(i.name).slice(0,200)}));
+  window._msForm={editKey:editKey||'',linkedKey:editKey?(src.linkedOrderKey||''):(fromOrderKey||''),linkedId:editKey?(src.linkedOrderId||''):(fromOrderKey?(src.id||fromOrderKey):''),items:items.length?items:[{name:''}],photos:[]};
+  const workers=getDeptWorkers('workshop');const to=editKey?src.workshopTo:'all';
+  document.getElementById('measure-modal-title').innerHTML=`<i class="ti ti-ruler-2"></i> ${editKey?'تعديل '+esc(src.id):'طلب أخذ مقاس جديد'}`;
+  document.getElementById('measure-modal-body').innerHTML=`
+    ${window._msForm.linkedId?`<div class="ms-sub-meta"><span><i class="ti ti-link"></i> مرتبط بالطلب ${esc(window._msForm.linkedId)}</span></div>`:''}
+    <div class="ms-form">
+      <div class="fg"><label>اسم العميل / الجهة *</label><input id="ms-client" list="ms-clients" maxlength="200" autocomplete="off" value="${esc(src.client||'')}" onchange="msFillPhone(this.value)"/><datalist id="ms-clients">${[...new Set(Object.values(clients||{}).map(c=>c&&c.name).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
+      <div class="fg"><label>رقم الجوال *</label><input id="ms-phone" inputmode="tel" placeholder="05XXXXXXXX" value="${esc(src.phone&&src.phone!=='—'?src.phone:'')}"/></div>
+      <div class="fg"><label>موقع أخذ المقاس *</label><input id="ms-place" maxlength="300" placeholder="المدينة، الحي، الشارع، وصف المكان" value="${esc(src.measureLocation||'')}"/></div>
+      <div class="fg"><label>رابط الموقع في الخرائط</label><input id="ms-map" dir="ltr" maxlength="1000" placeholder="https://maps.app.goo.gl/..." value="${esc(src.measureMapUrl||'')}"/></div>
+      <div class="fg"><label>الموعد *</label><input type="datetime-local" id="ms-when" value="${esc(editKey?String(src.deadline||'').slice(0,16):'')}"/></div>
+      <div class="fg"><label>العامل</label><select id="ms-to"><option value="all">كل فريق الورشة</option>${workers.map(w=>`<option value="${esc(w.uname)}"${w.uname===to?' selected':''}>${esc(w.name)}</option>`).join('')}</select></div>
+      <div class="fg w"><label>المطلوب قياسه *</label><div id="ms-items"></div><div><button type="button" class="btn btn-out btn-sm" onclick="msAddItem()"><i class="ti ti-plus"></i> إضافة بند</button></div></div>
+      <div class="fg"><label>ملاحظات</label><textarea id="ms-notes" maxlength="2000">${esc(src.orderKind==='measurement'&&src.notes?src.notes:'')}</textarea></div>
+      <div class="fg"><label>صور (اختياري)</label><label class="dept-upload-box" style="cursor:pointer;flex:1;"><i class="ti ti-photo-plus" style="color:var(--gold);"></i> <span id="ms-photo-note">اضغط لإضافة صور</span><input type="file" accept="image/*" multiple style="display:none" onchange="msPickPhotos(this)"/></label></div>
+      <button class="btn btn-brand w" id="ms-save" style="justify-content:center;" onclick="submitMeasureForm()"><i class="ti ti-send"></i> ${editKey?'حفظ التعديلات':'إرسال للورشة'}</button>
+    </div>`;
+  renderMsItems();openModal('measure-modal');
+}
+function msFillPhone(name){const p=document.getElementById('ms-phone');if(!p||p.value.trim())return;const c=Object.values(clients||{}).find(c=>c&&c.name===name.trim());if(c&&c.phone)p.value=c.phone;}
+function renderMsItems(){
+  const f=window._msForm;document.getElementById('ms-items').innerHTML=f.items.map((it,i)=>`<div class="ms-item-row"><strong>${i+1}</strong><input maxlength="200" placeholder="مثال: لوحة المدخل" value="${esc(it.name)}" oninput="window._msForm.items[${i}].name=this.value"/>${f.items.length>1&&!it.locked?`<button type="button" class="btn btn-red btn-xs" title="حذف البند" onclick="window._msForm.items.splice(${i},1);renderMsItems()"><i class="ti ti-trash"></i></button>`:''}</div>`).join('');
+}
+function msAddItem(){const f=window._msForm;if(f.items.length>=MS_MAX_ITEMS){toast(`⚠️ الحد الأقصى ${MS_MAX_ITEMS} بنداً`);return;}f.items.push({name:''});renderMsItems();const a=document.querySelectorAll('#ms-items input');a[a.length-1].focus();}
+function msPickPhotos(inp){window._msForm.photos.push(...inp.files);inp.value='';document.getElementById('ms-photo-note').textContent=`✓ ${window._msForm.photos.length} صورة — اضغط لإضافة المزيد`;}
+async function submitMeasureForm(){
+  const f=window._msForm,v=id=>document.getElementById(id).value.trim(),btn=document.getElementById('ms-save');
+  if(!f||btn.disabled||!guardWrite(msIsAdmin()))return;
+  const client=v('ms-client'),phone=v('ms-phone'),place=v('ms-place'),map=v('ms-map'),when=v('ms-when'),to=v('ms-to'),notes=v('ms-notes');
+  const items=f.items.map(i=>({...i,name:i.name.trim()})).filter(i=>i.name||i.locked);
+  if(!client){toast('⚠️ يرجى إدخال اسم العميل');return;}
+  if(!isValidSaudiPhone(phone)){toast('⚠️ رقم الجوال يجب أن يكون رقم سعودي صحيح (05XXXXXXXX)');return;}
+  if(!place){toast('⚠️ يرجى وصف موقع أخذ المقاس');return;}
+  if(map&&!/^https:\/\/[^\s]+$/i.test(map)){toast('⚠️ رابط الخرائط يجب أن يبدأ بـ https://');return;}
+  if(!when){toast('⚠️ يرجى تحديد الموعد');return;}
+  if(!items.length||items.some(i=>!i.name)){toast('⚠️ يرجى كتابة اسم كل بند');return;}
+  btn.disabled=true;showSaving('جاري الحفظ...');
+  try{
+    const TS=firebase.database.ServerValue.TIMESTAMP;
+    const rid=f.editKey||f.newKey||(f.newKey=firebase.database().ref('orders').push().key);
+    const used=new Set([...msItems(rid).map(i=>i.id),...Object.values((measureData[rid]&&measureData[rid].submissions)||{}).map(s=>s.item_id)]);
+    let n=1;const map2={};
+    items.forEach(i=>{if(!i.id){while(used.has('m'+n))n++;i.id='m'+n;used.add(i.id);}map2[i.id]={name:i.name};});
+    if(Object.keys(map2).some(id=>Number(id.slice(1))>MS_MAX_ITEMS))throw new Error('عدد البنود كبير');
+    const basic={client,phone:normalizeSaudiPhone(phone),measureLocation:place,measureMapUrl:map,deadline:when,notes,workshopTo:to,workshopName:to==='all'?'كل فريق الورشة':((USERS[to]&&USERS[to].name)||to),measureItems:map2};
+    const upd={};
+    if(f.editKey){
+      for(const k in basic)upd[`orders/${rid}/${k}`]=basic[k];
+      const cur=measureData[rid]||{};
+      if(cur.assignee!==to)upd[`measurements/${rid}/assignee`]=to;
+      for(const id in map2)if(!cur.items||!cur.items[id]||cur.items[id].name!==map2[id].name)upd[`measurements/${rid}/items/${id}`]=map2[id];
+      for(const id in(cur.items||{}))if(!map2[id])upd[`measurements/${rid}/items/${id}`]=null;
+      await msUpdate(upd);
+    }else if(!measureOrders[rid]){
+      const id='MS-'+String(msList().reduce((m,o)=>Math.max(m,Number((/^MS-(\d+)$/.exec(o.id||'')||[])[1])||0),0)+1).padStart(3,'0');
+      f.id=id;const iso=new Date().toISOString();
+      upd['orders/'+rid]={...basic,id,orderKind:'measurement',service:'طلب أخذ مقاس',orderItems:[],priority:'عادية',status:'قيد المتابعة',currentDept:'workshop',measureStatus:'new',designTo:'none',printTo:'none',externalTo:'none',linkedOrderKey:f.linkedKey,linkedOrderId:f.linkedId,paymentStatus:'',date:localDateStr(),createdAt:iso,stageStartDate:iso,createdBy:cu.name,createdByUname:cu._uname};
+      upd['measurements/'+rid]={assignee:to,items:map2,status:'new',createdAt:TS,createdBy:cu._uname};
+      await msUpdate(upd);
+      if(f.linkedKey&&orders[f.linkedKey])logOrderActivity(f.linkedKey,'ti-ruler-2',`📐 تم إنشاء طلب أخذ مقاس ${id}`);
+      msNotify({id,client},rid,`📐 طلب أخذ مقاس جديد ${esc(id)} — ${esc(client)}`,msWorkers(basic));
+    }
+    let failed=0;
+    for(const file of f.photos.splice(0)){try{await msSendImages({request_id:rid,submission_id:msNewId(),photo:true},{photo:await msToJpeg(file)});}catch(e){console.warn('measure photo',e);failed++;}}
+    hideSaving();closeModal('measure-modal');
+    toast(failed?`⚠️ حُفظ الطلب، لكن تعذر رفع ${failed} صورة — أضفها من «تعديل»`:(f.editKey?'✓ تم حفظ التعديلات':`✓ تم إرسال الطلب ${f.id||''} للورشة`));
+    openMeasure(rid);
+  }catch(e){console.warn('measure save',e);hideSaving();btn.disabled=false;toast('❌ لم يُحفظ الطلب، حاول مرة أخرى');}
+}
+async function deleteMeasure(key){
+  const o=measureOrders[key];if(!o||!guardWrite(msIsAdmin()))return;
+  if(!confirm(`حذف ${o.id} — ${o.client} نهائياً؟ لا يمكن التراجع.`))return;
+  try{await msUpdate({['measurements/'+key]:null,['orders/'+key]:null});toast('✓ تم حذف الطلب');nav('measurements',true);}catch(e){toast('❌ لم يتم الحذف');}
+}
+
+// ---- request page (worker + admin) ----
+function buildMeasureView(){
+  const el=document.getElementById('measureview-content'),key=window._measureKey,o=measureOrders[key],adm=msIsAdmin();
+  if(!el)return;
+  const mine=o&&cu.type==='workshop'&&(o.workshopTo===cu._uname||o.workshopTo==='all');
+  if(!o||!(adm||mine)){el.innerHTML=`${backBtnHtml()}<div class="card" style="padding:40px;text-align:center;color:var(--text-3);">${window._msLoaded?'لا يوجد طلب متاح لك هنا':esc(msT('loading'))}</div>`;return;}
+  const lang=msLang(),st=msStatus(key),d=measureData[key]||{},open=msOpen(st),items=msItems(key),done=d.done||{};
+  if(mine&&st==='new'&&measureData[key]&&!window._msStarting){
+    window._msStarting=key;
+    msUpdate({[`measurements/${key}/status`]:'in_progress',[`orders/${key}/measureStatus`]:'in_progress'}).catch(e=>console.warn('measure start',e)).finally(()=>{window._msStarting=null;});
+  }
+  const map=/^https:\/\//i.test(o.measureMapUrl||'')?o.measureMapUrl:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.measureLocation||'');
+  const photos=Object.entries(d.photos||{});
+  const allDone=items.length>0&&items.every(i=>done[i.id]);
+  const itemHtml=i=>{
+    const subs=msSubmissions(key,i.id),now=subs.filter(s=>!s.old),redo=st==='returned'&&!done[i.id];
+    const head=`<div class="ms-item-h"><span>${esc(i.name)}</span>${redo?`<span class="ms-st returned">${esc(msT('redo'))}</span>`:`<span class="ms-st ${now.length?'approved':'new'}">${now.length?`${esc(msT('count'))}: ${now.length}`:esc(msT('need'))}</span>`}</div>`;
+    if(!adm)return`<div class="ms-item ${redo?'redo':done[i.id]?'ok':''}">${head}
+      ${now.length?`<div class="ms-thumbs" style="margin-bottom:10px;">${now.map(s=>msImgHtml(key,s.id,'image',s.image.size)).join('')}</div>`:''}
+      ${open?`<button class="ms-big" style="background:${done[i.id]?'#0F766E':'var(--maroon)'};" onclick="openMeasureTool('${key}','${i.id}')"><i class="ti ti-camera"></i> ${esc(msT(done[i.id]?'more':'shoot'))}</button>`:''}</div>`;
+    return`<div class="ms-item ${redo?'redo':done[i.id]?'ok':''}">${head}${subs.map(s=>`<div class="ms-sub ${s.old?'old':''}">
+      <div class="ms-sub-meta">${s.old?`<span class="ms-st returned">${esc(msT('old'))}</span>`:''}<span><i class="ti ti-user"></i> ${esc(s.worker)}</span><span><i class="ti ti-clock"></i> <bdi>${esc(msTime(s.at))}</bdi></span>${s.notes?`<span><i class="ti ti-note"></i> ${esc(s.notes)}</span>`:''}</div>
+      <div class="ms-sub-grid"><div><div class="ms-cap">الصورة بالمقاسات</div>${msImgHtml(key,s.id,'image',s.image.size)}</div><div><div class="ms-cap">الصورة الأصلية</div>${msImgHtml(key,s.id,'original',s.original.size)}</div>
+      <div class="t tbl-wrap"><table class="ms-table"><thead><tr><th>#</th><th>النوع</th><th>المقاس</th><th>بالسنتيمتر</th></tr></thead><tbody>${Object.values(s.rows||{}).map(m=>`<tr><td>${esc(m.no)}</td><td>${esc(MS_TEXT.ar[m.type]||m.type)}</td><td><strong dir="ltr">${esc(m.value)} ${esc(m.unit)}</strong></td><td dir="ltr">${esc(m.value_cm)}</td></tr>`).join('')}</tbody></table></div></div></div>`).join('')}</div>`;
+  };
+  const fact=(k,v,c='',ltr)=>v?`<div class="${c}"><small>${esc(msT(k))}</small><b${ltr?' dir="ltr"':''}>${esc(v)}</b></div>`:'';
+  const reviews=Object.values(d.reviews||{}).sort((a,b)=>b.at-a.at);
+  el.innerHTML=`<div dir="${lang==='en'?'ltr':'rtl'}" lang="${lang}">
+    <div class="ms-head"><button class="btn btn-out btn-sm" onclick="navBack()"><i class="ti ti-arrow-${lang==='en'?'left':'right'}"></i> ${esc(msT('back'))}</button>
+      ${adm?`<div style="display:flex;gap:8px;">${open?`<button class="btn btn-out btn-sm" onclick="openMeasureForm('','${key}')"><i class="ti ti-pencil"></i> تعديل</button>`:''}${measureData[key]&&!d.submissions?`<button class="btn btn-red btn-sm" onclick="deleteMeasure('${key}')"><i class="ti ti-trash"></i> حذف</button>`:''}</div>`
+        :`<div class="ms-langs">${[['ar','العربية'],['ur','اردو'],['en','English']].map(([l,n])=>`<button class="${l===lang?'on':''}" onclick="setMsLang('${l}')">${n}</button>`).join('')}</div>`}</div>
+    <div class="ms-head"><h2><span dir="ltr">${esc(o.id||key)}</span> ${msTagHtml()} ${msStatusHtml(st,lang)}</h2></div>
+    ${st==='returned'&&d.reason?`<div class="ms-reason"><i class="ti ti-refresh"></i> ${esc(msT('reason'))}: ${esc(d.reason)}</div>`:''}
+    <div class="card"><div class="ms-facts">
+      ${fact('client',o.client)}${fact('phone',o.phone,'',true)}${fact('when',msTime(o.deadline),'w2')}${fact('place',o.measureLocation,'w2')}${fact('notes',o.notes,'w2')}
+      ${adm?`<div><small>العامل</small><b>${esc(o.workshopName||'—')}</b></div><div><small>وقت الإرسال</small><b>${esc(msTime(d.sentAt))}</b></div>`:''}
+      ${o.linkedOrderId?`<div class="w2"><small>${esc(msT('linked'))}</small><b>${adm&&orders[o.linkedOrderKey]?`<a href="javascript:void 0" onclick="openOrderPage('${esc(o.linkedOrderKey)}')" style="color:var(--maroon);">${esc(o.linkedOrderId)}</a>`:esc(o.linkedOrderId)}</b></div>`:''}
+      ${photos.length?`<div class="w4"><small>${esc(msT('photos'))}</small><div class="ms-thumbs">${photos.map(([pid,p])=>msImgHtml(key,pid,'photo',p.size,true)).join('')}</div></div>`:''}
+    </div><div class="ms-acts"><a href="tel:${esc(String(o.phone||'').replace(/[^\d+]/g,''))}" style="background:#16A34A;"><i class="ti ti-phone"></i> ${esc(msT('call'))}</a><a href="${esc(map)}" target="_blank" rel="noopener noreferrer" style="background:#2563EB;"><i class="ti ti-map-pin"></i> ${esc(msT('map'))}</a></div></div>
+    <div class="ptitle" style="font-size:15px;margin:14px 0 10px;"><i class="ti ti-list-check"></i> ${esc(msT('items'))} (${items.length})</div>
+    <div class="ms-items ${adm?'full':''}">${items.map(itemHtml).join('')}</div>
+    ${adm&&reviews.length?`<div class="card" style="padding:12px 16px;"><div class="ms-cap">سجل المراجعة</div>${reviews.map(r=>`<div class="ms-sub-meta" style="margin:6px 0 0;">${msStatusHtml(r.action)}<span>${esc((USERS[r.by]&&USERS[r.by].name)||r.by)}</span><span>${esc(msTime(r.at))}</span>${r.reason?`<span>${esc(r.reason)}</span>`:''}</div>`).join('')}</div>`:''}
+    ${adm&&st==='sent'?`<div class="ms-end"><button class="ms-big" style="background:#16A34A;" onclick="approveMeasure('${key}')"><i class="ti ti-check"></i> اعتماد</button><button class="ms-big" style="background:#DC2626;" onclick="openReturnMeasure('${key}')"><i class="ti ti-refresh"></i> إعادة</button></div>`:''}
+    ${!adm&&open?(allDone?`<div class="ms-end"><button class="ms-big" style="background:#16A34A;" onclick="finishMeasure('${key}',this)"><i class="ti ti-check"></i> ${esc(msT('finish'))}</button></div>`:`<div style="text-align:center;font-size:12.5px;font-weight:700;color:var(--text-3);padding:8px;">${esc(msT('finishHint'))}</div>`):''}
+    ${!adm&&!open?`<div style="text-align:center;font-weight:800;padding:12px;">${esc(msT(st==='approved'?'okd':'waiting'))}</div>`:''}
+  </div>`;
+  msLoadImages(el);markOrderUpdateSeen(key);
+}
+async function finishMeasure(key,btn){
+  if(btn.disabled||!confirm(msT('confirm')))return;btn.disabled=true;
+  const o=measureOrders[key],TS=firebase.database.ServerValue.TIMESTAMP,m=`measurements/${key}/`;
+  try{
+    await msUpdate({[m+'status']:'sent',[m+'sentAt']:TS,[m+'sentBy']:cu._uname,[`orders/${key}/measureStatus`]:'sent',[`orders/${key}/currentDept`]:'done'});
+    msNotify(o,key,`📐 وصلت مقاسات الطلب ${esc(o.id)} — ${esc(o.client)}`,msAdmins());
+    toast(msT('finished'));nav('my',true);
+  }catch(e){console.warn('measure finish',e);btn.disabled=false;toast(msT('fail'));}
+}
+async function approveMeasure(key){
+  const o=measureOrders[key];if(!o||!guardWrite(msIsAdmin()))return;
+  if(!confirm(`اعتماد مقاسات ${o.id}؟ لا يمكن تعديلها بعد الاعتماد.`))return;
+  const TS=firebase.database.ServerValue.TIMESTAMP,m=`measurements/${key}/`;
+  try{
+    await msUpdate({[m+'status']:'approved',[m+'approvedAt']:TS,[m+'approvedBy']:cu._uname,[m+'reviews/'+msNewId()]:{at:TS,by:cu._uname,action:'approved'},[`orders/${key}/measureStatus`]:'approved'});
+    if(o.linkedOrderKey&&orders[o.linkedOrderKey])logOrderActivity(o.linkedOrderKey,'ti-ruler-2',`📐 تم اعتماد مقاسات الطلب ${o.id}`);
+    toast('✓ تم اعتماد المقاسات');
+  }catch(e){toast('❌ لم يتم الاعتماد، حاول مرة أخرى');}
+}
+function openReturnMeasure(key){
+  const o=measureOrders[key];if(!o)return;
+  document.getElementById('measure-modal-title').innerHTML=`<i class="ti ti-refresh"></i> إعادة ${esc(o.id)} للورشة`;
+  document.getElementById('measure-modal-body').innerHTML=`<div class="ms-form"><div class="fg w"><label>البنود المطلوب إعادتها *</label>${msItems(key).map(i=>`<label style="display:flex;gap:8px;align-items:center;font-size:13.5px;padding:7px 0;cursor:pointer;"><input type="checkbox" class="ms-ret" value="${i.id}" style="width:18px;height:18px;"/> ${esc(i.name)}</label>`).join('')}</div>
+    <div class="fg w"><label>سبب الإعادة *</label><textarea id="ms-reason" maxlength="1000" placeholder="مثال: المقاس غير واضح في الصورة"></textarea></div>
+    <button class="btn btn-red w" style="justify-content:center;" onclick="returnMeasure('${key}',this)"><i class="ti ti-refresh"></i> إعادة للورشة</button></div>`;
+  openModal('measure-modal');
+}
+async function returnMeasure(key,btn){
+  const o=measureOrders[key];if(!o||btn.disabled||!guardWrite(msIsAdmin()))return;
+  const ids=[...document.querySelectorAll('.ms-ret:checked')].map(x=>x.value),reason=document.getElementById('ms-reason').value.trim();
+  if(!ids.length){toast('⚠️ اختر بنداً واحداً على الأقل');return;}
+  if(!reason){toast('⚠️ يرجى كتابة سبب الإعادة');return;}
+  btn.disabled=true;const TS=firebase.database.ServerValue.TIMESTAMP,m=`measurements/${key}/`,upd={};
+  ids.forEach(i=>upd[`${m}done/${i}`]=null);
+  try{
+    await msUpdate({...upd,[m+'status']:'returned',[m+'reason']:reason,[m+'reviews/'+msNewId()]:{at:TS,by:cu._uname,action:'returned',reason,items:Object.fromEntries(ids.map(i=>[i,true]))},[`orders/${key}/measureStatus`]:'returned',[`orders/${key}/currentDept`]:'workshop'});
+    msNotify(o,key,`📐 مطلوب إعادة مقاس ${esc(o.id)} — ${esc(reason.slice(0,120))}`,msWorkers(o));
+    closeModal('measure-modal');toast('✓ رجع الطلب للورشة');refreshMsPage();
+  }catch(e){btn.disabled=false;toast('❌ لم تتم الإعادة، حاول مرة أخرى');}
+}
+
+// ---- "المقاسات" page (admin) ----
+function buildMeasurementsPage(){
+  const el=document.getElementById('measurements-content');if(!el)return;
+  if(!msIsAdmin()){el.innerHTML='<div class="card" style="padding:40px;text-align:center;">هذه الصفحة للإدارة فقط</div>';return;}
+  const f=window._msFilter=window._msFilter||{q:'',st:''};
+  el.innerHTML=`<div class="page-header"><div class="ptitle"><i class="ti ti-ruler-2"></i> المقاسات</div><button class="btn btn-brand" onclick="openMeasureForm()"><i class="ti ti-plus"></i> طلب أخذ مقاس</button></div>
+    <div class="controls-row" style="flex-wrap:wrap;gap:10px;"><div class="search-bar" style="flex:1 1 260px;"><i class="ti ti-search"></i><input id="ms-q" placeholder="بحث بالعميل أو رقم الطلب..." value="${esc(f.q)}" oninput="window._msFilter.q=this.value;renderMeasureList()"/></div><div id="ms-chips" class="q-chips" style="flex-wrap:wrap;"></div></div>
+    <div id="ms-list"></div>`;
+  renderMeasureList();
+}
+function renderMeasureList(){
+  const f=window._msFilter,box=document.getElementById('ms-list');if(!box)return;
+  const q=arNorm(toEnglishDigits(f.q||'')).trim();
+  const found=msList().filter(o=>!q||arNorm([o.client,o.id,o.linkedOrderId,o.phone].join(' ')).includes(q));
+  const cnt=s=>found.filter(o=>msStatus(o._key)===s).length;
+  document.getElementById('ms-chips').innerHTML=[['','الكل',found.length],...MS_STATUSES.map(s=>[s,MS_TEXT.ar[s],cnt(s)])].map(([s,l,n])=>`<button class="dq-chip ${f.st===s?'on':''}" onclick="window._msFilter.st='${s}';renderMeasureList()">${l} (${n})</button>`).join('');
+  const rows=found.filter(o=>!f.st||msStatus(o._key)===f.st);
+  box.innerHTML=rows.length?`<div class="card"><div class="tbl-wrap"><table><thead><tr><th>رقم الطلب</th><th>العميل</th><th>الموقع</th><th>الموعد</th><th>العامل</th><th>البنود</th><th>الإرسال</th><th>الحالة</th></tr></thead><tbody>${rows.map(o=>{
+    const d=measureData[o._key]||{},it=msItems(o._key);
+    return`<tr style="cursor:pointer;" onclick="openMeasure('${o._key}')"><td><strong style="color:var(--maroon);">${esc(o.id)}</strong>${o.linkedOrderId?`<div style="font-size:10.5px;color:var(--text-3);">${esc(o.linkedOrderId)}</div>`:''}</td><td><strong>${esc(o.client)}</strong></td><td>${esc(o.measureLocation||'—')}</td><td>${esc(msTime(o.deadline))}</td><td>${esc((d.sentBy&&USERS[d.sentBy]&&USERS[d.sentBy].name)||o.workshopName||'—')}</td><td>${it.filter(i=>(d.done||{})[i.id]).length} / ${it.length}</td><td>${esc(msTime(d.sentAt))}</td><td>${msStatusHtml(msStatus(o._key))}</td></tr>`;}).join('')}</tbody></table></div></div>`
+    :`<div class="card" style="padding:40px;text-align:center;color:var(--text-3);">${msList().length?'لا توجد نتائج':'لا توجد طلبات أخذ مقاس بعد'}</div>`;
+}
+
+// ---- pieces shown inside existing pages ----
+function msCardHtml(o){
+  return`<div class="wf-card" style="border:2px solid #0F766E;" onclick="openMeasure('${o._key}')"><div class="wf-card-body" style="padding:14px;"><div class="wf-card-id">${esc(o.id)} ${msTagHtml()}</div><div class="wf-card-name">${esc(o.client)}</div>
+    <div style="font-size:11.5px;color:var(--text-2);margin:4px 0;"><i class="ti ti-map-pin"></i> ${esc(o.measureLocation||'—')}</div><div style="font-size:11.5px;color:var(--text-2);margin-bottom:8px;"><i class="ti ti-calendar-time"></i> <bdi>${esc(msTime(o.deadline))}</bdi></div>${msStatusHtml(msStatus(o._key),msLang())}</div></div>`;
+}
+const msQueueHtml=()=>{const a=msMine();return a.length?`<div class="ptitle" style="font-size:15px;margin-bottom:10px;"><i class="ti ti-ruler-2"></i> ${esc(msT('tag'))} (${a.length})</div><div class="wf-grid">${a.map(msCardHtml).join('')}</div>`:'';};
+function msLinkedHtml(orderKey){
+  if(!msIsAdmin())return'';
+  const a=msList().filter(o=>o.linkedOrderKey===orderKey);
+  return a.length?`<div class="card" style="padding:10px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;"><strong style="font-size:12.5px;"><i class="ti ti-ruler-2"></i> طلبات أخذ المقاس</strong>${a.map(o=>`<button class="btn btn-out btn-sm" onclick="openMeasure('${o._key}')">${esc(o.id)} ${msStatusHtml(msStatus(o._key))}</button>`).join('')}</div>`:'';
+}
+
+// ---- the drawing tool (measurements.html) ----
+// The tool stays its own page, opened full screen over the request. Its POST
+// to CONFIG.endpoint is answered here: images go to private storage first, then
+// the measurements are stored. It gets an ordinary success/failure response.
+async function openMeasureTool(rid,item){
+  if(document.getElementById('ms-tool'))return;
+  const o=measureOrders[rid],it=msItems(rid).find(i=>i.id===item);if(!o||!it)return;
+  const ok=await fetch(MS_TOOL_PAGE,{method:'HEAD',cache:'no-cache'}).then(r=>r.ok,()=>false);
+  if(!ok){toast(msT('noTool'));return;}
+  const ctx={request_id:rid,item_id:item,submission_id:msNewId(),order:o.id||rid,worker:cu.name,lang:msLang()};
+  const box=document.createElement('div');box.id='ms-tool';box.className='ms-tool';
+  box.innerHTML=`<div class="ms-tool-bar"><span>${esc(o.id)} — ${esc(it.name)}</span><button class="btn btn-out btn-sm" onclick="closeMeasureTool(true)"><i class="ti ti-x"></i> ${esc(msT('close'))}</button></div><iframe allow="camera" title="measure"></iframe>`;
+  document.body.appendChild(box);
+  ctx.box=box;const fr=box.querySelector('iframe');
+  fr.onload=()=>msWireTool(fr.contentWindow,ctx);
+  fr.src=MS_TOOL_PAGE+'?'+new URLSearchParams({request_id:rid,item_id:item,order:ctx.order,lang:ctx.lang});
+}
+function closeMeasureTool(ask){if(ask&&!confirm(msT('closeAsk')))return;const t=document.getElementById('ms-tool');if(t)t.remove();}
+function msWireTool(w,ctx){
+  const endpoint=new URL('measurements-submit',location.href).href;
+  const send=w.fetch.bind(w);
+  w.fetch=(url,opts)=>{
+    if(new URL(url&&url.url||url,location.href).href!==endpoint)return send(url,opts);
+    // A second tap while the first is on its way gets the same answer.
+    if(!_msSending)_msSending=msHandleToolPost(opts.body,ctx).finally(()=>{_msSending=null;});
+    return _msSending.then(r=>new w.Response(JSON.stringify(r.body),{status:r.status,headers:{'Content-Type':'application/json'}}));
+  };
+  // Shown for the worker only; the server takes both from the account and request.
+  for(const[k,v]of[['order',ctx.order],['worker',ctx.worker]])w.document.querySelectorAll(`#${k},[name="${k}"]`).forEach(i=>{i.value=v;i.readOnly=true;i.dispatchEvent(new w.Event('input',{bubbles:true}));});
+  try{w.eval('CONFIG').endpoint=endpoint;}catch(e){console.warn('measure tool has no CONFIG',e);}
+}
+async function msHandleToolPost(form,ctx){
+  try{
+    const data=JSON.parse(form.get('data'));data.order=ctx.order;
+    // Resending the same work keeps its id, so a lost answer never stores it twice.
+    // Work changed after a failed send is a new photo, not a repeat of the old one.
+    const same=JSON.stringify([data.notes,data.measurements,form.get('original').size]);
+    if(ctx.same&&ctx.same!==same)ctx.submission_id=msNewId();
+    ctx.same=same;
+    await msSendImages({request_id:ctx.request_id,item_id:ctx.item_id,submission_id:ctx.submission_id},{image:form.get('image'),original:form.get('original')},data);
+    setTimeout(()=>{ctx.box.remove();toast(msT('saved'));if(_curPage==='measureview')buildMeasureView();},400);
+    return{status:200,body:{ok:true}};
+  }catch(e){
+    console.warn('measure send',e);const m=msErr(e)||msT('fail');toast(m);
+    return{status:422,body:{ok:false,error:m,message:m}};
+  }
+}
 // ============================================================
 // QUOTE PAGE
 // ============================================================
@@ -13141,6 +13600,7 @@ function printDailyExecutiveReport(){
 // left over from a previous visit — this order wasn't opened from a client
 // profile this time, so its own back button must behave normally.
 function openOrderPage(key,fromClient){
+  if(measureOrders[key]){openMeasure(key);return;}
   window._orderDetailsKey=key;
   window._orderDetailsBackClient=fromClient?safeDecodeURIComponent(fromClient):null;
   nav('orderdetails');
@@ -13430,11 +13890,13 @@ function buildOrderDetailsPage(){
         <button class="od-qa-btn" title="طباعة" onclick="printOrderDetails()"><i class="ti ti-printer"></i></button>
         ${(canSeeWhatsappBtn()&&o.phone&&o.phone!=='—')?`<button class="od-qa-btn" title="واتساب" onclick="openWhatsapp('${encodeURIComponent(o.phone)}')"><i class="ti ti-brand-whatsapp"></i></button>`:''}
         ${canEditOrderComposition()?`<button class="od-qa-btn" title="تعديل الطلب" onclick="openOrderEditModal('${key}')"><i class="ti ti-edit"></i></button>`:''}
+        ${msIsAdmin()?`<button class="od-qa-btn" title="طلب أخذ مقاس" onclick="openMeasureForm('${key}')"><i class="ti ti-ruler-2"></i></button>`:''}
         <div class="row-menu-wrap">
           <button class="od-qa-btn" title="أكثر" onclick="toggleRowMenu('od-more-${key}')"><i class="ti ti-dots"></i></button>
           <div class="row-menu" id="od-more-${key}" style="display:none;">
             ${canEditOrderComposition()?`<button onclick="closeAllRowMenus();openOrderEditModal('${key}')"><i class="ti ti-settings"></i> تعديل الطلب</button>`:''}
             ${canEditOrderComposition()?`<button onclick="closeAllRowMenus();duplicateOrder('${key}')"><i class="ti ti-copy"></i> تكرار الطلب</button>`:''}
+            ${msIsAdmin()?`<button onclick="closeAllRowMenus();openMeasureForm('${key}')"><i class="ti ti-ruler-2"></i> طلب أخذ مقاس</button>`:''}
             <button onclick="closeAllRowMenus();openTimelineModal('${key}')"><i class="ti ti-clock"></i> مراحل الطلب بالتفصيل</button>
             ${(canEditOrderComposition()||isMine)?(o.onHold?`<button onclick="closeAllRowMenus();resumeOrderFromHold('${key}')" style="color:#059669;"><i class="ti ti-player-play"></i> استئناف العمل</button>`:`<button onclick="closeAllRowMenus();openHoldOrderModal('${key}')" style="color:#B45309;"><i class="ti ti-clock-pause"></i> إيقاف مؤقت / بانتظار العميل</button>`):''}
             ${_canRevert?`<button onclick="closeAllRowMenus();openReturnOrderModal('${key}')"><i class="ti ti-arrow-back-up"></i> إرجاع لمرحلة سابقة</button>`:''}
@@ -13445,6 +13907,7 @@ function buildOrderDetailsPage(){
       </div>
     </div>
     ${fromQuoteHtml}
+    ${msLinkedHtml(key)}
     ${updateBannerHtml}
     <div class="od-split">
       <div class="od-left-col">
@@ -17479,6 +17942,8 @@ function _buildPage(p){
   else if(p==='orderdetails') buildOrderDetailsPage();
   else if(p==='orderpresets') buildOrderPresetsPage();
   else if(p==='instanttasks') buildInstantTasksPage();
+  else if(p==='measurements') buildMeasurementsPage();
+  else if(p==='measureview') buildMeasureView();
 }
    </script>
 <script>
