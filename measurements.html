@@ -40,6 +40,16 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 .tool{pointer-events:auto;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.94);color:var(--maroon);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.3);}
 .tool:disabled{opacity:.4;}
 .panel{background:#fff;border-top:1px solid var(--border);padding:8px 12px max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;}
+#photos{display:flex;gap:8px;align-items:center;}
+#thumbs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;min-width:0;padding:2px;}
+#thumbs::-webkit-scrollbar{display:none;}
+#thumbs button{position:relative;flex-shrink:0;width:50px;height:50px;border-radius:10px;border:2px solid var(--border);background:#23181a center/cover;}
+#thumbs button.on{border-color:var(--maroon);box-shadow:0 0 0 2px var(--gold);}
+#thumbs b{position:absolute;bottom:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:#15803D;color:#fff;font-size:11px;line-height:18px;padding:0 4px;}
+#thumbs b.none{background:#6b7280;}
+.add{flex-shrink:0;width:50px;height:50px;border-radius:10px;border:1.5px dashed var(--maroon);color:var(--maroon);display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;}
+.add svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.add.off{opacity:.4;pointer-events:none;}
 #list{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;}
 #list::-webkit-scrollbar{display:none;}
 #list button{flex-shrink:0;display:flex;align-items:center;gap:6px;border:1.5px solid var(--border);background:#fff;border-radius:20px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--t1);min-height:38px;}
@@ -73,7 +83,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 <div id="start">
   <h1 data-t="title"></h1><p data-t="intro"></p>
   <label class="big"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-t="camera"></span><input type="file" id="cam" accept="image/*" capture="environment"/></label>
-  <label class="big alt"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 5 5 3-3 5 5"/></svg><span data-t="gallery"></span><input type="file" id="gal" accept="image/*"/></label>
+  <label class="big alt"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 5 5 3-3 5 5"/></svg><span data-t="gallery"></span><input type="file" id="gal" accept="image/*" multiple/></label>
   <div id="startMsg" role="alert" style="font-weight:700;font-size:13.5px;"></div>
 </div>
 
@@ -81,11 +91,16 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
   <div id="stage"><canvas id="cv"></canvas><div id="hint"></div>
     <div class="tools"><div>
       <button class="tool" id="undo" data-a="undo"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 12" transform="translate(0 -3)"/></svg></button>
-      <button class="tool" id="retake" data-a="retake"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div><div>
+      <button class="tool" id="retake" data-a="remove"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div><div>
       <button class="tool" id="zin" data-a="zin"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
       <button class="tool" id="zout" data-a="zout"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div></div>
   </div>
   <div class="panel">
+    <div id="photos">
+      <div id="thumbs"></div>
+      <label class="add" id="addCam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" id="cam2" accept="image/*" capture="environment"/></label>
+      <label class="add" id="addGal"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 5 5 3-3 5 5"/></svg><input type="file" id="gal2" accept="image/*" multiple/></label>
+    </div>
     <div id="list"></div>
     <textarea id="notes" maxlength="2000"></textarea>
     <div id="msg" role="alert" hidden></div>
@@ -108,18 +123,23 @@ const CONFIG={
   set endpoint(v){this._e=v;if(typeof refresh==='function')refresh();},
   maxSide:2560,            // longest side of the stored photo, in pixels
   maxBytes:10*1024*1024,
-  maxLines:50
+  maxLines:50,
+  maxPhotos:1,             // in one go; the ops page raises it (an old copy of that page closes the tool after one)
+  photosOnly:false         // the item already has a measured photo, so photos alone may be sent
 };
 const T={
- ar:{order:'رقم الطلب',worker:'اسم العامل',title:'تصوير وتحديد المقاس',intro:'صوّر المكان، ثم اسحب بإصبعك خطاً على كل مقاس واكتب الرقم.',camera:'التقاط صورة',gallery:'اختيار صورة من الجوال',hint:'اسحب بإصبعك لرسم خط المقاس',hint2:'اضغط على الخط لتعديله، واضغط مطولاً على طرفه لتحريكه',notes:'ملاحظات (اختياري)',send:'إرسال',sending:'جاري الإرسال...',sent:'✓ تم الإرسال',fail:'لم يتم الإرسال. شغلك محفوظ هنا، حاول مرة أخرى.',need:'ارسم مقاساً واحداً على الأقل',newLine:'مقاس جديد',edit:'تعديل المقاس',save:'حفظ',del:'حذف',cancel:'إلغاء',width:'العرض',height:'الارتفاع',depth:'العمق',other:'أخرى',retake:'تغيير الصورة؟ ستُحذف المقاسات المرسومة.',opening:'جاري فتح الصورة...',badImg:'تعذر فتح الصورة، جرّب صورة أخرى',max:'وصلت الحد الأقصى للمقاسات',undo:'تراجع',photo:'تغيير الصورة',zin:'تكبير',zout:'تصغير',cm:'سم',mm:'مم',m:'متر'},
- ur:{order:'آرڈر نمبر',worker:'کارکن کا نام',title:'تصویر لیں اور پیمائش لگائیں',intro:'جگہ کی تصویر لیں، پھر ہر پیمائش پر انگلی سے لکیر کھینچیں اور نمبر لکھیں۔',camera:'تصویر لیں',gallery:'موبائل سے تصویر چنیں',hint:'پیمائش کی لکیر کے لیے انگلی سے کھینچیں',hint2:'تبدیلی کے لیے لکیر دبائیں، ہلانے کے لیے سرے کو دبا کر رکھیں',notes:'نوٹس (اختیاری)',send:'بھیجیں',sending:'بھیجا جا رہا ہے...',sent:'✓ بھیج دیا گیا',fail:'نہیں بھیجا جا سکا۔ آپ کا کام یہیں محفوظ ہے، دوبارہ کوشش کریں۔',need:'کم از کم ایک پیمائش لگائیں',newLine:'نئی پیمائش',edit:'پیمائش تبدیل کریں',save:'محفوظ کریں',del:'حذف کریں',cancel:'منسوخ',width:'چوڑائی',height:'اونچائی',depth:'گہرائی',other:'دیگر',retake:'تصویر بدلیں؟ لگائی گئی پیمائشیں حذف ہو جائیں گی۔',opening:'تصویر کھل رہی ہے...',badImg:'تصویر نہیں کھل سکی، دوسری تصویر آزمائیں',max:'پیمائشوں کی حد پوری ہو گئی',undo:'واپس کریں',photo:'تصویر بدلیں',zin:'بڑا کریں',zout:'چھوٹا کریں',cm:'سم',mm:'مم',m:'میٹر'},
- en:{order:'Order',worker:'Worker',title:'Take photo and measure',intro:'Take a photo, then drag a line over each measurement and type the number.',camera:'Take a photo',gallery:'Choose from phone',hint:'Drag to draw a measurement line',hint2:'Tap a line to edit it, hold its end to move it',notes:'Notes (optional)',send:'Send',sending:'Sending...',sent:'✓ Sent',fail:'Not sent. Your work is still here, please try again.',need:'Draw at least one measurement',newLine:'New measurement',edit:'Edit measurement',save:'Save',del:'Delete',cancel:'Cancel',width:'Width',height:'Height',depth:'Depth',other:'Other',retake:'Change the photo? The lines you drew will be deleted.',opening:'Opening the photo...',badImg:'The photo could not be opened, try another one',max:'You reached the maximum number of measurements',undo:'Undo',photo:'Change photo',zin:'Zoom in',zout:'Zoom out',cm:'cm',mm:'mm',m:'m'}
+ ar:{order:'رقم الطلب',worker:'اسم العامل',title:'تصوير وتحديد المقاس',intro:'صوّر المكان، ثم اسحب بإصبعك خطاً على كل مقاس واكتب الرقم. تقدر ترفق أكثر من صورة.',camera:'التقاط صورة',gallery:'اختيار صور من الجوال',hint:'اسحب بإصبعك لرسم خط المقاس',hint2:'اضغط على الخط لتعديله، واضغط مطولاً على طرفه لتحريكه',notes:'ملاحظات على هذه الصورة (اختياري)',send:'إرسال',sending:'جاري الإرسال...',sent:'✓ تم الإرسال',fail:'لم يتم الإرسال. شغلك محفوظ هنا، حاول مرة أخرى.',need:'ارسم مقاساً على صورة واحدة على الأقل',newLine:'مقاس جديد',edit:'تعديل المقاس',save:'حفظ',del:'حذف',cancel:'إلغاء',width:'العرض',height:'الارتفاع',depth:'العمق',other:'أخرى',remove:'حذف هذه الصورة ومقاساتها؟',bare:n=>`صور بدون مقاسات: ${n}. إرسالها كصور إضافية؟`,part:(a,b)=>`تم إرسال ${a}، ولم تُرسل ${b}. اضغط إرسال مرة أخرى.`,full:n=>`الحد الأقصى ${n} صور في المرة الواحدة، وتقدر تضيف غيرها بعد الإرسال`,opening:'جاري فتح الصورة...',badImg:'تعذر فتح صورة، جرّب صورة أخرى',max:'وصلت الحد الأقصى للمقاسات',undo:'تراجع',photo:'حذف الصورة',photoNo:'صورة',zin:'تكبير',zout:'تصغير',cm:'سم',mm:'مم',m:'متر'},
+ ur:{order:'آرڈر نمبر',worker:'کارکن کا نام',title:'تصویر لیں اور پیمائش لگائیں',intro:'جگہ کی تصویر لیں، پھر ہر پیمائش پر انگلی سے لکیر کھینچیں اور نمبر لکھیں۔ آپ ایک سے زیادہ تصاویر لگا سکتے ہیں۔',camera:'تصویر لیں',gallery:'موبائل سے تصاویر چنیں',hint:'پیمائش کی لکیر کے لیے انگلی سے کھینچیں',hint2:'تبدیلی کے لیے لکیر دبائیں، ہلانے کے لیے سرے کو دبا کر رکھیں',notes:'اس تصویر کے نوٹس (اختیاری)',send:'بھیجیں',sending:'بھیجا جا رہا ہے...',sent:'✓ بھیج دیا گیا',fail:'نہیں بھیجا جا سکا۔ آپ کا کام یہیں محفوظ ہے، دوبارہ کوشش کریں۔',need:'کم از کم ایک تصویر پر پیمائش لگائیں',newLine:'نئی پیمائش',edit:'پیمائش تبدیل کریں',save:'محفوظ کریں',del:'حذف کریں',cancel:'منسوخ',width:'چوڑائی',height:'اونچائی',depth:'گہرائی',other:'دیگر',remove:'یہ تصویر اور اس کی پیمائشیں حذف کریں؟',bare:n=>`بغیر پیمائش کی تصاویر: ${n}۔ اضافی تصاویر کے طور پر بھیجیں؟`,part:(a,b)=>`${a} بھیج دی گئیں، ${b} نہیں بھیجی گئیں۔ دوبارہ بھیجیں دبائیں۔`,full:n=>`ایک بار میں زیادہ سے زیادہ ${n} تصاویر، باقی بھیجنے کے بعد شامل کریں`,opening:'تصویر کھل رہی ہے...',badImg:'تصویر نہیں کھل سکی، دوسری تصویر آزمائیں',max:'پیمائشوں کی حد پوری ہو گئی',undo:'واپس کریں',photo:'تصویر حذف کریں',photoNo:'تصویر',zin:'بڑا کریں',zout:'چھوٹا کریں',cm:'سم',mm:'مم',m:'میٹر'},
+ en:{order:'Order',worker:'Worker',title:'Take photo and measure',intro:'Take a photo, then drag a line over each measurement and type the number. You can attach several photos.',camera:'Take a photo',gallery:'Choose from phone',hint:'Drag to draw a measurement line',hint2:'Tap a line to edit it, hold its end to move it',notes:'Notes on this photo (optional)',send:'Send',sending:'Sending...',sent:'✓ Sent',fail:'Not sent. Your work is still here, please try again.',need:'Draw a measurement on at least one photo',newLine:'New measurement',edit:'Edit measurement',save:'Save',del:'Delete',cancel:'Cancel',width:'Width',height:'Height',depth:'Depth',other:'Other',remove:'Delete this photo and its measurements?',bare:n=>`Photos without measurements: ${n}. Send them as extra photos?`,part:(a,b)=>`${a} sent, ${b} not sent. Press Send again.`,full:n=>`Up to ${n} photos at a time; you can add more after sending`,opening:'Opening the photo...',badImg:'A photo could not be opened, try another one',max:'You reached the maximum number of measurements',undo:'Undo',photo:'Delete photo',photoNo:'Photo',zin:'Zoom in',zout:'Zoom out',cm:'cm',mm:'mm',m:'m'}
 };
 const TYPES=['width','height','depth','other'],UNITS=['cm','mm','m'],TO_CM={cm:1,mm:.1,m:100};
 const COLORS=['#E11D48','#2563EB','#059669','#D97706','#7C3AED','#0891B2','#DB2777','#65A30D'];
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 let lang=T[params.get('lang')]?params.get('lang'):'ar';
+// Every photo is kept as a finished JPG with its own lines; only the one on
+// screen is held as a canvas, so ten photos don't exhaust a phone's memory.
+let photos=[],cur=null,opening=false,nextKey=1;
 let photo=null,lines=[],history=[],draft=null,editing=null,sending=false,sent=false;
 let lastUnit='cm',lastType='width';
 const view={s:1,x:0,y:0,fit:1};
@@ -139,7 +159,11 @@ document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.data
 
 function refresh(){
   $('send').hidden=!CONFIG.endpoint;$('send').disabled=sending||sent;$('send').textContent=sending?t('sending'):sent?t('sent'):t('send');
-  $('undo').disabled=!history.length||sending;$('retake').disabled=sending;
+  $('undo').disabled=!history.length||sending;$('retake').disabled=sending||opening;$('notes').readOnly=sending;
+  if(cur)Object.assign(cur,{lines,history});
+  $('thumbs').textContent='';
+  photos.forEach((p,i)=>{const b=document.createElement('button'),n=document.createElement('b');b.className=p===cur?'on':'';b.style.backgroundImage=`url(${p.thumb})`;b.setAttribute('aria-label',`${t('photoNo')} ${i+1}`);n.textContent=p.lines.length;n.className=p.lines.length?'':'none';b.append(n);b.onclick=()=>show(p);$('thumbs').append(b);if(p===cur&&b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'nearest'});});
+  for(const id of['addCam','addGal'])$(id).classList.toggle('off',sending||sent||opening||photos.length>=CONFIG.maxPhotos);
   $('hint').textContent=lines.length?t('hint2'):t('hint');
   $('list').hidden=!lines.length;$('list').textContent='';
   lines.forEach((l,i)=>{const b=document.createElement('button'),d=document.createElement('i'),s=document.createElement('span'),v=document.createElement('b');d.style.background=color(i);s.textContent=`${i+1}. ${t(l.type)}`;v.dir='ltr';v.textContent=`${l.value} ${l.unit}`;b.append(d,s,v);b.onclick=()=>openSheet(i);$('list').append(b);});
@@ -148,24 +172,53 @@ function refresh(){
 function say(m,ok){$('msg').hidden=!m;$('msg').textContent=m||'';$('msg').className=ok?'ok':'';}
 const color=i=>COLORS[i%COLORS.length];
 
-// ---- photo ----
-async function loadPhoto(file){
-  if(!file)return;
-  $('startMsg').style.color='';$('startMsg').textContent=t('opening');
-  const url=URL.createObjectURL(file);
-  try{
-    const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url;}); // the browser applies the camera's rotation
-    const f=Math.min(1,CONFIG.maxSide/Math.max(img.naturalWidth,img.naturalHeight));
-    const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*f);c.height=Math.round(img.naturalHeight*f);
-    if(!c.width||!c.height)throw new Error('empty');
-    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
-    photo=c;lines=[];history=[];draft=null;sent=false;say('');
-    $('startMsg').textContent='';$('start').hidden=true;$('editor').hidden=false;fit();refresh();
-  }catch(e){$('startMsg').style.color='#B91C1C';$('startMsg').textContent=t('badImg');}
+// ---- photos ----
+async function decode(blob){
+  const url=URL.createObjectURL(blob);
+  try{const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url;});return img;} // the browser applies the camera's rotation
   finally{URL.revokeObjectURL(url);}
 }
-for(const id of['cam','gal'])$(id).onchange=e=>{const f=e.target.files[0];e.target.value='';loadPhoto(f);};
-$('retake').onclick=()=>{if(lines.length&&!confirm(t('retake')))return;photo=null;lines=[];history=[];$('editor').hidden=true;$('start').hidden=false;};
+function toCanvas(img,side){
+  const f=Math.min(1,side/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.round(img.naturalWidth*f);c.height=Math.round(img.naturalHeight*f);if(!c.width||!c.height)throw new Error('empty');
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);return c;
+}
+const free=c=>{if(c)c.width=c.height=0;}; // phones give canvas memory back only this way
+function status(m,bad){$('startMsg').style.color=bad?'#B91C1C':'';$('startMsg').textContent=m;if(!$('editor').hidden)say(m,!bad);}
+async function addPhotos(files){
+  files=[...files];if(!files.length||opening||sending||sent)return;
+  opening=true;let bad=0,first=null;const room=CONFIG.maxPhotos-photos.length,over=files.length>room;
+  for(const[i,f]of files.slice(0,room).entries()){
+    status(t('opening')+(files.length>1?` ${i+1}/${Math.min(files.length,room)}`:''));
+    try{
+      const img=await decode(f),c=toCanvas(img,CONFIG.maxSide),s=toCanvas(img,120);
+      const p={key:String(nextKey++),blob:await toJpg(c),thumb:s.toDataURL('image/jpeg',.7),lines:[],history:[],notes:''};
+      free(c);free(s);photos.push(p);first=first||p;
+    }catch(e){bad++;}
+  }
+  opening=false;status('');
+  if(first)await show(first);else refresh();
+  if(bad)status(t('badImg'),true);else if(over)status(t('full')(CONFIG.maxPhotos),true);
+}
+async function show(p){
+  if(sending||opening||(p===cur&&photo))return;
+  opening=true;
+  try{
+    const c=toCanvas(await decode(p.blob),CONFIG.maxSide);
+    if(cur)Object.assign(cur,{lines,history});
+    free(photo);photo=c;cur=p;lines=p.lines;history=p.history;draft=null;$('notes').value=p.notes;say('');
+    $('start').hidden=true;$('editor').hidden=false;opening=false;refresh();fit();
+  }catch(e){status(t('badImg'),true);}
+  finally{opening=false;refresh();}
+}
+function drop(p){photos=photos.filter(x=>x!==p);if(p===cur){cur=null;free(photo);photo=null;lines=[];history=[];}}
+for(const id of['cam','gal','cam2','gal2'])$(id).onchange=e=>{const f=[...e.target.files];e.target.value='';addPhotos(f);};
+$('notes').oninput=()=>{if(cur)cur.notes=$('notes').value;};
+$('retake').onclick=()=>{
+  if(!cur||sending||opening||((lines.length||cur.notes)&&!confirm(t('remove'))))return;
+  const i=photos.indexOf(cur);drop(cur);say('');
+  if(photos.length)show(photos[Math.min(i,photos.length-1)]);else{$('editor').hidden=true;$('start').hidden=false;}
+};
 
 // ---- view ----
 function fit(keep){
@@ -320,27 +373,40 @@ async function toJpg(canvas){
   for(let q=.9;q>.3;q-=.15){const b=await new Promise(r=>canvas.toBlob(r,'image/jpeg',q));if(b&&b.size<=CONFIG.maxBytes)return b;}
   throw new Error('image');
 }
-function drawnPhoto(){
-  const c=document.createElement('canvas');c.width=photo.width;c.height=photo.height;const x=c.getContext('2d');x.drawImage(photo,0,0);
-  const u=Math.max(photo.width,photo.height)/600,taken=[];
-  lines.forEach((l,i)=>paintLine(x,l,i,u));lines.forEach((l,i)=>paintLabel(x,l,i,u,c.width,c.height,taken,T.ar[l.type])); // the office reads Arabic
-  return c;
+async function drawnPhoto(p){
+  const c=toCanvas(await decode(p.blob),CONFIG.maxSide),x=c.getContext('2d'),u=Math.max(c.width,c.height)/600,taken=[];
+  p.lines.forEach((l,i)=>paintLine(x,l,i,u));p.lines.forEach((l,i)=>paintLabel(x,l,i,u,c.width,c.height,taken,T.ar[l.type])); // the office reads Arabic
+  const size={w:c.width,h:c.height},blob=p.lines.length?await toJpg(c):null;free(c);return{...size,blob};
 }
+async function sendPhoto(p,left){
+  const r1=n=>Math.round(n*10)/10,d=await drawnPhoto(p);
+  const data={order:$('order').value,worker:$('worker').value,notes:p.notes.trim(),created_at:new Date().toISOString(),image_width:d.w,image_height:d.h,
+    measurements:p.lines.map((l,i)=>({no:i+1,type:l.type,value:l.value,unit:l.unit,value_cm:Math.round(l.value*TO_CM[l.unit]*1e4)/1e4,x1:r1(l.x1),y1:r1(l.y1),x2:r1(l.x2),y2:r1(l.y2)}))};
+  const form=new FormData();form.append('data',JSON.stringify(data));form.append('photo',p.key);form.append('left',left);
+  if(d.blob)form.append('image',d.blob,'measured.jpg');form.append('original',p.blob,'original.jpg');
+  const r=await fetch(CONFIG.endpoint,{method:'POST',body:form}),j=await r.json().catch(()=>null);
+  if(!r.ok)throw Object.assign(new Error('refused'),{say:j&&(j.message||j.error)});
+}
+// One photo at a time, measured ones first. A photo leaves the list once it is
+// stored, so after a failure Send continues with what is left.
 async function send(){
-  if(sending||sent||!CONFIG.endpoint)return;
-  if(!lines.length){say(t('need'));return;}
-  sending=true;say('');refresh();
-  try{
-    const r1=n=>Math.round(n*10)/10;
-    const data={order:$('order').value,worker:$('worker').value,notes:$('notes').value.trim(),created_at:new Date().toISOString(),image_width:photo.width,image_height:photo.height,
-      measurements:lines.map((l,i)=>({no:i+1,type:l.type,value:l.value,unit:l.unit,value_cm:Math.round(l.value*TO_CM[l.unit]*1e4)/1e4,x1:r1(l.x1),y1:r1(l.y1),x2:r1(l.x2),y2:r1(l.y2)}))};
-    const form=new FormData();form.append('data',JSON.stringify(data));
-    form.append('image',await toJpg(drawnPhoto()),'measured.jpg');form.append('original',await toJpg(photo),'original.jpg');
-    const r=await fetch(CONFIG.endpoint,{method:'POST',body:form});const j=await r.json().catch(()=>null);
-    if(!r.ok){say((j&&(j.message||j.error))||t('fail'));return;}
-    sent=true;say(t('sent'),true);
-  }catch(e){say(t('fail'));}
-  finally{sending=false;refresh();}
+  if(sending||sent||opening||!CONFIG.endpoint||!photos.length)return;
+  if(cur)Object.assign(cur,{lines,history});
+  const bare=photos.filter(p=>!p.lines.length);
+  if(bare.length===photos.length&&!CONFIG.photosOnly){say(t('need'));return;}
+  if(bare.length&&!confirm(t('bare')(bare.length)))return;
+  const queue=[...photos.filter(p=>p.lines.length),...bare],total=queue.length;let n=0,err=null;
+  sending=true;refresh();
+  for(const p of queue){
+    say(total>1?`${t('sending')} ${n+1}/${total}`:'',true);
+    try{await sendPhoto(p,total-n-1);}catch(e){err=e;break;}
+    n++;if(n<total){if(p===cur)cur=null;photos=photos.filter(x=>x!==p);if(cur)refresh();}
+  }
+  sending=false;
+  if(!err){sent=true;CONFIG.photosOnly=true;say(t('sent'),true);refresh();return;}
+  if(n)CONFIG.photosOnly=true;
+  if(!cur)await show(photos[0]);else refresh();
+  say(n?t('part')(n,total-n):err.say||t('fail')); // the ops page also shows the reason
 }
 $('send').onclick=send;
 if(params.get('order'))$('order').value=params.get('order');

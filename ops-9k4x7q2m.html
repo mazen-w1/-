@@ -1935,6 +1935,8 @@ input:focus,select:focus,textarea:focus{box-shadow:inset 0 1px 3px rgba(74,14,23
   .ms-form{grid-template-columns:1fr;}.ms-facts{grid-template-columns:1fr 1fr;}.ms-items{grid-template-columns:1fr;}
   body:has(#page-measureview.active) .floating-teamchat{display:none;}
 }
+.ms-extras{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;}
+.ms-extras small{display:block;margin-top:4px;font-size:12px;color:var(--text-2);}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -10255,9 +10257,9 @@ const MS_TOOL_PAGE='measurements.html';
 const MS_MAX_ITEMS=20,MS_MAX_IMAGE=10*1024*1024;
 const MS_STATUSES=['new','in_progress','sent','approved','returned'];
 const MS_TEXT={
-  ar:{tag:'أخذ مقاس',new:'جديد',in_progress:'قيد التنفيذ',sent:'تم الإرسال',approved:'معتمد',returned:'مطلوب إعادة',client:'العميل',linked:'الطلب المرتبط',phone:'الجوال',place:'الموقع',when:'الموعد',notes:'ملاحظات',photos:'صور مرفقة',items:'المطلوب قياسه',call:'اتصال بالعميل',map:'فتح الموقع في الخرائط',shoot:'تصوير وتحديد المقاس',more:'إضافة صورة أخرى',count:'صور مرسلة',need:'لم تُرسل صورة بعد',redo:'مطلوب إعادة التصوير',finish:'إنهاء الطلب',finishHint:'أرسل صورة واحدة على الأقل لكل بند لإنهاء الطلب',confirm:'إنهاء الطلب وإرساله للإدارة؟ لن تستطيع إضافة صور بعد ذلك.',finished:'✓ تم إرسال الطلب للإدارة',reason:'سبب الإعادة',saved:'✓ تم حفظ المقاسات',close:'إغلاق',closeAsk:'إغلاق الأداة؟ المقاسات التي لم تُرسل ستضيع.',noTool:'⚠️ تعذر فتح أداة القياس — أبلغ المدير',fail:'❌ لم يتم الإرسال، حاول مرة أخرى',width:'العرض',height:'الارتفاع',depth:'العمق',other:'أخرى',old:'قبل الإعادة',back:'رجوع',waiting:'تم إرسال الطلب، بانتظار مراجعة الإدارة',okd:'تم اعتماد المقاسات',loading:'جاري التحميل...'},
-  ur:{tag:'پیمائش',new:'نیا',in_progress:'جاری ہے',sent:'بھیج دیا گیا',approved:'منظور شدہ',returned:'دوبارہ کرنا ہے',client:'گاہک',linked:'متعلقہ آرڈر',phone:'موبائل',place:'جگہ',when:'وقت',notes:'نوٹس',photos:'منسلک تصاویر',items:'کن چیزوں کی پیمائش کرنی ہے',call:'گاہک کو کال کریں',map:'نقشے میں جگہ کھولیں',shoot:'تصویر لیں اور پیمائش لگائیں',more:'ایک اور تصویر شامل کریں',count:'بھیجی گئی تصاویر',need:'ابھی کوئی تصویر نہیں بھیجی گئی',redo:'دوبارہ تصویر لینی ہے',finish:'کام مکمل کریں',finishHint:'کام مکمل کرنے کے لیے ہر چیز کی کم از کم ایک تصویر بھیجیں',confirm:'کام مکمل کر کے انتظامیہ کو بھیجیں؟ اس کے بعد آپ تصویر شامل نہیں کر سکیں گے۔',finished:'✓ کام انتظامیہ کو بھیج دیا گیا',reason:'واپس کرنے کی وجہ',saved:'✓ پیمائش محفوظ ہو گئی',close:'بند کریں',closeAsk:'ٹول بند کریں؟ جو پیمائش نہیں بھیجی گئی وہ ضائع ہو جائے گی۔',noTool:'⚠️ پیمائش کا ٹول نہیں کھل سکا — مینیجر کو بتائیں',fail:'❌ نہیں بھیجا جا سکا، دوبارہ کوشش کریں',width:'چوڑائی',height:'اونچائی',depth:'گہرائی',other:'دیگر',old:'واپسی سے پہلے',back:'واپس',waiting:'کام بھیج دیا گیا ہے، انتظامیہ کی جانچ کا انتظار ہے',okd:'پیمائش منظور ہو گئی',loading:'لوڈ ہو رہا ہے...'},
-  en:{tag:'Measurement',new:'New',in_progress:'In progress',sent:'Sent',approved:'Approved',returned:'Redo needed',client:'Client',linked:'Linked order',phone:'Mobile',place:'Location',when:'Appointment',notes:'Notes',photos:'Attached photos',items:'What to measure',call:'Call client',map:'Open in Maps',shoot:'Take photo and measure',more:'Add another photo',count:'Photos sent',need:'No photo sent yet',redo:'Needs a new photo',finish:'Finish request',finishHint:'Send at least one photo for every item to finish',confirm:'Finish and send to the office? You will not be able to add photos after this.',finished:'✓ Sent to the office',reason:'Reason for redo',saved:'✓ Measurements saved',close:'Close',closeAsk:'Close the tool? Measurements you have not sent will be lost.',noTool:'⚠️ The measuring tool could not open — tell the manager',fail:'❌ Not sent, please try again',width:'Width',height:'Height',depth:'Depth',other:'Other',old:'Before redo',back:'Back',waiting:'Sent. Waiting for the office to review',okd:'Measurements approved',loading:'Loading...'}
+  ar:{tag:'أخذ مقاس',new:'جديد',in_progress:'قيد التنفيذ',sent:'تم الإرسال',approved:'معتمد',returned:'مطلوب إعادة',client:'العميل',linked:'الطلب المرتبط',phone:'الجوال',place:'الموقع',when:'الموعد',notes:'ملاحظات',photos:'صور مرفقة',items:'المطلوب قياسه',call:'اتصال بالعميل',map:'فتح الموقع في الخرائط',shoot:'تصوير وتحديد المقاس',more:'إضافة صور أخرى',count:'صور مرسلة',need:'لم تُرسل صورة بعد',redo:'مطلوب إعادة التصوير',finish:'إنهاء الطلب',finishHint:'أرسل صورة واحدة على الأقل لكل بند لإنهاء الطلب',confirm:'إنهاء الطلب وإرساله للإدارة؟ لن تستطيع إضافة صور بعد ذلك.',finished:'✓ تم إرسال الطلب للإدارة',reason:'سبب الإعادة',saved:'✓ تم حفظ المقاسات',close:'إغلاق',closeAsk:'إغلاق الأداة؟ المقاسات التي لم تُرسل ستضيع.',noTool:'⚠️ تعذر فتح أداة القياس — أبلغ المدير',fail:'❌ لم يتم الإرسال، حاول مرة أخرى',width:'العرض',height:'الارتفاع',depth:'العمق',other:'أخرى',old:'قبل الإعادة',back:'رجوع',waiting:'تم إرسال الطلب، بانتظار مراجعة الإدارة',okd:'تم اعتماد المقاسات',loading:'جاري التحميل...'},
+  ur:{tag:'پیمائش',new:'نیا',in_progress:'جاری ہے',sent:'بھیج دیا گیا',approved:'منظور شدہ',returned:'دوبارہ کرنا ہے',client:'گاہک',linked:'متعلقہ آرڈر',phone:'موبائل',place:'جگہ',when:'وقت',notes:'نوٹس',photos:'منسلک تصاویر',items:'کن چیزوں کی پیمائش کرنی ہے',call:'گاہک کو کال کریں',map:'نقشے میں جگہ کھولیں',shoot:'تصویر لیں اور پیمائش لگائیں',more:'مزید تصاویر شامل کریں',count:'بھیجی گئی تصاویر',need:'ابھی کوئی تصویر نہیں بھیجی گئی',redo:'دوبارہ تصویر لینی ہے',finish:'کام مکمل کریں',finishHint:'کام مکمل کرنے کے لیے ہر چیز کی کم از کم ایک تصویر بھیجیں',confirm:'کام مکمل کر کے انتظامیہ کو بھیجیں؟ اس کے بعد آپ تصویر شامل نہیں کر سکیں گے۔',finished:'✓ کام انتظامیہ کو بھیج دیا گیا',reason:'واپس کرنے کی وجہ',saved:'✓ پیمائش محفوظ ہو گئی',close:'بند کریں',closeAsk:'ٹول بند کریں؟ جو پیمائش نہیں بھیجی گئی وہ ضائع ہو جائے گی۔',noTool:'⚠️ پیمائش کا ٹول نہیں کھل سکا — مینیجر کو بتائیں',fail:'❌ نہیں بھیجا جا سکا، دوبارہ کوشش کریں',width:'چوڑائی',height:'اونچائی',depth:'گہرائی',other:'دیگر',old:'واپسی سے پہلے',back:'واپس',waiting:'کام بھیج دیا گیا ہے، انتظامیہ کی جانچ کا انتظار ہے',okd:'پیمائش منظور ہو گئی',loading:'لوڈ ہو رہا ہے...'},
+  en:{tag:'Measurement',new:'New',in_progress:'In progress',sent:'Sent',approved:'Approved',returned:'Redo needed',client:'Client',linked:'Linked order',phone:'Mobile',place:'Location',when:'Appointment',notes:'Notes',photos:'Attached photos',items:'What to measure',call:'Call client',map:'Open in Maps',shoot:'Take photo and measure',more:'Add more photos',count:'Photos sent',need:'No photo sent yet',redo:'Needs a new photo',finish:'Finish request',finishHint:'Send at least one photo for every item to finish',confirm:'Finish and send to the office? You will not be able to add photos after this.',finished:'✓ Sent to the office',reason:'Reason for redo',saved:'✓ Measurements saved',close:'Close',closeAsk:'Close the tool? Measurements you have not sent will be lost.',noTool:'⚠️ The measuring tool could not open — tell the manager',fail:'❌ Not sent, please try again',width:'Width',height:'Height',depth:'Depth',other:'Other',old:'Before redo',back:'Back',waiting:'Sent. Waiting for the office to review',okd:'Measurements approved',loading:'Loading...'}
 };
 // Server answers → words. Shown in the worker's language where it matters to them.
 const MS_ERRORS={
@@ -10470,10 +10472,13 @@ function buildMeasureView(){
     if(!adm)return`<div class="ms-item ${redo?'redo':done[i.id]?'ok':''}">${head}
       ${now.length?`<div class="ms-thumbs" style="margin-bottom:10px;">${now.map(s=>msImgHtml(key,s.id,'image',s.image.size)).join('')}</div>`:''}
       ${open?`<button class="ms-big" style="background:${done[i.id]?'#0F766E':'var(--maroon)'};" onclick="openMeasureTool('${key}','${i.id}')"><i class="ti ti-camera"></i> ${esc(msT(done[i.id]?'more':'shoot'))}</button>`:''}</div>`;
-    return`<div class="ms-item ${redo?'redo':done[i.id]?'ok':''}">${head}${subs.map(s=>`<div class="ms-sub ${s.old?'old':''}">
+    // Photos sent without measurements: shown together, after the measured ones.
+    const extras=old=>{const l=subs.filter(s=>!s.rows&&s.old===old);return l.length?`<div class="ms-sub ${old?'old':''}"><div class="ms-sub-meta">${old?`<span class="ms-st returned">${esc(msT('old'))}</span>`:''}<strong>صور إضافية بدون مقاسات (${l.length})</strong><span><i class="ti ti-user"></i> ${esc(l[0].worker)}</span><span><i class="ti ti-clock"></i> <bdi>${esc(msTime(l[0].at))}</bdi></span></div><div class="ms-extras">${l.map(s=>`<div>${msImgHtml(key,s.id,'original',s.original.size)}${s.notes?`<small>${esc(s.notes)}</small>`:''}</div>`).join('')}</div></div>`:'';};
+    const measured=old=>subs.filter(s=>s.rows&&s.old===old).map(s=>`<div class="ms-sub ${s.old?'old':''}">
       <div class="ms-sub-meta">${s.old?`<span class="ms-st returned">${esc(msT('old'))}</span>`:''}<span><i class="ti ti-user"></i> ${esc(s.worker)}</span><span><i class="ti ti-clock"></i> <bdi>${esc(msTime(s.at))}</bdi></span>${s.notes?`<span><i class="ti ti-note"></i> ${esc(s.notes)}</span>`:''}</div>
       <div class="ms-sub-grid"><div><div class="ms-cap">الصورة بالمقاسات</div>${msImgHtml(key,s.id,'image',s.image.size)}</div><div><div class="ms-cap">الصورة الأصلية</div>${msImgHtml(key,s.id,'original',s.original.size)}</div>
-      <div class="t tbl-wrap"><table class="ms-table"><thead><tr><th>#</th><th>النوع</th><th>المقاس</th><th>بالسنتيمتر</th></tr></thead><tbody>${Object.values(s.rows||{}).map(m=>`<tr><td>${esc(m.no)}</td><td>${esc(MS_TEXT.ar[m.type]||m.type)}</td><td><strong dir="ltr">${esc(m.value)} ${esc(m.unit)}</strong></td><td dir="ltr">${esc(m.value_cm)}</td></tr>`).join('')}</tbody></table></div></div></div>`).join('')}</div>`;
+      <div class="t tbl-wrap"><table class="ms-table"><thead><tr><th>#</th><th>النوع</th><th>المقاس</th><th>بالسنتيمتر</th></tr></thead><tbody>${Object.values(s.rows||{}).map(m=>`<tr><td>${esc(m.no)}</td><td>${esc(MS_TEXT.ar[m.type]||m.type)}</td><td><strong dir="ltr">${esc(m.value)} ${esc(m.unit)}</strong></td><td dir="ltr">${esc(m.value_cm)}</td></tr>`).join('')}</tbody></table></div></div></div>`).join('');
+    return`<div class="ms-item ${redo?'redo':done[i.id]?'ok':''}">${head}${measured(false)}${extras(false)}${measured(true)}${extras(true)}</div>`;
   };
   const fact=(k,v,c='',ltr)=>v?`<div class="${c}"><small>${esc(msT(k))}</small><b${ltr?' dir="ltr"':''}>${esc(v)}</b></div>`:'';
   const reviews=Object.values(d.reviews||{}).sort((a,b)=>b.at-a.at);
@@ -10583,7 +10588,7 @@ async function openMeasureTool(rid,item){
   const o=measureOrders[rid],it=msItems(rid).find(i=>i.id===item);if(!o||!it)return;
   const ok=await fetch(MS_TOOL_PAGE,{method:'HEAD',cache:'no-cache'}).then(r=>r.ok,()=>false);
   if(!ok){toast(msT('noTool'));return;}
-  const ctx={request_id:rid,item_id:item,submission_id:msNewId(),order:o.id||rid,worker:cu.name,lang:msLang()};
+  const ctx={request_id:rid,item_id:item,photos:{},order:o.id||rid,worker:cu.name,lang:msLang()};
   const box=document.createElement('div');box.id='ms-tool';box.className='ms-tool';
   box.innerHTML=`<div class="ms-tool-bar"><span>${esc(o.id)} — ${esc(it.name)}</span><button class="btn btn-out btn-sm" onclick="closeMeasureTool(true)"><i class="ti ti-x"></i> ${esc(msT('close'))}</button></div><iframe allow="camera" title="measure"></iframe>`;
   document.body.appendChild(box);
@@ -10603,18 +10608,18 @@ function msWireTool(w,ctx){
   };
   // Shown for the worker only; the server takes both from the account and request.
   for(const[k,v]of[['order',ctx.order],['worker',ctx.worker]])w.document.querySelectorAll(`#${k},[name="${k}"]`).forEach(i=>{i.value=v;i.readOnly=true;i.dispatchEvent(new w.Event('input',{bubbles:true}));});
-  try{w.eval('CONFIG').endpoint=endpoint;}catch(e){console.warn('measure tool has no CONFIG',e);}
+  try{const c=w.eval('CONFIG');c.maxPhotos=10;c.photosOnly=!!((measureData[ctx.request_id]||{}).done||{})[ctx.item_id];c.endpoint=endpoint;}catch(e){console.warn('measure tool has no CONFIG',e);}
 }
 async function msHandleToolPost(form,ctx){
   try{
     const data=JSON.parse(form.get('data'));data.order=ctx.order;
     // Resending the same work keeps its id, so a lost answer never stores it twice.
     // Work changed after a failed send is a new photo, not a repeat of the old one.
-    const same=JSON.stringify([data.notes,data.measurements,form.get('original').size]);
-    if(ctx.same&&ctx.same!==same)ctx.submission_id=msNewId();
-    ctx.same=same;
-    await msSendImages({request_id:ctx.request_id,item_id:ctx.item_id,submission_id:ctx.submission_id},{image:form.get('image'),original:form.get('original')},data);
-    setTimeout(()=>{ctx.box.remove();toast(msT('saved'));if(_curPage==='measureview')buildMeasureView();},400);
+    const key=form.get('photo')||'1',same=JSON.stringify([data.notes,data.measurements,form.get('original').size]);
+    if(!ctx.photos[key]||ctx.photos[key].same!==same)ctx.photos[key]={same,id:msNewId()};
+    const extra=!data.measurements.length,ids={request_id:ctx.request_id,item_id:ctx.item_id,submission_id:ctx.photos[key].id};
+    await msSendImages(extra?{...ids,extra}:ids,extra?{original:form.get('original')}:{image:form.get('image'),original:form.get('original')},data);
+    if(!Number(form.get('left')))setTimeout(()=>{ctx.box.remove();toast(msT('saved'));if(_curPage==='measureview')buildMeasureView();},400);
     return{status:200,body:{ok:true}};
   }catch(e){
     console.warn('measure send',e);const m=msErr(e)||msT('fail');toast(m);
