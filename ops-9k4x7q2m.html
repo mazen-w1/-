@@ -2007,8 +2007,743 @@ input:focus,select:focus,textarea:focus{box-shadow:inset 0 1px 3px rgba(74,14,23
 @media(max-width:900px){.wf-stats-row{grid-template-columns:repeat(3,1fr)!important;}}
 @media(max-width:520px){.wf-stats-row{grid-template-columns:repeat(2,1fr)!important;}}
 </style>
+<!--theme-->
+<style media="screen">
+/* أقل حجم للنص 13px */
+.brand-text .brand-en:not(:where(#print-area *,.qpv-paper *)),
+.notif-dot:not(:where(#print-area *,.qpv-paper *)),
+.u-avatar:not(:where(#print-area *,.qpv-paper *)),
+.u-name:not(:where(#print-area *,.qpv-paper *)),
+.u-role:not(:where(#print-area *,.qpv-paper *)),
+.sb-info .sb-role:not(:where(#print-area *,.qpv-paper *)),
+.nav-group-label:not(:where(#print-area *,.qpv-paper *)),
+.nav-group-caret:not(:where(#print-area *,.qpv-paper *)),
+.ni .ni-lbl:not(:where(#print-area *,.qpv-paper *)),
+.ni .badge-pill:not(:where(#print-area *,.qpv-paper *)),
+.floating-teamchat .badge-pill:not(:where(#print-area *,.qpv-paper *)),
+.mention-item:not(:where(#print-area *,.qpv-paper *)),
+.breadcrumb:not(:where(#print-area *,.qpv-paper *)),
+.stat-label:not(:where(#print-area *,.qpv-paper *)),
+.stat-trend:not(:where(#print-area *,.qpv-paper *)),
+.btn:not(:where(#print-area *,.qpv-paper *)),
+.btn-sm:not(:where(#print-area *,.qpv-paper *)),
+.btn-xs:not(:where(#print-area *,.qpv-paper *)),
+th:not(:where(#print-area *,.qpv-paper *)),
+td:not(:where(#print-area *,.qpv-paper *)),
+.badge:not(:where(#print-area *,.qpv-paper *)),
+.dept-progress-tip .dpt-step:not(:where(#print-area *,.qpv-paper *)),
+.stage-line-chip-label:not(:where(#print-area *,.qpv-paper *)),
+.urgent-tag:not(:where(#print-area *,.qpv-paper *)),
+.wf-list-search input:not(:where(#print-area *,.qpv-paper *)),
+.wf-list-filterbar select:not(:where(#print-area *,.qpv-paper *)),
+.wf-toggle-chip:not(:where(#print-area *,.qpv-paper *)),
+.row-pill:not(:where(#print-area *,.qpv-paper *)),
+.stage-pill:not(:where(#print-area *,.qpv-paper *)),
+.proof-pill:not(:where(#print-area *,.qpv-paper *)),
+.proof-pill.compact:not(:where(#print-area *,.qpv-paper *)),
+.badge.compact:not(:where(#print-area *,.qpv-paper *)),
+.revision-badge:not(:where(#print-area *,.qpv-paper *)),
+.revision-notes-box .rn-title:not(:where(#print-area *,.qpv-paper *)),
+.revision-notes-box .rn-text:not(:where(#print-area *,.qpv-paper *)),
+.countdown-pill:not(:where(#print-area *,.qpv-paper *)),
+.designer-col-label:not(:where(#print-area *,.qpv-paper *)),
+.designer-col-count:not(:where(#print-area *,.qpv-paper *)),
+.status-section-count:not(:where(#print-area *,.qpv-paper *)),
+.designer-order-head:not(:where(#print-area *,.qpv-paper *)),
+.designer-item-name:not(:where(#print-area *,.qpv-paper *)),
+.designer-action-btn:not(:where(#print-area *,.qpv-paper *)),
+label:not(:where(#print-area *,.qpv-paper *)),
+.dept-header:not(:where(#print-area *,.qpv-paper *)),
+.dept-body select:not(:where(#print-area *,.qpv-paper *)),
+.prod-line-row .dept-header:not(:where(#print-area *,.qpv-paper *)),
+.prod-line-row .dept-body select:not(:where(#print-area *,.qpv-paper *)),
+.prod-line-file-btn:not(:where(#print-area *,.qpv-paper *)),
+.pay-channels-compact .fg label:not(:where(#print-area *,.qpv-paper *)),
+.pay-channels-compact .fg input:not(:where(#print-area *,.qpv-paper *)),
+.row-menu button:not(:where(#print-area *,.qpv-paper *)),
+#add-content label:not(:where(#print-area *,.qpv-paper *)),
+#add-content input:not(:where(#print-area *,.qpv-paper *)),
+#add-content select:not(:where(#print-area *,.qpv-paper *)),
+#add-content textarea:not(:where(#print-area *,.qpv-paper *)),
+#add-content .dept-header:not(:where(#print-area *,.qpv-paper *)),
+#add-content .dept-body select:not(:where(#print-area *,.qpv-paper *)),
+.oc-card label:not(:where(#print-area *,.qpv-paper *)),
+.oc-total-label:not(:where(#print-area *,.qpv-paper *)),
+.oc-total-note:not(:where(#print-area *,.qpv-paper *)),
+.oc-checkbox-row:not(:where(#print-area *,.qpv-paper *)),
+.oc-hint:not(:where(#print-area *,.qpv-paper *)),
+.aow-step-num:not(:where(#print-area *,.qpv-paper *)),
+.aow-step-label:not(:where(#print-area *,.qpv-paper *)),
+.aow-sum-row span:not(:where(#print-area *,.qpv-paper *)),
+.aow-sum-row strong:not(:where(#print-area *,.qpv-paper *)),
+.aow-sum-wf:not(:where(#print-area *,.qpv-paper *)),
+.aow-review-row:not(:where(#print-area *,.qpv-paper *)),
+.aow-review-item:not(:where(#print-area *,.qpv-paper *)),
+.aow-review-empty:not(:where(#print-area *,.qpv-paper *)),
+.oi-badge:not(:where(#print-area *,.qpv-paper *)),
+.oi-main-tag:not(:where(#print-area *,.qpv-paper *)),
+.oi-collapsed-summary:not(:where(#print-area *,.qpv-paper *)),
+.oi-row label:not(:where(#print-area *,.qpv-paper *)),
+.oi-row input:not(:where(#print-area *,.qpv-paper *)),
+.oi-row select:not(:where(#print-area *,.qpv-paper *)),
+.oi-row textarea:not(:where(#print-area *,.qpv-paper *)),
+#add-content .wf-stage-card .dept-header:not(:where(#print-area *,.qpv-paper *)),
+.dept-track-sub-label:not(:where(#print-area *,.qpv-paper *)),
+.dept-track-label:not(:where(#print-area *,.qpv-paper *)),
+.dept-track-person:not(:where(#print-area *,.qpv-paper *)),
+.wf-kanban-count:not(:where(#print-area *,.qpv-paper *)),
+.wf-stat-lbl:not(:where(#print-area *,.qpv-paper *)),
+.wf-stat-pill:not(:where(#print-area *,.qpv-paper *)),
+.wf-detail-card-title:not(:where(#print-area *,.qpv-paper *)),
+.wf-detail-row:not(:where(#print-area *,.qpv-paper *)),
+.wf-htimeline-lbl:not(:where(#print-area *,.qpv-paper *)),
+.oi-card-name:not(:where(#print-area *,.qpv-paper *)),
+.oi-card-qty:not(:where(#print-area *,.qpv-paper *)),
+.qty-chip:not(:where(#print-area *,.qpv-paper *)),
+.qty-ask:not(:where(#print-area *,.qpv-paper *)),
+.oi-card-metrics:not(:where(#print-area *,.qpv-paper *)),
+.od-dept-chip:not(:where(#print-area *,.qpv-paper *)),
+.wf-cal-legend:not(:where(#print-area *,.qpv-paper *)),
+.wf-cal-weekdays>div:not(:where(#print-area *,.qpv-paper *)),
+.wf-cal-daynum:not(:where(#print-area *,.qpv-paper *)),
+.wf-cal-count:not(:where(#print-area *,.qpv-paper *)),
+.wf-day-group-header:not(:where(#print-area *,.qpv-paper *)),
+.wf-tl-date:not(:where(#print-area *,.qpv-paper *)),
+.wf-tl-item:not(:where(#print-area *,.qpv-paper *)),
+.wf-card-id:not(:where(#print-area *,.qpv-paper *)),
+.wf-card-name:not(:where(#print-area *,.qpv-paper *)),
+.wf-card-svc:not(:where(#print-area *,.qpv-paper *)),
+.qt-stage-dot:not(:where(#print-area *,.qpv-paper *)),
+.time-badge:not(:where(#print-area *,.qpv-paper *)),
+.deadline-warn:not(:where(#print-area *,.qpv-paper *)),
+.search-bar input:not(:where(#print-area *,.qpv-paper *)),
+.sort-wrap label:not(:where(#print-area *,.qpv-paper *)),
+.sort-wrap select:not(:where(#print-area *,.qpv-paper *)),
+.quote-line input:not(:where(#print-area *,.qpv-paper *)),
+.dim-col-label:not(:where(#print-area *,.qpv-paper *)),
+.dim-row-input:not(:where(#print-area *,.qpv-paper *)),
+.dim-row-del-btn:not(:where(#print-area *,.qpv-paper *)),
+.item-proof-preview-label:not(:where(#print-area *,.qpv-paper *)),
+.proofs-drawer-tab:not(:where(#print-area *,.qpv-paper *)),
+.proofs-version-meta:not(:where(#print-area *,.qpv-paper *)),
+.dk:not(:where(#print-area *,.qpv-paper *)),
+.dv:not(:where(#print-area *,.qpv-paper *)),
+.chat-msg:not(:where(#print-area *,.qpv-paper *)),
+.chat-meta:not(:where(#print-area *,.qpv-paper *)),
+.chat-input-row input:not(:where(#print-area *,.qpv-paper *)),
+.chat-rec-timer:not(:where(#print-area *,.qpv-paper *)),
+.chat-audio-dur:not(:where(#print-area *,.qpv-paper *)),
+.chat-attach-remove-btn:not(:where(#print-area *,.qpv-paper *)),
+.chat-lightbox-download:not(:where(#print-area *,.qpv-paper *)),
+.event-notif-banner .enb-title:not(:where(#print-area *,.qpv-paper *)),
+.event-notif-banner .enb-msg:not(:where(#print-area *,.qpv-paper *)),
+.qr-box p:not(:where(#print-area *,.qpv-paper *)),
+.dept-upload-title:not(:where(#print-area *,.qpv-paper *)),
+.dept-upload-note:not(:where(#print-area *,.qpv-paper *)),
+.ik-kind-title:not(:where(#print-area *,.qpv-paper *)),
+.ik-kind-status:not(:where(#print-area *,.qpv-paper *)),
+.ik-file-meta:not(:where(#print-area *,.qpv-paper *)),
+.ik-file-del:not(:where(#print-area *,.qpv-paper *)),
+.ik-file-chip-del:not(:where(#print-area *,.qpv-paper *)),
+.ik-empty:not(:where(#print-area *,.qpv-paper *)),
+.ik-dropzone:not(:where(#print-area *,.qpv-paper *)),
+.ik-footer-warning:not(:where(#print-area *,.qpv-paper *)),
+.file-download-link:not(:where(#print-area *,.qpv-paper *)),
+.file-link-ext:not(:where(#print-area *,.qpv-paper *)),
+.file-link-size:not(:where(#print-area *,.qpv-paper *)),
+.ro-notice:not(:where(#print-area *,.qpv-paper *)),
+.contact-box-title:not(:where(#print-area *,.qpv-paper *)),
+.kpi-label:not(:where(#print-area *,.qpv-paper *)),
+.kpi-alert-badge:not(:where(#print-area *,.qpv-paper *)),
+.qa-strip-btn:not(:where(#print-area *,.qpv-paper *)),
+.dept-load-icon:not(:where(#print-area *,.qpv-paper *)),
+.dept-load-label:not(:where(#print-area *,.qpv-paper *)),
+.dept-load-count:not(:where(#print-area *,.qpv-paper *)),
+.dept-load-team:not(:where(#print-area *,.qpv-paper *)),
+.wl-dash-stat-lbl:not(:where(#print-area *,.qpv-paper *)),
+.wl-emp-head:not(:where(#print-area *,.qpv-paper *)),
+.wl-emp-name:not(:where(#print-area *,.qpv-paper *)),
+.wl-emp-stats:not(:where(#print-area *,.qpv-paper *)),
+.alert-card-header:not(:where(#print-area *,.qpv-paper *)),
+.alert-item:not(:where(#print-area *,.qpv-paper *)),
+.client-portal-fab:not(:where(#print-area *,.qpv-paper *)),
+.p-sub:not(:where(#print-area *,.qpv-paper *)),
+.p-badge:not(:where(#print-area *,.qpv-paper *)),
+.l-desc:not(:where(#print-area *,.qpv-paper *)),
+.l-list li:not(:where(#print-area *,.qpv-paper *)),
+.f-item strong:not(:where(#print-area *,.qpv-paper *)),
+.f-item span:not(:where(#print-area *,.qpv-paper *)),
+.f-copy:not(:where(#print-area *,.qpv-paper *)),
+.auth-card-header .p-badge:not(:where(#print-area *,.qpv-paper *)),
+.auth-fields .fg label:not(:where(#print-area *,.qpv-paper *)),
+.auth-remember-check:not(:where(#print-area *,.qpv-paper *)),
+.auth-bottom-link:not(:where(#print-area *,.qpv-paper *)),
+.auth-footer-sep:not(:where(#print-area *,.qpv-paper *)),
+#upload-progress-pct:not(:where(#print-area *,.qpv-paper *)),
+.uq-item-name:not(:where(#print-area *,.qpv-paper *)),
+.uq-item-status:not(:where(#print-area *,.qpv-paper *)),
+.uq-item-error-msg:not(:where(#print-area *,.qpv-paper *)),
+.uq-item-meta:not(:where(#print-area *,.qpv-paper *)),
+.ticker-item:not(:where(#print-area *,.qpv-paper *)),
+.ticker-sep:not(:where(#print-area *,.qpv-paper *)),
+.card-title:not(:where(#print-area *,.qpv-paper *)),
+input:not(:where(#print-area *,.qpv-paper *)),
+select:not(:where(#print-area *,.qpv-paper *)),
+textarea:not(:where(#print-area *,.qpv-paper *)),
+th:not(:where(#print-area *,.qpv-paper *)),
+td:not(:where(#print-area *,.qpv-paper *)),
+.emp-kpi-lbl:not(:where(#print-area *,.qpv-paper *)),
+.tc:not(:where(#print-area *,.qpv-paper *)),
+.tbl-wrap thead th:not(:where(#print-area *,.qpv-paper *)),
+#page-quote label:not(:where(#print-area *,.qpv-paper *)),
+#page-quote input:not(:where(#print-area *,.qpv-paper *)),
+#page-quote select:not(:where(#print-area *,.qpv-paper *)),
+#page-quote textarea:not(:where(#print-area *,.qpv-paper *)),
+#page-quote .tbl-wrap thead th:not(:where(#print-area *,.qpv-paper *)),
+#page-quote .tbl-wrap tbody td:not(:where(#print-area *,.qpv-paper *)),
+.dq-meta:not(:where(#print-area *,.qpv-paper *)),
+.q-info-grid .q-chips .dq-chip:not(:where(#print-area *,.qpv-paper *)),
+.q-foot .dept-upload-box:not(:where(#print-area *,.qpv-paper *)),
+.q-chips .dq-chip:not(:where(#print-area *,.qpv-paper *)),
+.q-bar-total:not(:where(#print-area *,.qpv-paper *)),
+.q-pick-it:not(:where(#print-area *,.qpv-paper *)),
+.q-pick-it small:not(:where(#print-area *,.qpv-paper *)),
+#page-emp .emp-kpi-val:not(:where(#print-area *,.qpv-paper *)),
+#page-emp .emp-kpi-lbl:not(:where(#print-area *,.qpv-paper *)),
+#page-emp .tc:not(:where(#print-area *,.qpv-paper *)),
+#page-emp .emp-card .btn-out:not(:where(#print-area *,.qpv-paper *)),
+#order-modal .dk:not(:where(#print-area *,.qpv-paper *)),
+.od-header-meta:not(:where(#print-area *,.qpv-paper *)),
+.od-progress-lbl:not(:where(#print-area *,.qpv-paper *)),
+.od-prodline-head:not(:where(#print-area *,.qpv-paper *)),
+.od-prodline-summary:not(:where(#print-area *,.qpv-paper *)),
+.od-summary-lbl:not(:where(#print-area *,.qpv-paper *)),
+.od-dept-sub:not(:where(#print-area *,.qpv-paper *)),
+.od-checklist-item:not(:where(#print-area *,.qpv-paper *)),
+.od-dept-section-lbl:not(:where(#print-area *,.qpv-paper *)),
+.od-dept-notes textarea:not(:where(#print-area *,.qpv-paper *)),
+.od-proof-card h4:not(:where(#print-area *,.qpv-paper *)),
+.od-proof-meta:not(:where(#print-area *,.qpv-paper *)),
+.od-timeline-dot:not(:where(#print-area *,.qpv-paper *)),
+.od-timeline-body:not(:where(#print-area *,.qpv-paper *)),
+.ad-detail-row:not(:where(#print-area *,.qpv-paper *)),
+.od-file-category-title:not(:where(#print-area *,.qpv-paper *)),
+.ofm-uploader-av:not(:where(#print-area *,.qpv-paper *)),
+.ofm-uploader-name:not(:where(#print-area *,.qpv-paper *)),
+.ofm-uploader-role:not(:where(#print-area *,.qpv-paper *)),
+.ofm-tag:not(:where(#print-area *,.qpv-paper *)),
+.ofm-item-label:not(:where(#print-area *,.qpv-paper *)),
+.ofm-file-time:not(:where(#print-area *,.qpv-paper *)),
+.od-items-compact-table:not(:where(#print-area *,.qpv-paper *)),
+.od-items-compact-table th:not(:where(#print-area *,.qpv-paper *)),
+.od-items-compact-table select:not(:where(#print-area *,.qpv-paper *)),
+.od-mgr-controls-title:not(:where(#print-area *,.qpv-paper *)),
+.od-fin-title:not(:where(#print-area *,.qpv-paper *)),
+.od-fin-row:not(:where(#print-area *,.qpv-paper *)),
+.om-acc-header:not(:where(#print-area *,.qpv-paper *)),
+.header-search-bar input:not(:where(#print-area *,.qpv-paper *)),
+.hsr-item-client:not(:where(#print-area *,.qpv-paper *)),
+.hsr-item-meta:not(:where(#print-area *,.qpv-paper *)),
+.hsr-empty:not(:where(#print-area *,.qpv-paper *)),
+.gov-cat-box span:not(:where(#print-area *,.qpv-paper *)),
+.gov-hub-card-title:not(:where(#print-area *,.qpv-paper *)),
+.gov-cal-cell:not(:where(#print-area *,.qpv-paper *)),
+.ms-tag:not(:where(#print-area *,.qpv-paper *)),
+.ms-st:not(:where(#print-area *,.qpv-paper *)),
+.ms-facts small:not(:where(#print-area *,.qpv-paper *)),
+.ms-sub-meta:not(:where(#print-area *,.qpv-paper *)),
+.ms-img:not(:where(#print-area *,.qpv-paper *)),
+.ms-cap:not(:where(#print-area *,.qpv-paper *)),
+.ms-table:not(:where(#print-area *,.qpv-paper *)),
+.ms-extras small:not(:where(#print-area *,.qpv-paper *)),
+.ms-from:not(:where(#print-area *,.qpv-paper *)),
+.ms-grp-h b:not(:where(#print-area *,.qpv-paper *)),
+.ms-grp-h>span:not(:where(#print-area *,.qpv-paper *)),
+.ms-ph-n:not(:where(#print-area *,.qpv-paper *)),
+.ms-pick:not(:where(#print-area *,.qpv-paper *)),
+.ms-link-row small:not(:where(#print-area *,.qpv-paper *)),
+.ms-link-row em:not(:where(#print-area *,.qpv-paper *)),
+.ms-rejected:not(:where(#print-area *,.qpv-paper *)){font-size:13px!important;}
+.app [style*="font-size:6.5px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+.app [style*="font-size:7px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+.app [style*="font-size:8px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+.app [style*="font-size:8.5px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+.app [style*="font-size:9px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+.app [style*="font-size:9.5px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+.app [style*="font-size:10px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+.app [style*="font-size:10.5px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+.app [style*="font-size:11px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+.app [style*="font-size:11.5px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+.app [style*="font-size:12px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+.app [style*="font-size:12.5px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+.modal-overlay [style*="font-size:6.5px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+.modal-overlay [style*="font-size:7px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+.modal-overlay [style*="font-size:8px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+.modal-overlay [style*="font-size:8.5px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+.modal-overlay [style*="font-size:9px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+.modal-overlay [style*="font-size:9.5px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+.modal-overlay [style*="font-size:10px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+.modal-overlay [style*="font-size:10.5px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+.modal-overlay [style*="font-size:11px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+.modal-overlay [style*="font-size:11.5px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+.modal-overlay [style*="font-size:12px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+.modal-overlay [style*="font-size:12.5px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+#ls [style*="font-size:6.5px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+#ls [style*="font-size:7px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+#ls [style*="font-size:8px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+#ls [style*="font-size:8.5px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+#ls [style*="font-size:9px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+#ls [style*="font-size:9.5px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+#ls [style*="font-size:10px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+#ls [style*="font-size:10.5px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+#ls [style*="font-size:11px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+#ls [style*="font-size:11.5px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+#ls [style*="font-size:12px"]:not(i):not(:where(#print-area *,.qpv-paper *)),
+#ls [style*="font-size:12.5px"]:not(i):not(:where(#print-area *,.qpv-paper *)){font-size:13px!important;}
+/* ================================================================
+   النمط الجديد (المرحلة 1): الألوان والخلفية والأزرار والجداول والنوافذ
+   للشاشة فقط (media="screen")، والمطبوعات تحتفظ بألوانها الأصلية.
+   ================================================================ */
+:root{
+  --maroon:#7A1D2F; --maroon-dark:#2A070D; --maroon-mid:#8F2B3F; --wine-head:#691626;
+  --gold:#D4AF37; --gold-light:#F0D060; --gold-soft:rgba(212,175,55,.18); --gold-2:#C9A23A;
+  --bg:#FBF6EC; --surface:#FFFFFF; --surface-2:#FBF6EC; --border:#D9CCBC; --border-soft:#EFE7DB;
+  --text-1:#1A0F0A; --text-2:#4F3A2D; --text-3:#6B594A; --on-dark:#F3E4DC; --danger:#B42318;
+  --radius-sm:10px; --radius-md:12px; --radius-lg:20px; --radius-xl:20px;
+  --shadow-sm:0 2px 8px rgba(20,3,7,.10); --shadow-md:0 8px 20px rgba(20,3,7,.18); --shadow-lg:0 14px 34px rgba(20,3,7,.34);
+  --wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath fill='%237A1D2F' d='M0 0H1200V40H0Z'/%3E%3Cpath d='M0 16C240 -4 420 38 700 18S1050 2 1200 14V40H0Z' fill='%238F2B3F'/%3E%3Cpath d='M0 26C240 8 430 44 720 26S1060 12 1200 24V41H0Z' fill='%23691626'/%3E%3Cpath d='M0 21C240 2 425 41 710 22S1055 7 1200 19' fill='none' stroke='%23D4AF37' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --wave-head:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 90' preserveAspectRatio='none'%3E%3Cpath d='M0 70C100 52 180 90 300 72S440 58 500 67V90H0Z' fill='%23691626'/%3E%3Cpath d='M0 76C100 58 180 95 300 78S440 64 500 73' fill='none' stroke='%23D4AF37' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+}
+/* عرض السعر والفاتورة وكل ما يُطبع: الألوان الأصلية كما هي */
+#print-area,.qpv-paper{
+  --maroon:#4A0E17; --maroon-dark:#320A10; --maroon-mid:#631420; --gold-soft:rgba(212,175,55,.12); --gold-2:#C5A059;
+  --bg:#F8F7F4; --surface-2:#FAFAFB; --border:#E7E9ED; --border-soft:#EFF1F4; --text-2:#5C4A3A; --text-3:#9B8878;
+  --radius-sm:10px; --radius-md:14px; --radius-lg:18px;
+  font-size:16px;font-weight:400;color:#1A0F0A;
+}
+/* ---- الخلفية المتموجة ---- */
+html{background:#3A0B13;}
+body{background:transparent;}
+.app,.modal-overlay,#ls{font-size:15px;font-weight:600;}
+.site-watermark{display:none;}
+.bg-waves{position:fixed;inset:0;width:100%;height:100%;z-index:-1;background:#3A0B13;pointer-events:none}
+@keyframes sway{0%,100%{transform:translateX(0)}50%{transform:translateX(-46px)}}
+.sway{animation:sway 18s ease-in-out infinite}
+.sway2{animation:sway 26s ease-in-out infinite reverse}
+@media (prefers-reduced-motion:reduce){.sway,.sway2{animation:none}}
+::-webkit-scrollbar{width:9px;height:9px;}
+::-webkit-scrollbar-thumb{background:#C9A23A;}
+:focus-visible{outline:3px solid var(--gold-light);outline-offset:2px;}
+
+/* ---- الشريط العلوي والقائمة (يتغير ترتيبهما في المرحلة 2) ---- */
+.header{background:#4A0F1B;box-shadow:0 8px 20px rgba(20,3,7,.34);}
+.header-search-bar{background:#fff!important;border-color:#fff!important;border-radius:10px!important;}
+.header-search-bar{height:46px;padding-block:0!important;}.header-search-bar input{border:0!important;background:transparent!important;box-shadow:none!important;height:auto!important;padding:0!important;}
+.header-search-bar i{color:var(--text-3)!important;}
+.header-search-bar input{color:var(--text-1)!important;font-size:15px!important;}
+.header-search-bar input::placeholder{color:var(--text-3)!important;}
+.notif-bell,.user-chip{background:rgba(255,255,255,.08);}
+.notif-bell{width:44px;height:44px;}
+.notif-dot{width:auto;min-width:22px;height:22px;padding:0 4px;top:-7px;left:-7px;border-radius:11px;background:var(--gold);color:#2A070D;border-color:#4A0F1B;}
+.clock-chip{color:var(--gold-light);}
+.sidebar{background:rgba(42,7,13,.62);border-left-color:rgba(240,208,96,.22);}
+.sidebar-profile,.sidebar-footer{border-color:rgba(240,208,96,.22);}
+.sb-info .sb-name{color:#fff;}.sb-info .sb-role,.nav-group-label{color:var(--gold-light);}
+.nav-group-label{letter-spacing:0;}
+.ni{color:#fff;min-height:44px;padding:6px 8px;}
+.ni .ni-icon{background:rgba(255,255,255,.10);border-color:transparent;}
+.ni i{color:var(--gold-light);}
+.ni:hover{background:rgba(255,255,255,.10);color:#fff;border-color:transparent;}
+.ni:hover .ni-icon{background:rgba(255,255,255,.14);border-color:transparent;}.ni:hover i{color:var(--gold-light);}
+.ni.active{background:var(--gold);color:#2A070D;border-color:var(--gold);font-weight:800;}
+.ni.active .ni-icon{background:#7A1D2F;border-color:transparent;}.ni.active i{color:var(--gold-light);}
+.ni .badge-pill{background:#FBF3E2;color:#7A1D2F;}
+.sep{background:rgba(240,208,96,.22);}
+@media(max-width:900px){.sidebar{background:#3A0B13;}}
+.floating-teamchat{background:var(--gold);color:#2A070D;}.floating-teamchat:hover{background:var(--gold-light);}
+.floating-teamchat .badge-pill{background:#8E1F33;color:#fff;}
+
+/* ---- عناوين الصفحات والتبويبات فوق الخلفية الغامقة ---- */
+.page-header{border-bottom:0!important;}
+.ptitle,#page-emp .ptitle,#page-quote .ptitle{color:#fff;font-size:26px;letter-spacing:0;}
+.ptitle i,#page-emp .ptitle i,#page-quote .ptitle i{background:#FBF3E2!important;color:#7A1D2F!important;border-radius:50%!important;width:48px!important;height:48px!important;font-size:23px!important;box-shadow:0 0 0 4px rgba(240,208,96,.45)!important;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-inline:4px;}
+.breadcrumb{color:var(--on-dark);}
+.main .tab-bar{border-bottom-color:rgba(240,208,96,.3);gap:8px;padding-bottom:10px;}
+.tab-btn{min-height:44px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--text-1);margin-bottom:0;padding:8px 16px;}
+.tab-btn:hover{color:var(--maroon);}
+.tab-btn.active{background:var(--gold);border-color:var(--gold);color:#2A070D;}
+
+/* ---- البطاقات ---- */
+.card,.stat-card,.kpi-card,.wf-card,.oc-card,.quote-box,.controls-row{color:var(--text-1);}
+.card{border:0;box-shadow:var(--shadow-lg);}
+.card .card{box-shadow:none;border:1px solid var(--border-soft);}
+.card:hover{transform:none;box-shadow:var(--shadow-lg)!important;border-color:var(--border-soft)!important;}
+.card::before,.card:hover::before{display:none;}
+.card-header,#page-quote .card-header{background:var(--surface-2);border-bottom:1px solid var(--border-soft);}
+.card-title,#page-quote .card-title{font-size:18px;font-weight:800;color:var(--maroon);}
+.card-title i{color:#8A6A1C;}
+.stat-card,.stat-card[class*="c-"]{background:#fff;border:0;box-shadow:var(--shadow-md);}
+.stat-label{color:var(--text-3);}
+.stat-value{font-size:26px;font-weight:800;color:var(--maroon);line-height:1.2;}
+.controls-row{background:#fff;border:0;}
+
+/* ---- الأزرار ---- */
+.btn,.btn-sm,.btn-xs{min-height:44px!important;justify-content:center;border-radius:12px!important;font-size:15px!important;font-weight:700;padding:8px 18px!important;}
+.btn-sm{padding:6px 14px!important;font-size:14px!important;border-radius:10px!important;}
+.btn-xs{padding:4px 12px!important;font-size:13px!important;border-radius:10px!important;}
+.btn-brand,.btn-gold,.sidebar-cta,.sidebar-cta-gold,.qbtn-brand,.login-btn-main,.qa-strip-btn:not(.qa-strip-btn-out){background:var(--gold)!important;color:#2A070D!important;border-color:var(--gold)!important;font-weight:800;}
+.btn-brand i,.btn-gold i,.sidebar-cta i,.qbtn-brand i,.login-btn-main i{color:inherit!important;}
+.btn-brand:hover,.btn-gold:hover,.sidebar-cta:hover,.sidebar-cta-gold:hover,.qbtn-brand:hover,.login-btn-main:hover{background:#E3C458!important;}
+.btn-out{background:#fff;color:#4A0E17;border-color:#D3C2AE;}.btn-out:hover{background:#FBF6EC;}
+.btn-red{background:#8E1F33;border-color:#8E1F33;}.btn-red:hover{background:#7A1828;}
+.btn-green{background:#1B6B3A;border-color:#1B6B3A;}.btn-green:hover{background:#15552E;}
+.btn-blue,.btn-purple,.btn-orange{background:#7A1D2F;border-color:#7A1D2F;}
+.btn-blue:hover,.btn-purple:hover,.btn-orange:hover{background:#8F2B3F;}
+.btn-whatsapp{background:#0B7A43;border-color:#0B7A43;}.btn-whatsapp:hover{background:#096236;}
+.btn-icon,.qbtn{width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;border-radius:12px!important;font-size:18px!important;}
+.btn:disabled{opacity:.55;cursor:not-allowed;}
+.wf-toggle-chip,.dq-chip{min-height:44px;border-radius:10px;padding:6px 14px;}
+.wf-toggle-chip.active,.dq-chip.on,.proofs-drawer-tab.active{background:var(--gold);border-color:var(--gold);color:#2A070D;}
+
+.qa-strip-btn{border-radius:12px;min-height:46px;}.qa-strip-btn-out{background:#fff;color:#4A0E17;border-color:#fff;}
+/* ---- الخانات ---- */
+.main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),.main select,.main textarea,
+.modal-box input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),.modal-box select,.modal-box textarea{
+  min-height:44px;font-size:15px!important;font-weight:600;border-radius:10px;border-color:#B9A896;color:var(--text-1);}
+.main input:not([readonly]):not([disabled]),.main select,.main textarea,.modal-box input:not([readonly]):not([disabled]),.modal-box select,.modal-box textarea{background-color:#fff;}
+.main .search-bar input,.main .wf-list-search input,.modal-box .search-bar input{border:0!important;background:transparent!important;min-height:0!important;box-shadow:none!important;padding:0!important;}
+.search-bar,.wf-list-search{border-color:#B9A896;min-height:46px;background:#fff;color:var(--text-1);}
+.main input::placeholder,.modal-box input::placeholder,textarea::placeholder{color:#7A6858;}
+input[type=checkbox],input[type=radio]{accent-color:#7A1D2F;}
+.main label,.modal-box label{color:var(--text-1);}
+
+/* ---- الجداول: رأس عنابي فوقه شريط متموج بخط ذهبي ---- */
+.main thead,.modal-box thead{background:var(--wave) top/100% 26px no-repeat,var(--wine-head);}
+.main thead th,.modal-box thead th{background:transparent!important;color:#fff!important;font-size:14px!important;font-weight:700;letter-spacing:0!important;padding-top:34px!important;padding-bottom:10px!important;border:0!important;text-transform:none;}
+.main thead tr+tr th,.modal-box thead tr+tr th{padding-top:8px!important;}
+.main td,.modal-box td{font-size:15px;border-bottom-color:var(--border-soft);}
+.main tbody tr:hover>td,.modal-box tbody tr:hover>td{background-color:#FBF6EC;}
+.tbl-wrap{border:0;background:#fff;color:var(--text-1);}
+.main>.page .tbl-wrap:not(.card *){box-shadow:var(--shadow-lg);}
+
+.main table:has(>thead),.modal-box table:has(>thead){background:linear-gradient(var(--wine-head),var(--wine-head)) top/100% 56px no-repeat;}
+.wf-dense-table th:last-child{width:164px!important;}
+/* ---- النوافذ ---- */
+.modal-overlay{background:rgba(26,4,9,.72);}
+.modal-box,#order-modal .modal-box{border:0;border-radius:22px;box-shadow:0 30px 70px rgba(10,1,4,.6);color:var(--text-1);}
+.modal-box.proofs-drawer-box{border-radius:0;}
+.modal-box>.modal-header,#order-modal .modal-header{position:relative;margin:-26px -26px 20px;padding:18px 22px 26px;background:var(--wave-head) center/100% 100% no-repeat,#7A1D2F;border:0;color:#fff;}
+.modal-box[style*="padding:0"]>.modal-header{margin:0;}
+#order-modal .modal-header::after{display:none;}
+.modal-header .modal-title,.modal-header .modal-title *{color:#fff!important;}
+.modal-title{font-size:21px!important;font-weight:800;}
+.modal-title i,.modal-header .modal-title i{color:var(--gold-light)!important;}
+.btn-close,#order-modal .btn-close{background:#FBF3E2;color:#7A1D2F;width:44px;height:44px;flex:none;font-size:22px;}
+.btn-close:hover,#order-modal .btn-close:hover{background:#fff;color:#8E1F33;transform:none;}
+@media(max-width:520px){.modal-box>.modal-header,#order-modal .modal-header{margin:-16px -16px 16px;padding:14px 16px 22px;}}
+
+/* ---- شارات ---- */
+.badge{font-size:13px!important;padding:4px 12px!important;border-radius:9px;}
+.b-urg,.urgent-tag{border-radius:9px;}
+.urgent-tag,.overdue-pill{background:#B42318;}
+
+/* ---- الدخول ---- */
+.portal-bg{background:transparent;}.portal-bg::after{display:none;}
+.auth-card-glass{background:#fff;border:0;box-shadow:0 30px 70px rgba(10,1,4,.6);backdrop-filter:none;-webkit-backdrop-filter:none;overflow:hidden;}
+.auth-card-header{margin:-38px -34px 26px;padding:30px 24px 38px;background:var(--wave-head) center/100% 100% no-repeat,#7A1D2F;}
+.auth-fields .fg label{color:var(--text-1);font-size:15px;}
+.auth-fields .fg input{background:#fff;color:var(--text-1);border:1px solid #B9A896;box-shadow:none;font-size:16px;min-height:50px;}
+.auth-fields .fg input:focus{box-shadow:0 0 0 3px rgba(212,175,55,.4);}
+.auth-bottom-link{color:var(--maroon)!important;}
+.login-btn-main{min-height:54px;font-size:18px;box-shadow:none;}
+.portal-footer,.f-copy{color:var(--on-dark);}.f-item span{opacity:1;}
+
+/* ---- نصوص مكتوبة مباشرة فوق الخلفية الغامقة ---- */
+.page>div:not([class]):not([style*="background"]),[id$="-content"]>div:not([class]):not([style*="background"]),[id$="-content"]>div:not([class])>div:not([class]):not([style*="background"]),
+.page-header>div:not([class]):not([style*="background"]){color:var(--on-dark)!important;}
+[id$="-content"]>div:not([class])>div:not([class])>span:not([class]):not([style*="background"]){color:var(--on-dark);}
+.status-section-title{color:#fff;font-size:19px;border-bottom:0;padding-bottom:0;}
+.status-section-count{background:none;border:0;color:var(--gold-light);font-size:16px;}
+.od-dept-section-lbl:not(.card *):not(.od-dept-card *):not(.od-activity-chat-panel *):not(.modal-box *){color:var(--gold-light);letter-spacing:0;font-size:15px;}
+.od-left-col>div>div:not([class]):not([style*="background"]){color:var(--on-dark)!important;}
+#timeline-done-section,.page>div#timeline-done-section{color:var(--gold-light)!important;}
+
+/* ---- خطوات الطلب ---- */
+.aow-step-label,.aow-step-dot.done .aow-step-label{color:var(--on-dark);font-size:15px;}
+.aow-step-dot.active .aow-step-label{color:var(--gold-light);}
+#aow-steps .aow-step-num{width:36px;height:36px;font-size:16px;background:#fff;border-color:#fff;color:#4A0E17;}
+#aow-steps .aow-step-dot.active .aow-step-num,#aow-steps .aow-step-dot.done .aow-step-num{background:var(--gold);border-color:var(--gold);color:#2A070D;}
+.aow-step-sep{background:rgba(240,208,96,.35);}
+.od-progress-lbl:not(.card *):not(.modal-box *){color:var(--on-dark);}
+.od-progress-node.done .od-progress-lbl:not(.card *):not(.modal-box *),.od-progress-node.current .od-progress-lbl:not(.card *):not(.modal-box *){color:#fff;}
+.od-progress-node.done .od-progress-dot{background:#FBF3E2;border-color:#FBF3E2;color:#7A1D2F;}
+.od-progress-node.current .od-progress-dot{background:var(--gold);color:#2A070D;}
+.od-progress-line{background:rgba(255,255,255,.25);}.od-progress-line.done{background:var(--gold);}
+.od-dept-card,.oc-card{border:0;border-radius:20px;box-shadow:var(--shadow-lg);background:#fff;}
+
+/* ---- بطاقات الأرقام ---- */
+.wf-stat-card,.wf-stat-card:hover{background:#fff!important;box-shadow:var(--shadow-md)!important;}
+.wf-stat-card.wf-stat-active{background:#fff!important;border-color:var(--gold-light)!important;box-shadow:0 0 0 2px var(--gold),var(--shadow-md)!important;}
+.wf-stat-num{font-size:30px;font-weight:800;}
+
+/* ---- ألوان الحالات: أغمق قليلاً لتُقرأ بوضوح على الأبيض ---- */
+.app [style*=";color:#10B981"],.app [style^="color:#10B981"],.app [style*=";color:#059669"],.app [style^="color:#059669"],.modal-overlay [style*=";color:#10B981"],.modal-overlay [style^="color:#10B981"]{color:#1B6B3A!important;}
+.app [style*=";color:#EF4444"],.app [style^="color:#EF4444"],.app [style*=";color:#DC2626"],.app [style^="color:#DC2626"],.modal-overlay [style*=";color:#EF4444"],.modal-overlay [style^="color:#EF4444"]{color:#B42318!important;}
+.app [style*=";color:#F59E0B"],.app [style^="color:#F59E0B"],.app [style*=";color:#D97706"],.app [style^="color:#D97706"]{color:#92400E!important;}
+.app [style*=";color:#94A3B8"],.app [style^="color:#94A3B8"]{color:#64574B!important;}
+.app [style*=";color:#0EA5E9"],.app [style^="color:#0EA5E9"]{color:#075985!important;}
+.row-pill{border-radius:8px;}.row-pill[style*="#F59E0B"],.urgent-tag[style]{background:#92400E!important;}
+.proof-pill.proof-waiting,.od-header-meta .proof-waiting{color:#92400E!important;}
+.od-header-meta .proof-approved{color:#065F46!important;}.od-header-meta .proof-revision{color:#9A3412!important;}
+.od-file-category-title>span:not(.card *):not(.od-dept-card *):not(.modal-box *){color:var(--gold-light)!important;}
+.od-timeline-body{color:var(--text-1)!important;}
+.ofm-uploader-av{color:#2A070D!important;}
+.btn[style*="#25D366"]{background:#0B7A43!important;border-color:#0B7A43!important;}
+.wl-emp-row .badge{color:#4F3A2D!important;background:#EFE7DB!important;}
+#page-emp #emp-content span:not([class]):not(.emp-card *):not(.card *){color:var(--on-dark);}
+#urgent-content .card>div,#urgent-content [style*="background:var(--surface"] div{color:var(--text-1);}
+#page-users td .badge{background:#F7ECD2!important;color:#4A0E17!important;font-size:15px!important;padding:6px 16px!important;}
+.user-avatar-lg{font-size:20px;font-weight:800;box-shadow:0 0 0 3px #F1E6D2;text-shadow:0 1px 2px rgba(0,0,0,.45);}
+/* النص الطويل داخل الشارة ينزل لسطر ثانٍ بدل أن ينقطع */
+td .badge:not(:where(.qpv-paper *)),.wf-card .badge,.stage-line-chip .badge{white-space:normal;overflow:visible;line-height:1.35;text-align:center;}
+#add-content .oc-total-box input{font-size:34px!important;color:#fff!important;}
+.wf-dense-table .qbtn{flex:none;}
+.warranty-card .warranty-card-client,.warranty-card .warranty-card-dates{font-size:13px!important;}
+[id$="-content"] [style*="background:var(--surface);border:1.5px solid #FCA5A5"]{color:var(--text-1);}
+#emp-content>div>div>span[style*="--text-3"]:not(.card *):not(.emp-card *){color:var(--on-dark)!important;}
+.modal-header>div>div{color:var(--on-dark)!important;}
+.btn[style*="#0EA5E9,#0284C7"]{background:#7A1D2F!important;border-color:#7A1D2F!important;}
+.stat-card.c-green .stat-value,.stat-card.c-green .stat-value *{color:#1B6B3A!important;}
+/* ---- النافذة المفتوحة فوق الشريط العلوي (كان يغطي زر الإغلاق على الجوال) ---- */
+body:has(.modal-overlay.open) .header{z-index:150;}
+/* ---- الجوال: خانة المستخدم وزر الخروج داخل الشاشة ---- */
+@media(max-width:560px){
+  .header .brand-text{display:none;}
+  .header-right{gap:6px;min-width:0;}
+  .header .user-chip{min-width:0;padding:5px 8px;}
+  .header .user-chip>div:not(.u-avatar){min-width:0;max-width:84px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+  .header .user-chip>div:not(.u-avatar) *{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+}
+
+/* ================= المرحلة 2: الرئيسية والأقسام ================= */
+.sidebar,.sidebar-overlay,.menu-toggle{display:none!important;}
+.brand{cursor:pointer;}
+.main{padding:18px clamp(14px,2.4vw,44px) 28px;}
+.body-wrap{padding-top:calc(var(--header-h) + 14px);}
+#sec-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;}
+#sec-nav:empty{display:none;}
+#sec-nav button{min-height:44px;padding:0 16px;display:inline-flex;align-items:center;gap:8px;flex:none;background:#fff;border:0;border-radius:10px;color:#1A0F0A;font:700 15px Cairo,sans-serif;cursor:pointer;}
+#sec-nav button:first-child{color:#4A0E17;}
+#sec-nav button:hover{background:#FBF6EC;}
+#sec-nav button.on{background:var(--gold);color:#2A070D;}
+.main:has(>.page-tiles.active){display:flex;flex-direction:column;}
+.page-tiles.active{flex:1;display:flex;flex-direction:column;gap:18px;}
+.home-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;}
+.home-top h1{margin:0;color:#fff;font-size:28px;font-weight:800;line-height:1.3;}
+.home-counters{display:flex;flex-wrap:wrap;gap:8px;}
+.hc{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;background:#fff;border:0;border-radius:10px;color:#1A0F0A;font:600 15px Cairo,sans-serif;cursor:pointer;}
+.hc:hover,.home-quick button:hover{background:#FBF6EC;}
+.hc b{font-size:20px;font-weight:800;color:#4A0E17;}.hc-late b{color:#B42318;}.hc-today b{color:#1B6B3A;}
+.tiles{flex:1;display:flex;flex-wrap:wrap;align-items:stretch;gap:clamp(12px,1.2vw,20px);}
+.tile{position:relative;isolation:isolate;overflow:hidden;flex:1 1 max(150px,28%);min-height:170px;padding:clamp(14px,2.2vw,32px);display:flex;flex-direction:column;justify-content:space-between;gap:10px;text-align:right;border:0;border-radius:20px;background:var(--bg);color:var(--fg);box-shadow:0 14px 34px rgba(20,3,7,.34);font-family:Cairo,sans-serif;cursor:pointer;}
+.tiles-1 .tile{flex-basis:90%;}.tiles-2 .tile,.tiles-4 .tile{flex-basis:max(150px,40%);}
+.tile-waves{position:absolute;inset:0;width:100%;height:100%;z-index:-1;}
+.tile-row{width:100%;display:flex;justify-content:space-between;gap:12px;}
+.tile-top{align-items:flex-start;}.tile-end{align-items:flex-end;}
+.tile .coin{width:clamp(60px,6.4vw,112px);height:clamp(60px,6.4vw,112px);flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--coin);color:var(--coin-ic);box-shadow:0 0 0 4px var(--halo),0 10px 22px rgba(20,3,7,.28);transition:transform .25s ease;}
+.tile .coin i{font-size:clamp(30px,3.2vw,54px);}
+.tile .count,.tile .arrow{color:var(--accent);}
+.tile .count{font-size:clamp(34px,3.6vw,64px);font-weight:800;line-height:1.1;}
+.tile .arrow{font-size:30px;flex:none;transition:transform .25s ease;}
+.tile-lbl{display:block;font-size:clamp(20px,2.2vw,36px);font-weight:800;line-height:1.35;}
+.tile-hint{display:block;font-size:clamp(14px,1.3vw,20px);font-weight:600;line-height:1.5;}
+.tile:hover .coin,.tile:focus-visible .coin{transform:translateY(-4px) scale(1.06);}
+.tile:hover .arrow{transform:translateX(-6px);}
+.tile-gold{--bg:#D9B84C;--w1:#E3C766;--w2:#D1AC3A;--w3:#C79F2C;--line:#FBF0C4;--fg:#2A070D;--accent:#4A0E17;--coin:#4A0E17;--coin-ic:#F0D060;--halo:rgba(74,14,23,.18);}
+.tile-wine{--bg:#7A1D2F;--w1:#8F2B3F;--w2:#691626;--w3:#56101E;--line:#D4AF37;--fg:#FFFFFF;--accent:#F0D060;--coin:#FBF3E2;--coin-ic:#7A1D2F;--halo:rgba(240,208,96,.45);}
+.tile-ivory{--bg:#FBF6EC;--w1:#F1E6D2;--w2:#E9D9BE;--w3:#F5ECDC;--line:#C9A23A;--fg:#3A0B13;--accent:#8E1F33;--coin:#7A1D2F;--coin-ic:#F6E3A6;--halo:rgba(201,162,58,.45);}
+.home-quick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+.home-quick>span{margin-left:8px;font-size:16px;font-weight:700;color:var(--gold-light);}
+.home-quick button{flex:1 1 150px;min-height:50px;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:12px;background:#fff;color:#1A0F0A;font:700 15px Cairo,sans-serif;cursor:pointer;}
+.home-quick button i{font-size:20px;color:#7A1D2F;}
+@media(prefers-reduced-motion:reduce){.tile .coin,.tile .arrow{transition:none;}}
+@media(max-width:768px){
+  .on-home .header{height:auto;min-height:var(--header-h);flex-wrap:wrap;padding-block:8px 12px;}
+  .on-home .header-search-wrap{display:block;order:3;flex:1 0 100%;max-width:none;margin:8px 0 0;}
+  .on-home .body-wrap{padding-top:calc(var(--header-h) + 78px);}
+  #sec-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding-inline:14px;}
+  #sec-nav::-webkit-scrollbar{display:none;}
+  .page-tiles.active{gap:14px;}
+  .home-top h1{font-size:24px;}
+  .home-counters{width:100%;}.hc{flex:1 1 0;flex-direction:column;justify-content:center;gap:0;padding:8px 4px;font-size:13px;}
+  .tile .arrow{font-size:22px;}
+  .home-quick>span{width:100%;}
+}
+/* مكان زر المحادثة العائم حتى لا يغطي شيئاً */
+.floating-teamchat .badge-pill{border-radius:11px;}
+.page-tiles.active:not(:has(.home-quick)){padding-bottom:52px;}
+@media(min-width:769px){.home-quick{padding-inline-start:64px;}}
+@media(max-width:768px){.page-tiles.active{padding-bottom:58px;}}
+@media(max-width:768px){.on-home .header>div:first-child{flex:none;}.on-home .header-right{flex:1 1 0;justify-content:flex-end;}}
+
+/* ================= المرحلة 3: أقسام الإنتاج ================= */
+.hc-hold b{color:#4A0E17;}.hc-link{color:#4A0E17;font-weight:700;}.hc-link i{font-size:20px;color:#7A1D2F;}
+.pd-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;}
+.pd{--soft:#F3E4DC;--track:#3A0B13;--fill:#F0D060;--rule:#C99AA0;--ic:#F0D060;position:relative;isolation:isolate;overflow:hidden;min-width:0;padding:clamp(14px,1.7vw,24px);display:flex;flex-direction:column;gap:12px;text-align:right;border:0;border-radius:20px;background:var(--bg);color:#fff;box-shadow:0 14px 34px rgba(20,3,7,.34);font-family:Cairo,sans-serif;cursor:pointer;transition:transform .2s ease;}
+.pd:hover{transform:translateY(-3px);}
+.pd-design,.pd-workshop{--bg:#7A1D2F;--w1:#8F2B3F;--w2:#5C1322;}.pd-print{--bg:#661627;--w1:#7C2436;--w2:#4C0F1B;}.pd-external{--bg:#54121F;--w1:#6A1C2B;--w2:#3F0D16;}
+.pd-hot{--bg:#D4AF37;--w1:#E3C458;--w2:#CDA62C;--soft:#4A2208;--track:#A98622;--fill:#4A0E17;--rule:#8F7420;--ic:#4A0E17;color:#2A070D;}
+.pd>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;}
+.pd-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;font-size:15px;font-weight:700;}
+.pd-top i{font-size:36px;color:var(--ic);}
+.pd-name{font-size:clamp(19px,2vw,26px);font-weight:800;line-height:1.3;}
+.pd-n{font-size:clamp(56px,6.6vw,120px);font-weight:800;line-height:1.05;}
+.pd-cap{display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:600;color:var(--soft);}
+.pd-bar{display:block;height:12px;margin-bottom:2px;border-radius:4px;overflow:hidden;background:var(--track);}.pd-bar>span{display:block;height:100%;background:var(--fill);}
+.pd-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+.pd-stats>span{display:flex;flex-direction:column;font-size:14px;font-weight:600;}.pd-stats b{font-size:23px;font-weight:800;line-height:1.2;}.pd-stats span span,.pd-now span{color:var(--soft);}
+.pd-now{margin-top:auto;padding-top:12px;border-top:1px solid var(--rule);display:flex;flex-direction:column;font-size:15px;font-weight:600;}
+.pd-now b{font-size:18px;font-weight:800;line-height:1.45;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.pr-cols{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;}
+.pr-cols section{min-width:0;padding:20px 22px 10px;background:#fff;color:#1A0F0A;border-radius:20px;box-shadow:var(--shadow-lg);}
+.pr-late{flex:3 1 340px;}.pr-today{flex:2 1 300px;}
+.pr-cols h2{margin:0 0 10px;font-size:22px;font-weight:800;color:#4A0E17;}.pr-cols p{margin:0;padding:14px 0;border-top:1px solid #E3DBD1;font-size:16px;font-weight:600;color:#6B594A;}
+.pr-row{width:100%;min-height:64px;padding:10px 0;display:flex;align-items:center;justify-content:space-between;gap:4px 16px;text-align:right;border:0;border-top:1px solid #E3DBD1;background:none;color:#320A10;font-family:Cairo,sans-serif;cursor:pointer;}
+.pr-row:hover{background:#FBF6EC;}
+.pr-row b{flex:1 1 0;min-width:0;font-size:17px;font-weight:800;line-height:1.4;}.pr-row small{display:block;font-size:14px;font-weight:600;color:#6B594A;}
+.pr-row>span{flex:1 1 0;min-width:0;font-size:15px;font-weight:600;color:#6B594A;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.pr-row em{flex:none;font-style:normal;font-size:16px;font-weight:700;color:#B42318;}.pr-today .pr-row em{color:#6B594A;}
+.pr-more{width:100%;min-height:48px;border:0;border-top:1px solid #E3DBD1;background:none;color:#7A1D2F;font:700 16px Cairo,sans-serif;cursor:pointer;}
+@media(max-width:900px){.pd-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:768px){.home-counters{flex-wrap:wrap;}.hc-link{flex:1 0 100%;flex-direction:row;gap:8px;font-size:15px;}.pr-row{flex-wrap:wrap;}.pr-row b{flex-basis:60%;}.pr-row>span{order:3;flex-basis:100%;}.pr-cols section{padding:16px 16px 8px;}}
+.pr-row b>span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}.pr-row bdi{white-space:nowrap;}
+
+/* ================= المرحلة 4: سير العمل ================= */
+.wf-head{position:relative;z-index:30;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;}
+.page-header>div.wf-vm{position:relative;flex:0 1 310px;color:#1A0F0A!important;}
+.wf-vm button{font-family:Cairo,sans-serif;cursor:pointer;border:0;color:#1A0F0A;text-align:right;}
+.wf-vm-btn{width:100%;min-height:52px;padding:0 16px;display:flex;align-items:center;gap:12px;border-radius:14px;background:#fff;font-size:16px;font-weight:700;box-shadow:0 8px 20px rgba(20,3,7,.28);}
+.wf-vm-btn>span{flex:1;}.wf-vm-btn small{font-size:16px;font-weight:600;color:#6B594A;}.wf-vm-btn>i{font-size:22px;color:#7A1D2F;}
+.wf-vm-list{display:none;position:absolute;top:60px;right:0;left:0;padding:8px;flex-direction:column;gap:2px;border-radius:16px;background:#fff;box-shadow:0 22px 48px rgba(20,3,7,.5);}
+.wf-vm.open .wf-vm-list{display:flex;}
+.wf-vm-list button{min-height:58px;padding:6px 10px;display:flex;align-items:center;gap:12px;border-radius:11px;background:transparent;}
+.wf-vm-list button:hover{background:#FBF6EC;}.wf-vm-list button[aria-pressed=true]{background:#F7ECD2;}
+.wf-vm-list i{width:42px;height:42px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#F3EBDD;color:#7A1D2F;font-size:21px;}
+.wf-vm-list button[aria-pressed=true] i{background:#7A1D2F;color:#F0D060;}
+.wf-vm-list span{display:flex;flex-direction:column;}.wf-vm-list b{font-size:16px;font-weight:800;line-height:1.4;}.wf-vm-list small{font-size:13px;font-weight:600;color:#5C4A3A;}
+/* القائمة */
+.wf-sec-no{width:32px;height:32px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#fff;color:#7A1A2B;font-size:16px;font-weight:800;}
+.wf-sec-revision .wf-sec-no,.wf-sec-onhold .wf-sec-no{background:var(--gold);color:#320A10;}
+.status-section-title[class*=wf-sec-]{display:flex;align-items:center;gap:10px;}
+.wf-sec-empty{margin-bottom:12px;}.wf-sec-empty .status-section-title{margin-bottom:0;}
+.wf-bars{display:flex;gap:4px;margin-top:6px;}.wf-bars span{width:24px;height:7px;border-radius:3px;background:#E3DBD1;}.wf-bars .done{background:#7A1A2B;}.wf-bars .on{background:var(--gold);}
+/* المسار */
+.wp{display:flex;flex-wrap:wrap;gap:14px 6px;}
+.wp-step{flex:1 1 164px;min-width:0;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:10px;padding-bottom:14px;border-radius:16px;background:var(--w2);color:#fff;}
+.wp-wide{flex:2 1 334px;}
+.wp-step>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;}
+.wp-step>header{min-height:104px;padding:12px 26px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--w1);clip-path:polygon(100% 0,18px 0,0 50%,18px 100%,100% 100%,calc(100% - 18px) 50%);}
+.wp-first>header{clip-path:polygon(100% 0,18px 0,0 50%,18px 100%,100% 100%);}
+.wp-side{outline:2px dashed rgba(240,208,96,.55);outline-offset:-2px;}
+.wp-step>header small{font-size:14px;font-weight:700;color:#F8E3A0;}.wp-step>header h2{margin:0;font-size:clamp(16px,1.45vw,24px);font-weight:800;line-height:1.3;color:#fff;}
+.wp-step>header>b{font-size:clamp(32px,3vw,52px);font-weight:800;line-height:1;}
+.wp-cards{margin:0 10px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;}.wp-wide .wp-cards{grid-template-columns:repeat(2,minmax(0,1fr));}
+.wp-step>p{margin:20px 10px;text-align:center;font-size:15px;font-weight:600;}
+.wp-card{display:flex;flex-direction:column;border-radius:12px;background:#fff;color:#1A0F0A;}.wp-late{background:#E9C64F;}
+.wp-card button{width:100%;border:0;background:none;color:inherit;font-family:Cairo,sans-serif;text-align:right;cursor:pointer;}
+.wp-open{flex:1;padding:10px 12px 6px;display:flex;flex-direction:column;border-radius:12px;}
+.wp-open b{font-size:16px;font-weight:800;line-height:1.4;}.wp-open>span{font-size:14px;font-weight:600;line-height:1.45;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.wp-open small{font-size:13px;font-weight:600;color:#4F3A30;}.wp-open em{font-style:normal;font-weight:800;color:#8E1F33;}.wp-open bdi{white-space:nowrap;}
+.wp-card .wp-move{min-height:44px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px solid rgba(74,14,23,.14);color:#7A1A2B;font-size:14px;font-weight:800;}
+.wp-move i{font-size:18px;}.wp-card button:hover{background:rgba(122,29,47,.06);}
+/* كانبان */
+.wk-all{--k:#8E1F33;}.wk-design,.wk-workshop{--k:#7A1D2F;}.wk-print{--k:#6A1828;}.wk-external{--k:#573026;}.wk-delivery{--k:#7A5C14;}.wk-completed,.wk-cancelled{--k:#4C0F1B;}
+.wf-stat-card[class*=wk-],.wf-stat-card[class*=wk-]:hover{background:var(--k)!important;border-color:var(--k);min-height:0;}
+.wf-stat-card[class*=wk-] :is(.wf-stat-num,.wf-stat-lbl){color:#fff;}.wf-stat-card[class*=wk-] .wf-stat-lbl{font-size:15px;}.wf-stat-card[class*=wk-] .wf-stat-num{font-size:34px;}
+.wf-stat-card[class*=wk-] .wf-stat-icon{background:rgba(255,255,255,.14)!important;color:var(--gold-light);box-shadow:none;}
+.wf-stat-card[class*=wk-] .wf-stat-bar-track{background:rgba(0,0,0,.3);}.wf-stat-card[class*=wk-] .wf-stat-bar-fill{background:var(--gold)!important;}
+.wf-stat-card[class*=wk-] .wf-stat-pill{background:none!important;color:#F3E4DC!important;padding:0;font-size:13px;}
+.wf-stat-card.wf-stat-active[class*=wk-]{background:var(--k)!important;border-color:var(--gold-light)!important;}
+.wf-kanban-col{background:var(--k);border:0;border-radius:16px;padding:12px;}
+.wf-kanban-col-header{border-bottom-color:rgba(255,255,255,.2);}.wf-kanban-col-header .badge{background:none!important;color:#fff!important;font-size:18px!important;padding:0!important;border:0;}
+.wf-kanban-count{background:none;color:#fff;font-size:18px;}
+.wf-kanban-list>div:not(.wf-card){color:#F3E4DC!important;}.wf-card-prog{height:6px;}.wf-card-fill{height:6px;background:var(--gold)!important;}
+@media(max-width:600px){.page-header>div.wf-vm{flex:1 0 100%;}.wp-step,.wp-wide{flex:1 0 100%;}.wp-step>header{min-height:80px;}}
+.wf-vm-btn>span{white-space:nowrap;}.page-header>div.wf-vm{flex-basis:330px;}
+.wf-dense-table .proof-pill{white-space:normal;line-height:1.4;overflow:visible;}
+#wf-view-body .wf-stats-row{margin-bottom:16px!important;}
+.wf-card-menu~.wf-card-top .wf-card-id{padding-top:14px;}
+#wf-view-body div:has(>select[onchange*="setWfFilter('priority'"]){flex:1 1 560px;}
+#wf-view-body select[onchange^="setWfFilter"]{flex:1 1 150px;width:auto;min-width:0;}
+#wf-view-body>div[style*="--gold-soft"]{background:#FBF3E2!important;color:#4A0E17!important;font-size:15px!important;}
+
+/* ================= المرحلة 5: الموظفون وبقية الصفحات ================= */
+#page-users .ptitle i{width:58px!important;height:58px!important;font-size:27px!important;}
+#page-users .page-header .btn-brand{min-height:52px;padding:0 24px;border-radius:12px;font-size:16px;}
+#page-users table{table-layout:fixed;width:100%;min-width:0;}
+#page-users th{font-size:15px;padding-inline:24px;}#page-users td{padding:9px 24px;border-bottom:1px solid #EFE7DB;}
+#page-users tbody tr:hover td{background:#FBF6EC;}
+#page-users th:nth-child(1){width:46%!important;}#page-users th:nth-child(2){width:22%!important;}#page-users th:nth-child(3){width:14%!important;}#page-users th:nth-child(4){width:18%!important;}
+#page-users td .user-avatar-lg{width:48px!important;height:48px!important;font-size:20px!important;}
+#page-users td:first-child>div{gap:14px!important;}
+#page-users td .user-avatar-lg+div>div:first-child{font-size:18px;font-weight:800!important;line-height:1.4;}
+#page-users td .user-avatar-lg+div>div+div{font-size:14px!important;font-weight:600;color:#6B594A!important;}
+#page-users td .badge{border-radius:9px;}
+#page-users td:nth-child(3)>div{width:28px!important;height:28px!important;border:0!important;box-shadow:0 0 0 2px #fff,0 0 0 4px #E3D3B4;}
+#page-users td:nth-child(4)>div{gap:10px!important;}
+#page-users td .btn{width:46px;min-width:46px;height:46px;min-height:46px;padding:0;border-radius:12px;font-size:20px;justify-content:center;}
+#page-users td .btn i{font-size:20px;}
+#page-users td .btn-out{background:#F7ECD2;color:#4A0E17;border-color:#F7ECD2;}#page-users td .btn-out:hover{background:#EFDDB4;}
+:is(#edit-user-modal,#add-user-modal) .modal-box{max-width:500px;border-radius:22px;}
+:is(#edit-user-modal,#add-user-modal) .modal-title{font-size:22px;}
+:is(#edit-user-modal,#add-user-modal) .user-avatar-lg{width:88px!important;height:88px!important;font-size:34px!important;}
+:is(#edit-user-modal,#add-user-modal) .fg>label{font-size:15px;font-weight:700;}
+:is(#edit-user-modal,#add-user-modal) .fg :is(input:not([type=color]),select){height:50px;border-radius:12px;border-color:#B9A896;}
+:is(#edit-user-modal,#add-user-modal) .color-picker-row{display:grid;grid-template-columns:repeat(9,38px);justify-content:space-between;gap:10px 6px;}
+:is(#edit-user-modal,#add-user-modal) .color-picker-row>*{width:38px!important;height:38px!important;min-height:0;border-radius:50%!important;}
+:is(#eu-color-row,#nu-color-row)>input::-webkit-color-swatch-wrapper{padding:0;}:is(#eu-color-row,#nu-color-row)>input::-webkit-color-swatch{border:0;border-radius:50%;}
+:is(#edit-user-modal,#add-user-modal) .btn-brand:not(.btn-sm){min-height:56px;font-size:18px;}
+/* بقية الصفحات */
+select:not([multiple]){appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237A1D2F' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:left 12px center!important;background-size:16px!important;padding-left:34px!important;}
+.ik-page-wrap{max-width:none!important;}
+#deptstage-content>.card:has(.wl-emp-head){padding:16px 20px;}
+.wl-emp-stats{gap:0!important;grid-template-columns:repeat(5,84px)!important;}.wl-emp-stats>span{min-width:0!important;text-align:center;font-size:15px;}
+.wl-emp-head .wl-emp-stats>span{font-size:14px;white-space:nowrap;}
+#deptstage-content>div:has(>#deptstage-search)>*{width:auto!important;}#deptstage-person-filter{flex:0 1 260px;}
+#revenue-content>.controls-row>input[type=date]{width:auto!important;flex:0 1 240px;}
+#page-timeline td:first-child strong,#page-revenue td:first-child strong,#page-requests td:nth-child(4){white-space:nowrap;}
+#page-timeline th:first-child,#page-revenue th:first-child{width:130px!important;}#page-timeline th:nth-child(3),#page-timeline th:nth-child(4){width:170px!important;}
+#page-timeline td .badge{white-space:nowrap;}
+@media(max-width:600px){
+#page-users th,#page-users td{padding-inline:8px;}
+#page-users table{min-width:560px;}
+.wl-emp-stats{grid-template-columns:repeat(5,minmax(0,1fr))!important;width:100%;}.wl-emp-stats>span{font-size:14px;}.wl-emp-row{flex-wrap:wrap;}.wl-emp-name{flex:1 0 100%!important;}.wl-emp-head>span:empty{display:none;}.wl-emp-head .wl-emp-stats>span{font-size:13px;}
+#deptstage-content>.card:has(.wl-emp-head){padding:14px 12px;}#deptstage-person-filter{flex:1 1 100%;}
+:is(#edit-user-modal,#add-user-modal) .color-picker-row{grid-template-columns:repeat(7,36px);}
+}
+#page-emp select#emp-role-sel{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237A1D2F' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat left 12px center/16px!important;padding-left:34px!important;}
+.floating-teamchat{z-index:190!important;}
+#page-quote .archive-filter-row{flex-wrap:wrap!important;overflow:visible;}
+@media(max-width:600px){
+#revenue-content>.controls-row>input[type=date]{flex:1 1 100%;}
+#page-emp input[type=date]{flex:1 1 0;min-width:0;width:0;padding-inline:8px!important;}
+#page-quote .archive-filter-row>*{flex:1 1 100%!important;min-width:0;}
+#page-quote .archive-filter-row>div{flex-wrap:wrap;}#page-quote .archive-filter-row>div>:is(input,select){flex:1 1 200px;min-width:0;}
+#maintreq-content>div[style*="1fr 1fr"]{grid-template-columns:minmax(0,1fr)!important;}
+}
+@media(min-width:601px){#page-emp .emp-grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important;gap:14px!important;}}
+@media(max-width:600px){#page-emp div:has(>input[type=date]){flex:1 1 100%;max-width:100%;min-width:0;}#page-emp div:has(>input[type=date])>input{flex:1 1 0!important;min-width:0!important;width:0!important;}}
+@media(max-width:520px){#ls .portal-wrap{padding-top:72px;}}
+</style>
+<!--/theme-->
 </head>
 <body>
+<!--theme--><svg class="bg-waves" aria-hidden="true" viewBox="0 0 1440 1120" preserveAspectRatio="xMidYMid slice">
+  <g class="sway"><path d="M-100 150C120 60 330 260 620 170S1120 40 1560 170V1120H-100Z" fill="#45101A"/><path d="M-100 158C120 68 330 268 620 178S1120 48 1560 178" fill="none" stroke="#D4AF37" stroke-opacity=".35" stroke-width="1.5" vector-effect="non-scaling-stroke"/></g>
+  <g class="sway2"><path d="M-100 420C160 300 420 540 760 430S1240 290 1560 420V1120H-100Z" fill="#501421"/></g>
+  <g class="sway"><path d="M-100 690C180 570 460 800 800 690S1260 560 1560 680V1120H-100Z" fill="#5C1927"/><path d="M-100 702C180 582 460 812 800 702S1260 572 1560 692" fill="none" stroke="#F0D060" stroke-opacity=".3" stroke-width="1.5" vector-effect="non-scaling-stroke"/></g>
+  <g class="sway2"><path d="M-100 930C200 830 480 1020 840 920S1280 820 1560 910V1120H-100Z" fill="#4A0F1B"/></g>
+</svg><!--/theme-->
 <div class="site-watermark" aria-hidden="true"><span>ر</span></div>
 <!-- ====== LOGIN SCREEN ====== -->
 <div id="ls" style="display:block;">
@@ -2057,7 +2792,7 @@ input:focus,select:focus,textarea:focus{box-shadow:inset 0 1px 3px rgba(74,14,23
     <div class="header">
       <div style="display:flex;align-items:center;gap:10px;">
         <button class="menu-toggle" onclick="toggleSidebar()"><i class="ti ti-menu-2"></i></button>
-        <div class="brand">
+        <div class="brand" role="button" tabindex="0" title="الرئيسية" onclick="if(cu)nav('home')" onkeydown="if(event.key==='Enter'&&cu)nav('home')">
           <div class="logo-box">
             <svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="روائع الأفكار الإعلانية">
               <text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-family="'Changa',sans-serif" font-weight="800" font-size="62" fill="rgba(255,255,255,.92)">ر</text>
@@ -2073,7 +2808,7 @@ input:focus,select:focus,textarea:focus{box-shadow:inset 0 1px 3px rgba(74,14,23
       <div class="header-search-wrap" id="header-search-wrap">
         <div class="header-search-bar">
           <i class="ti ti-search"></i>
-          <input id="header-search-input" type="text" placeholder="بحث سريع: العميل، رقم الطلب، رقم عرض السعر..." autocomplete="off"
+          <input id="header-search-input" type="text" placeholder="ابحث: عميل، رقم طلب، عرض سعر، أو اسم صفحة..." autocomplete="off"
                  oninput="onHeaderSearchInput(this.value)"
                  onkeydown="onHeaderSearchKeydown(event)"
                  onfocus="onHeaderSearchInput(this.value)"/>
@@ -2117,6 +2852,14 @@ input:focus,select:focus,textarea:focus{box-shadow:inset 0 1px 3px rgba(74,14,23
       </div>
       <!-- MAIN CONTENT -->
       <div class="main">
+        <nav id="sec-nav" aria-label="الأقسام"></nav>
+        <div class="page page-tiles" id="page-home"></div>
+        <div class="page page-tiles" id="page-sec-new"></div>
+        <div class="page page-tiles" id="page-sec-flow"></div>
+        <div class="page page-tiles" id="page-sec-depts"></div>
+        <div class="page page-tiles" id="page-sec-clients"></div>
+        <div class="page page-tiles" id="page-sec-money"></div>
+        <div class="page page-tiles" id="page-sec-manage"></div>
         <div class="page active" id="page-dash"><div id="dash-content"></div></div>
         <div class="page" id="page-add"><div class="page-header"><div><div class="ptitle"><i class="ti ti-plus"></i> تسجيل طلب</div></div></div><div id="add-content"></div></div>
         <div class="page" id="page-quote"><div id="quote-content"></div></div>
@@ -2583,15 +3326,12 @@ const DEPTS=[
   {key:'print',label:'الطباعة',icon:'ti-printer',color:'#3730A3',roles:['printer']},
   {key:'workshop',label:'الورشة والتركيب',icon:'ti-tools',color:'#9A3412',roles:['workshop']},
 ];
+// ── طاقة كل قسم بعدد الطلبات — عدّل الأرقام هنا فقط (صفحة أقسام الإنتاج) ──
+const PROD_CAPACITY={design:8,print:6,workshop:6,external:5};
 // ── Role-based dynamic redirection (unified single-card login) ──
 // Every account type lands on the module most relevant to its job the
 // moment it authenticates, instead of the old 3-portal pre-selection.
-const ROLE_LANDING={
-  admin:'dash',                                    // Admin/Manager → Executive Dashboard
-  designer:'designer',                              // Designer → Designer Workflow Board
-  printer:'production',workshop:'production',external:'production', // Production/Printing/Workshop → Production Pipeline Queue
-  receiver:'wf',accountant:'wf',follower:'wf',      // Staff/Reception/Accounting → Operations & Invoicing Table
-};
+const ROLE_LANDING={admin:'home',designer:'home',printer:'home',workshop:'home',external:'home',receiver:'home',accountant:'home',follower:'home'};
 /* ── Service type quick-select helper ── */
 const SERVICE_TYPE_PRESETS={
   'تصميم فقط':        {design:true,  external:false, print:false,  workshop:false},
@@ -2952,6 +3692,7 @@ async function enterApp(u){
     const _saved=(cu.type==='admin'&&!_isReload)?null:localStorage.getItem('rawaee_last_page_'+u);
     if(_saved&&document.getElementById('n-'+_saved)){
       _restorePage=_saved;
+      if(_saved==='deptstage')window._deptStageKey=localStorage.getItem('rawaee_last_dept_'+u)||'design';
     }else if(_saved==='orderdetails'){
       // No sidebar button to look up (see the comment in nav() that wrote
       // this) — restorable here only because the order it points to still
@@ -3613,6 +4354,11 @@ function onHeaderSearchInput(val){
   if(!q){wrap.style.display='none';wrap.innerHTML='';return;}
   const matches=headerSearchMatches(q).slice(0,HEADER_SEARCH_MAX_RESULTS);
   const quoteHits=canUseQuotes()?quoteMatches(q).slice(0,4):[];
+  const pageHits=homePageMatches(q);
+  const pagesHtml=pageHits.map(p=>`<div class="hsr-item" onclick="openHeaderSearchPage('${p.id}')">
+      <i class="ti ${p.icon}" style="color:var(--gold);font-size:16px;flex-shrink:0;"></i>
+      <div class="hsr-item-main"><div class="hsr-item-client">${esc(p.label)}</div><div class="hsr-item-meta">صفحة</div></div>
+    </div>`).join('');
   const quotesHtml=quoteHits.map(m=>`<div class="hsr-item" onclick="openHeaderSearchQuote('${m._key}')">
       <i class="ti ti-receipt-2" style="color:var(--gold);font-size:16px;flex-shrink:0;"></i>
       <div class="hsr-item-main">
@@ -3620,7 +4366,7 @@ function onHeaderSearchInput(val){
         <div class="hsr-item-meta">عرض سعر · ${fmtMoney(quoteTotalOf(m))} ر.س · ${esc(m.date||'')}</div>
       </div>
     </div>`).join('');
-  wrap.innerHTML=(matches.length||quoteHits.length)?quotesHtml+matches.map(m=>`<div class="hsr-item" onclick="openHeaderSearchResult('${m._key}')">
+  wrap.innerHTML=(matches.length||quoteHits.length||pageHits.length)?pagesHtml+quotesHtml+matches.map(m=>`<div class="hsr-item" onclick="openHeaderSearchResult('${m._key}')">
       <i class="ti ${m.stageIcon}" style="color:${m.stageColor};font-size:16px;flex-shrink:0;"></i>
       <div class="hsr-item-main">
         <div class="hsr-item-client">${esc(m.client||'—')} — ${esc(m.id||m._key)}</div>
@@ -3637,7 +4383,9 @@ function onHeaderSearchKeydown(e){
     if(!q)return;
     const matches=headerSearchMatches(q);
     const quoteHit=canUseQuotes()?quoteMatches(q)[0]:null;
-    if(quoteHit&&(!matches.length||arNorm(quoteHit.ref)===arNorm(q)))openHeaderSearchQuote(quoteHit._key);
+    const pageHit=homePageMatches(q)[0];
+    if(pageHit&&(arNorm(pageHit.label)===arNorm(q)||(!matches.length&&!quoteHit)))openHeaderSearchPage(pageHit.id);
+    else if(quoteHit&&(!matches.length||arNorm(quoteHit.ref)===arNorm(q)))openHeaderSearchQuote(quoteHit._key);
     else if(matches.length)openHeaderSearchResult(matches[0]._key);
     else toast('⚠️ لا توجد نتيجة مطابقة');
   }else if(e.key==='Escape'){
@@ -4872,6 +5620,7 @@ function buildSidebar(){
   updateRequestsBadgeSidebar();
   updateTeamChatBadge();
   updateWfBadgeSidebar();
+  buildHomeShell();
 }
 function navGroup(label, items){
   const collapsed=(()=>{try{return localStorage.getItem('sbgrp_'+label)==='1';}catch(e){return false;}})();
@@ -4888,6 +5637,177 @@ function toggleSidebarGroup(headerEl){
 function ni(p,ic,lbl,extra='',badgeId=''){
   const badgeHtml=badgeId?`<span id="${badgeId}" class="badge-pill"></span>`:'';
   return`<div class="ni ${extra}" id="n-${p}" onclick="nav('${p}');closeSidebar()"><div class="ni-icon"><i class="ti ${ic}"></i></div><span class="ni-lbl">${lbl}</span>${badgeHtml}</div>`;
+}
+// ============================================================
+// HOME TILES — replaces the visible sidebar. The sidebar itself is still
+// built (hidden): it stays the single source of what each role may open, so
+// the tiles below can never show a page the role did not already have, and
+// its badge elements keep feeding the counters.
+// ============================================================
+const HOME_SECTIONS=[
+  {id:'new',label:'طلب جديد',hint:'عادي، عاجل، صيانة',icon:'ti-plus',pages:['add','urgent','maintreq','request','orderpresets']},
+  {id:'flow',label:'متابعة الطلبات',hint:'سير العمل، التجهيز، المهام',icon:'ti-layout-kanban',pages:['wf','prep','instanttasks','measurements']},
+  {id:'depts',label:'أقسام الإنتاج',hint:'تصميم، طباعة، ورشة، خارجي',icon:'ti-stack-2',pages:['production','designer','my','extdash']},
+  {id:'clients',label:'العملاء',hint:'بيانات، عروض أسعار، ضمان',icon:'ti-users',pages:['clients','quote','warranty']},
+  {id:'money',label:'المالية',hint:'إيرادات، التزامات، تصدير',icon:'ti-cash',pages:['requests','revenue','govobligations','export']},
+  {id:'manage',label:'الإدارة',hint:'الموظفين، الأداء، التوقيت',icon:'ti-chart-bar',pages:['emp','timeline','users','dash']},
+];
+const HOME_HINTS={add:'طلب عميل جديد',urgent:'يتقدم على غيره',maintreq:'إصلاح أو زيارة',request:'إرسال مع ملف',orderpresets:'طلبات جاهزة متكررة',
+  wf:'كل الطلبات ومراحلها',prep:'قبل دخول الإنتاج',instanttasks:'تكليفات سريعة',measurements:'صور وقياسات المواقع',
+  clients:'بياناتهم وطلباتهم',quote:'إنشاء عرض وطباعته',warranty:'اللوحات تحت الضمان',
+  requests:'الطلبات الواردة',revenue:'المبيعات والتحصيل',govobligations:'الرخص والعقود والرسوم',export:'تنزيل البيانات',
+  emp:'الإحصائيات',timeline:'مدة كل مرحلة',users:'الحسابات والصلاحيات',dash:'التقرير اليومي والمهام والإعلانات',
+  designer:'كل تصاميمك الحالية',production:'الطلبات الجاهزة لك',my:'اللي تشتغل عليه الآن',extdash:'طلبات الموردين'};
+const HOME_SKINS=['gold','wine','ivory','wine','ivory','wine'];
+// Pages without a tile of their own → the page whose section they belong to.
+const HOME_PARENT={orderdetails:['wf','designer','production'],itemwork:['wf','designer','production'],incomplete:['wf'],measureview:['measurements','production','my'],
+  deptstage:['depts','dash','production','designer'],govcat:['govobligations'],revenue:['requests'],timeline:['dash']};
+let _homePages=[],_homeTiles=[];
+function buildHomeShell(){
+  const sb=document.getElementById('sidebar');if(!sb)return;
+  _homePages=[...sb.querySelectorAll('.ni[id^="n-"]')].map(e=>({id:e.id.slice(2),label:e.querySelector('.ni-lbl').textContent,
+    icon:e.querySelector('.ni-icon i').className.replace(/^ti /,''),badge:(e.querySelector('.badge-pill')||{}).id||''}));
+  if(cu.type==='admin'){
+    // Already open to the manager through the dashboard and statistics pages.
+    _homePages.push({id:'revenue',label:'الإيرادات',icon:'ti-cash',badge:''},{id:'timeline',label:'توقيت المراحل',icon:'ti-clock',badge:''});
+    const e=_homePages.find(p=>p.id==='emp');if(e)e.label='أداء الموظفين';
+  }
+  const pageTile=p=>({key:p.id,label:p.label,hint:HOME_HINTS[p.id]||'',icon:p.icon,badges:p.badge?[p.badge]:[],go:`nav('${p.id}')`,covers:[p.id]});
+  if(_homePages.length<=4)_homeTiles=_homePages.map(pageTile);
+  else{
+    const known=new Set(HOME_SECTIONS.flatMap(s=>s.pages));
+    _homeTiles=HOME_SECTIONS.map(s=>{
+      const ids=s.id==='manage'?[...s.pages,..._homePages.map(p=>p.id).filter(i=>!known.has(i))]:s.pages; // a future page never gets lost
+      const ps=ids.map(i=>_homePages.find(p=>p.id===i)).filter(Boolean);
+      if(!ps.length)return null;
+      if(ps.length===1&&s.id!=='depts')return pageTile(ps[0]);
+      return{key:'sec-'+s.id,label:s.label,hint:cu.type==='admin'?s.hint:ps.slice(0,3).map(p=>p.label).join('، '),icon:s.icon,badges:ps.map(p=>p.badge).filter(Boolean),go:`nav('sec-${s.id}')`,
+        covers:['sec-'+s.id,s.id,...ps.map(p=>p.id)],pages:ps.map(pageTile)};
+    }).filter(Boolean);
+  }
+  // Hidden n-<page> markers let a refresh restore these pages like any other.
+  ['home',..._homeTiles.filter(t=>t.pages).map(t=>t.key),'deptstage',..._homePages.map(p=>p.id)].forEach(id=>{
+    if(!document.getElementById('n-'+id)){const d=document.createElement('div');d.className='ni';d.id='n-'+id;d.hidden=true;sb.appendChild(d);}
+  });
+  if(!window._homeBadgeObs){
+    window._homeBadgeObs=new MutationObserver(syncTileBadges);
+    window._homeBadgeObs.observe(sb,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['style']});
+  }
+}
+function syncTileBadges(){
+  document.querySelectorAll('[data-badges]').forEach(el=>{
+    let n=0;el.dataset.badges.split(',').forEach(id=>{const b=document.getElementById(id);if(b&&b.style.display!=='none')n+=Number(b.textContent)||0;});
+    const t=n?String(n):'';if(el.textContent!==t)el.textContent=t;
+  });
+}
+function tileHtml(t,i){
+  const count=t.n!==undefined?`<span class="count">${t.n||''}</span>`:t.badges.length?`<span class="count" data-badges="${t.badges.join(',')}"></span>`:'';
+  return`<button type="button" class="tile tile-${HOME_SKINS[i%6]}" onclick="${t.go}">
+    <svg class="tile-waves" aria-hidden="true" viewBox="0 0 400 300" preserveAspectRatio="none"><path d="M0 92C80 48 150 132 232 92S350 44 400 78V300H0Z" fill="var(--w1)"/><path d="M0 122C85 78 155 162 240 120S355 76 400 108V300H0Z" fill="var(--w2)"/><path d="M0 154C90 112 160 194 250 150S360 108 400 138V300H0Z" fill="var(--w3)"/><path d="M0 107C83 63 153 147 236 106S353 60 400 93" fill="none" stroke="var(--line)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
+    <span class="tile-row tile-top"><span class="coin"><i class="ti ${t.icon}"></i></span>${count}</span>
+    <span class="tile-row tile-end"><span><span class="tile-lbl">${esc(t.label)}</span><span class="tile-hint">${esc(t.hint)}</span></span><i class="ti ti-arrow-left arrow"></i></span>
+  </button>`;
+}
+const tilesHtml=ts=>`<div class="tiles tiles-${ts.length}">${ts.map(tileHtml).join('')}</div>`;
+// The three counters on top; each one opens the list it counts (see renderWfListView).
+// Parallel production lines (ORD-…-L2) count too: a line can be late while its
+// main order is already finished, and the normal workflow list never shows it.
+const HOME_COUNTERS={
+  late:{label:'طلبات متأخرة',test:o=>isOrderOverdue(o)},
+  production:{label:'في الإنتاج',test:o=>!o.cancelled&&!o.onHold&&['design','print','workshop','external'].includes(o.currentDept)},
+  today:{label:'تسليم اليوم',test:o=>!o.cancelled&&o.currentDept!=='done'&&!!o.deadline&&new Date(o.deadline).toDateString()===new Date().toDateString()},
+  hold:{label:'موقوف',test:o=>!o.cancelled&&o.currentDept!=='done'&&!!o.onHold},
+};
+const homeCount=k=>ordersArr().filter(HOME_COUNTERS[k].test).length;
+function openHomeCounter(k){window._wfFilters={};dashGoto(k);}
+const homeCounterHtml=k=>`<button type="button" class="hc hc-${k}" onclick="openHomeCounter('${k}')"><b>${homeCount(k)}</b><span>${HOME_COUNTERS[k].label}</span></button>`;
+function buildHomePage(){
+  const has=id=>_homePages.some(p=>p.id===id);
+  const counters=has('wf')?`<div class="home-counters">${['late','production','today'].map(homeCounterHtml).join('')}</div>`:'';
+  const quick=_homeTiles.some(t=>t.pages)?[['add',"nav('add')"],['wf',"nav('wf')"],['quote',"nav('quote')"],['workshop',"openDeptStagePage('workshop')"],['clients',"nav('clients')"]]
+    .map(([id,go])=>id==='workshop'?(cu.type==='admin'?{label:'الورشة',icon:'ti-tools',go}:null):has(id)?{..._homePages.find(p=>p.id===id),go}:null).filter(Boolean):[];
+  document.getElementById('page-home').innerHTML=`<div class="home-top"><h1>وش تبي تسوي؟</h1>${counters}</div>
+    ${tilesHtml(_homeTiles.map(t=>t.key==='sec-depts'&&cu.type==='admin'?{...t,n:homeCount('production')}:t))}
+    ${quick.length?`<div class="home-quick"><span>اختصارات</span>${quick.map(q=>`<button type="button" onclick="${q.go}"><i class="ti ${q.icon}"></i>${esc(q.label)}</button>`).join('')}</div>`:''}`;
+  syncTileBadges();
+}
+function buildSectionPage(id){
+  const t=_homeTiles.find(x=>x.key==='sec-'+id),el=document.getElementById('page-sec-'+id);if(!el)return;
+  if(!t){el.innerHTML='';return;}
+  if(id==='depts'&&cu.type==='admin'){el.innerHTML=prodDeptsHtml(t);return;}
+  el.innerHTML=`<div class="home-top"><h1>${esc(t.label)}</h1></div>${tilesHtml(t.pages)}`;
+  syncTileBadges();
+}
+// ── Production departments overview (manager) ──
+// Counts come from computeDeptWorkload() — the same source as each
+// department's own page. "جاري" = in the department and not waiting on
+// anything; "بالدور" = in the department but still waiting, so the two add
+// up to the order count. Orders not there yet are "قادم", as on that page.
+function lastOrderNote(o){
+  const own=String(o['deptNotes_'+o.currentDept]||'').trim();if(own)return own;
+  const log=Object.values(o.activityLog||{}).filter(e=>e&&e.text).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));
+  const msg=log.find(e=>e.icon==='ti-message-2');if(msg)return msg.text;
+  const it=(o.orderItems||[]).find(x=>itemCurrentDept(x,o)===o.currentDept)||null;
+  return deptWaitingReason({o,it},o.currentDept)||(log[0]&&log[0].text)||'لا توجد ملاحظات';
+}
+const PROD_NAMES={design:'التصميم',print:'الطباعة',workshop:'الورشة',external:'خارجي',delivery:'التسليم'};
+function prodDeptCardHtml(k){
+  const{current,upcoming}=computeDeptWorkload(k),cap=PROD_CAPACITY[k];
+  const uniq=a=>[...new Map(a.map(e=>[e.o._key,e])).values()],byDue=(a,b)=>new Date(a.o.deadline||8e15)-new Date(b.o.deadline||8e15);
+  const orders_=uniq(current).sort(byDue),n=orders_.length,late=orders_.filter(e=>isOrderOverdue(e.o));
+  const running=uniq(current.filter(e=>!deptWaitingReason(e,k))).sort(byDue),hot=n>cap;
+  const top=(hot&&late[0])||running[0]||orders_[0];
+  let now='لا يوجد',who='';
+  if(top){
+    now=(top.it&&top.it.name)||top.o.service||top.o.client;
+    const a=(top.it&&itemAssignee(top.it,top.o))||top.assignee;
+    who=(top.it&&itemAssigneeName(top.it,top.o))||(a==='all'?'فريق مشترك':a&&a!=='none'?((USERS[a]||{}).name||top.o[k+'Name']||a):'لم يُحدد المسؤول');
+  }
+  return`<button type="button" class="pd ${hot?'pd-hot':'pd-'+k}" onclick="openDeptStagePage('${k}')">
+    <svg aria-hidden="true" viewBox="0 0 400 400" preserveAspectRatio="none"><path d="M0 200C80 145 150 245 230 195S350 135 400 180V400H0Z" fill="var(--w1)"/><path d="M0 285C90 230 160 325 250 275S360 235 400 262V400H0Z" fill="var(--w2)"/></svg>
+    <span class="pd-top"><i class="ti ${DEPTS.find(d=>d.key===k).icon}"></i><span>${hot?'ضغط عالٍ':n?'طبيعي':'فاضي'}</span></span>
+    <span class="pd-name">${PROD_NAMES[k]}</span>
+    <span class="pd-n">${n}</span>
+    <span class="pd-cap"><span class="pd-bar"><span style="width:${Math.min(100,n/cap*100)}%"></span></span><span>${n} من طاقة ${cap}</span><span>${current.length} بند · ${uniq(upcoming).length} طلب قادم</span></span>
+    <span class="pd-stats">${[['جاري',running.length],['بالدور',n-running.length],['متأخر',late.length]].map(([l,v])=>`<span><b>${v}</b><span>${l}</span></span>`).join('')}</span>
+    <span class="pd-now"><span>${hot&&late[0]?esc(deliveryCountdownText(top.o).text):'الآن'}</span><b>${esc(now)}</b><span>${esc(who)}</span></span>
+  </button>`;
+}
+function prodDeptsHtml(t){
+  const MAX=6,by=(a,b)=>new Date(a.deadline)-new Date(b.deadline),of=k=>ordersArr().filter(HOME_COUNTERS[k].test).sort(by);
+  const late=of('late'),today=of('today');
+  const row=(o,mid,end)=>`<button type="button" class="pr-row" onclick="openOrderPage('${o._key}')"><b><span>${esc(o.service||'طلب')}</span><small>${esc(o.client||'—')} · <bdi>${esc(o.id||'')}</bdi></small></b>${mid?`<span>${esc(mid)}</span>`:''}<em>${esc(end)}</em></button>`;
+  const more=(k,l)=>l.length>MAX?`<button type="button" class="pr-more" onclick="openHomeCounter('${k}')">عرض الكل (${l.length})</button>`:'';
+  const ext=t.pages.find(p=>p.key==='extdash');
+  return`<div class="home-top"><h1>${esc(t.label)}</h1><div class="home-counters">${['production','late','today','hold'].map(homeCounterHtml).join('')}${ext?`<button type="button" class="hc hc-link" onclick="${ext.go}"><i class="ti ${ext.icon}"></i><span>${esc(ext.label)}</span></button>`:''}</div></div>
+    <div class="pd-grid">${['design','print','workshop','external'].map(prodDeptCardHtml).join('')}</div>
+    <div class="pr-cols">
+      <section class="pr-late"><h2>يحتاج تدخلك</h2>${late.slice(0,MAX).map(o=>row(o,lastOrderNote(o),deliveryCountdownText(o).text)).join('')||'<p>لا يوجد طلب متأخر.</p>'}${more('late',late)}</section>
+      <section class="pr-today"><h2>تسليم اليوم</h2>${today.slice(0,MAX).map(o=>row(o,'',o.currentDept==='delivery'?'جاهز للتسليم':'الآن في '+(PROD_NAMES[o.currentDept]||'التصميم'))).join('')||'<p>لا يوجد تسليم اليوم.</p>'}${more('today',today)}</section>
+    </div>`;
+}
+// "الرئيسية" + section buttons on top of every inner page.
+function updateSecNav(p){
+  const el=document.getElementById('sec-nav');if(!el)return;
+  document.body.classList.toggle('on-home',p==='home');
+  if(p==='home'){el.innerHTML='';return;}
+  let cur=_homeTiles.find(t=>t.covers.includes(p));
+  if(!cur)for(const q of HOME_PARENT[p]||[]){cur=_homeTiles.find(t=>t.covers.includes(q));if(cur)break;}
+  el.innerHTML=`<button type="button" onclick="nav('home')"><i class="ti ti-arrow-right"></i>الرئيسية</button>`
+    +_homeTiles.map(t=>`<button type="button"${t===cur?' class="on" aria-current="true"':''} onclick="${t.go}">${esc(t.label)}</button>`).join('');
+  const on=el.querySelector('.on');if(on)el.scrollLeft=on.offsetLeft+on.offsetWidth/2-el.clientWidth/2;
+}
+// Page names in the header search.
+function homePageMatches(q){
+  const n=arNorm(q);if(!n)return[];
+  return _homePages.concat(_homeTiles.filter(t=>t.pages).map(t=>({id:t.key,label:t.label,icon:t.icon})))
+    .filter(p=>arNorm(p.label+' '+(HOME_HINTS[p.id]||'')).includes(n))
+    .sort((a,b)=>arNorm(b.label).startsWith(n)-arNorm(a.label).startsWith(n)).slice(0,4);
+}
+function openHeaderSearchPage(id){
+  closeHeaderSearchResults();
+  const input=document.getElementById('header-search-input');if(input){input.value='';input.blur();}
+  nav(id);
 }
 function niCompactIcon(p,ic,badgeId){
   const badgeHtml=badgeId?`<span id="${badgeId}" class="badge-pill" style="position:absolute;top:-2px;left:-2px;"></span>`:'';
@@ -4927,6 +5847,15 @@ async function nav(p,skipHistory=false){
     requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:_restoreScrollTo,behavior:'instant'})));
   };
   const _isFirstNav=(_curPage===null);
+  // Workflow page: a list opened from a counter stays filtered until the
+  // person leaves it, and back/refresh restore it. Any other visit opens the
+  // employee's own saved view.
+  if(p==='wf'){
+    if(_isFirstNav&&!window._wfKpiFilterOnce){const st=history.state;if(st&&st.page==='wf'&&st.wfKpi)window._wfKpiFilterOnce=st.wfKpi;}
+    else if(!window._wfKpiFresh&&!window._navFromPop)window._wfKpiFilterOnce=null;
+    window._wfKpiFresh=false;
+    window._wfView=window._wfKpiFilterOnce?'list':wfSavedView();
+  }
   _curPage=p;
   if(cu&&cu._uname){
     try{
@@ -4939,6 +5868,7 @@ async function nav(p,skipHistory=false){
       // to actually render and the restore silently fell back to the
       // dashboard instead of the order the person was just looking at.
       if(p==='orderdetails')localStorage.setItem('rawaee_last_orderkey_'+cu._uname,window._orderDetailsKey||'');
+      else if(p==='deptstage')localStorage.setItem('rawaee_last_dept_'+cu._uname,window._deptStageKey||'design');
       else if(p==='measureview')localStorage.setItem('rawaee_last_measure_'+cu._uname,window._measureKey||'');
       else if(p==='itemwork')localStorage.setItem('rawaee_last_itemwork_'+cu._uname,JSON.stringify({key:window._itemworkKey||'',idx:window._itemworkIdx}));
     }catch(e){}
@@ -4965,6 +5895,8 @@ async function nav(p,skipHistory=false){
       // opened most recently.
       const st={page:p};
       if(p==='orderdetails')st.orderKey=window._orderDetailsKey;
+      else if(p==='deptstage')st.deptKey=window._deptStageKey;
+      else if(p==='wf')st.wfKpi=window._wfKpiFilterOnce||null;
       else if(p==='measureview')st.measureKey=window._measureKey;
       else if(p==='itemwork'){st.itemworkKey=window._itemworkKey;st.itemworkIdx=window._itemworkIdx;}
       if(_isFirstNav||skipHistory)history.replaceState(st,'',url);
@@ -4979,6 +5911,7 @@ async function nav(p,skipHistory=false){
   document.querySelectorAll('.ni').forEach(x=>x.classList.remove('active'));
   const pg=document.getElementById('page-'+p);const nb=document.getElementById('n-'+p);
   if(pg)pg.classList.add('active');if(nb)nb.classList.add('active');
+  updateSecNav(p);
   _buildPage(p);
   _applyScrollRestore();
   // Every navigation used to unconditionally re-fetch the entire dataset
@@ -4996,12 +5929,6 @@ async function nav(p,skipHistory=false){
   // navigation never needs to refetch and rebuild the page a second time.
   const _dataIsFresh=!!_liveReadyPromise||(window._lastDataLoadAt&&(Date.now()-window._lastDataLoadAt<4000));
   if(!_navBusy&&!_dataIsFresh){_navBusy=true;try{await loadData();}catch(e){}if(p!=='add'&&p!=='request'&&p!=='quote'){_buildPage(p);_applyScrollRestore();}_navBusy=false;}
-  // Clear the one-shot KPI-card filter (see renderWfListView) once this ENTIRE
-  // navigation — including the post-loadData re-render above — has finished,
-  // not on first read; renderWfListView() itself no longer clears it, since
-  // it runs twice per nav('wf') call and clearing on the first pass wiped the
-  // filter out before the user ever saw the settled page.
-  window._wfKpiFilterOnce=null;
 }
 // Routed through the real browser history (history.back()) instead of a
 // separate hand-rolled stack, so this in-app "رجوع" button and the
@@ -5014,8 +5941,10 @@ window.addEventListener('popstate',e=>{
   const pg=e.state&&e.state.page;
   if(!pg||!document.getElementById('page-'+pg))return;
   if(pg==='orderdetails'&&e.state.orderKey)window._orderDetailsKey=e.state.orderKey;
+  else if(pg==='deptstage'&&e.state.deptKey)window._deptStageKey=e.state.deptKey;
   else if(pg==='measureview'&&e.state.measureKey)window._measureKey=e.state.measureKey;
   else if(pg==='itemwork'&&e.state.itemworkKey){window._itemworkKey=e.state.itemworkKey;window._itemworkIdx=e.state.itemworkIdx;}
+  if(pg==='wf')window._wfKpiFilterOnce=e.state.wfKpi||null;
   window._navFromPop=true;
   try{nav(pg,true);}finally{window._navFromPop=false;}
 });
@@ -5054,7 +5983,7 @@ function refreshCurrentPage(){
   // Skip while the user has an in-page dropdown/menu open, an ongoing save
   // operation, or an expanded interactive detail row — a background rebuild
   // mid-interaction would silently close/collapse it under them.
-  if(document.querySelector('.row-menu[style*="block"]'))return;
+  if(document.querySelector('.row-menu[style*="block"],.wf-vm.open'))return;
   const _saving=document.getElementById('saving-overlay');if(_saving&&_saving.classList.contains('show'))return;
   if(document.querySelector('[id^="pay-hist-"][style*="table-row"]'))return;
   if(document.querySelector('[id^="my-req-"][style*="table-row"]'))return;
@@ -7194,6 +8123,7 @@ async function dashGoto(mode){
   _currentWfTab='active';
   window._wfView='list';
   window._wfKpiFilterOnce=mode; // 'active' | 'overdue' | 'urgent'
+  window._wfKpiFresh=true;
   await nav('wf');
 }
 // ============================================================
@@ -7203,20 +8133,14 @@ function buildWfGrid(tab){
   _currentWfTab=tab||'active';
   const view=window._wfView||'list';
   document.getElementById('page-wf').innerHTML=`
-    <div class="page-header"><div class="ptitle"><i class="ti ti-grid-dots"></i> متابعة سير العمل</div></div>
-    <div class="tab-bar" style="margin-bottom:14px;">
-      <button class="tab-btn ${view==='kanban'?'active':''}" onclick="setWfView('kanban')"><i class="ti ti-layout-kanban"></i> كانبان</button>
-      <button class="tab-btn ${view==='calendar'?'active':''}" onclick="setWfView('calendar')"><i class="ti ti-calendar"></i> التقويم</button>
-      <button class="tab-btn ${view==='list'?'active':''}" onclick="setWfView('list')"><i class="ti ti-list"></i> القائمة</button>
-      <button class="tab-btn ${view==='timeline'?'active':''}" onclick="setWfView('timeline')"><i class="ti ti-timeline"></i> الخط الزمني</button>
-      <button class="tab-btn ${view==='files'?'active':''}" onclick="setWfView('files')"><i class="ti ti-files"></i> الملفات المرفوعة</button>
-    </div>
+    <div class="page-header wf-head"><div class="ptitle"><i class="ti ti-grid-dots"></i> متابعة سير العمل</div>${wfViewMenuHtml(view)}</div>
     <div id="wf-view-body"></div>`;
   if(view==='kanban')renderWfKanbanView();
   else if(view==='calendar')renderWfCalendarView();
   else if(view==='list')renderWfListView();
   else if(view==='timeline')renderWfTimelineView();
   else if(view==='files')renderWfFilesView();
+  else if(view==='path')renderWfPathView();
 }
 function renderWfFilesView(){
   const arr=ordersArr();
@@ -7270,7 +8194,76 @@ function filterWfFilesRows(){
     r.style.display=(!q||(r.getAttribute('data-search')||'').includes(q))?'':'none';
   });
 }
-function setWfView(v){window._wfView=v;buildWfGrid(_currentWfTab||'active');}
+function setWfView(v){
+  window._wfView=v;
+  try{localStorage.setItem('rawaee_wf_view_'+cu._uname,v);}catch(e){}
+  if(v!=='list')clearWfKpi();
+  buildWfGrid(_currentWfTab||'active');
+}
+const WF_VIEWS=[
+  ['list','القائمة','كل الطلبات مرتبة بالحالة','ti-list'],
+  ['path','المسار','خطوات متصلة من البداية للتسليم','ti-route'],
+  ['kanban','كانبان','عمود لكل مرحلة','ti-layout-kanban'],
+  ['calendar','التقويم','الطلبات حسب موعد التسليم','ti-calendar'],
+  ['timeline','الخط الزمني','الطلبات حسب تاريخ تسجيلها','ti-timeline'],
+  ['files','الملفات المرفوعة','كل المرفقات في مكان واحد','ti-files'],
+];
+function wfSavedView(){
+  let v=null;try{v=localStorage.getItem('rawaee_wf_view_'+cu._uname);}catch(e){}
+  return WF_VIEWS.some(x=>x[0]===v)?v:'list';
+}
+function clearWfKpi(){
+  window._wfKpiFilterOnce=null;
+  try{if(history.state&&history.state.page==='wf')history.replaceState({...history.state,wfKpi:null},'');}catch(e){}
+}
+function wfViewMenuHtml(view){
+  const cur=WF_VIEWS.find(v=>v[0]===view)||WF_VIEWS[0];
+  return`<div class="wf-vm" id="wf-vm">
+    <button type="button" class="wf-vm-btn" aria-haspopup="true" aria-expanded="false" onclick="toggleWfViewMenu()"><i class="ti ${cur[3]}"></i><span><small>طريقة العرض:</small> ${cur[1]}</span><i class="ti ti-chevron-down"></i></button>
+    <div class="wf-vm-list">${WF_VIEWS.map(([k,label,hint,icon])=>`<button type="button" aria-pressed="${k===cur[0]}" onclick="setWfView('${k}')"><i class="ti ${icon}"></i><span><b>${label}</b><small>${hint}</small></span></button>`).join('')}</div>
+  </div>`;
+}
+function toggleWfViewMenu(on){
+  const m=document.getElementById('wf-vm');if(!m)return;
+  const open=m.classList.toggle('open',on);
+  m.querySelector('.wf-vm-btn').setAttribute('aria-expanded',open);
+}
+document.addEventListener('click',e=>{if(!e.target.closest('#wf-vm'))toggleWfViewMenu(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('#wf-vm.open')){toggleWfViewMenu(false);document.querySelector('.wf-vm-btn').focus();}});
+// ── "المسار": numbered, connected steps ──
+// Same orders as the list (parallel lines stay folded into their parent) and
+// the same move functions, which keep their own conditions and permissions.
+const WF_PATH=[
+  {label:'طلب جديد',tag:'الخطوة 1',c:['#7A1D2F','#94304A','#5C1322'],y:230,test:o=>o.currentDept==='design'&&!proofStatusForOrder(o)},
+  {label:'التصميم والبروفة',tag:'الخطوة 2',c:['#6E1A2A','#85283A','#531120'],y:200,test:o=>o.currentDept==='design'&&!!proofStatusForOrder(o)},
+  {label:'الطباعة',tag:'الخطوة 3',c:['#631625','#7A2233','#4A0F1B'],y:235,test:o=>o.currentDept==='print'},
+  {label:'الورشة',tag:'الخطوة 4',c:['#7A1D2F','#94304A','#5C1322'],y:205,test:o=>o.currentDept==='workshop'},
+  {label:'تنفيذ خارجي',tag:'مسار جانبي',side:true,c:['#573026','#6E4034','#44231B'],y:230,test:o=>o.currentDept==='external'},
+  {label:'التسليم',tag:'الخطوة 5',c:['#6E1A2A','#7F5F16','#531120'],y:200,test:o=>o.currentDept==='delivery'},
+];
+function wfPathCardHtml(o){
+  const late=isOrderOverdue(o),proof=o.currentDept==='design'?proofStatusForOrder(o):null,nd=getNextDept(o);
+  const lines=Object.values(orders).filter(v=>v.parentOrderKey===o._key).length;
+  const canMove=cu.type==='admin'||cu.type==='receiver'||isMyOrder(o);
+  const move=!canMove?'':o.currentDept==='delivery'
+    ?`<button type="button" class="wp-move" onclick="finishOrder('${o._key}')"><span>تم التسليم، أرشفة</span><i class="ti ti-archive"></i></button>`
+    :`<button type="button" class="wp-move" onclick="sendToNextDept('${o._key}','${nd}')"><span>${nd==='delivery'?'جاهز للتسليم':'نقل إلى '+(WF_DEPT_META[nd]||{label:'المرحلة التالية'}).label}</span><i class="ti ti-arrow-left"></i></button>`;
+  const meta=[currentPersonName(o),o.onHold?'':proof&&proof.label,deliveryCountdownText(o).text].filter(x=>x&&x!=='—').map(x=>esc(x.replace(/[\p{Extended_Pictographic}\uFE0F]/gu,'').trim())).join('، ');
+  return`<article class="wp-card${late?' wp-late':''}${o.onHold?' wp-hold':''}">
+    <button type="button" class="wp-open" onclick="openOrderPage('${o._key}')"><small><bdi>${esc(o.id||o._key)}</bdi>${o.priority==='عاجلة'?' · <em>عاجل</em>':''}${lines?` · ${lines+1} خطوط إنتاج`:''}</small><b>${esc(o.client||'—')}</b><span>${esc((o.orderItems&&o.orderItems[0]&&o.orderItems[0].name)||o.service||'—')}</span><small>${meta}</small></button>${move}
+  </article>`;
+}
+function renderWfPathView(){
+  const bodyEl=document.getElementById('wf-view-body');if(!bodyEl)return;
+  const arr=ordersArr().filter(o=>!o.parentOrderKey&&!o.cancelled&&o.currentDept!=='done').map(o=>o.currentDept?o:{...o,currentDept:'design'});
+  bodyEl.innerHTML=`<div class="wp">${WF_PATH.map((s,i)=>{
+    const rows=arr.filter(s.test).sort((a,b)=>isOrderOverdue(b)-isOrderOverdue(a)),wide=rows.length>4,[bg,w1,w2]=s.c,y=s.y;
+    return`<section class="wp-step${wide?' wp-wide':''}${s.side?' wp-side':''}${i?'':' wp-first'}" style="--b:${bg};--w1:${w1};--w2:${w2};">
+      <svg aria-hidden="true" viewBox="0 0 400 400" preserveAspectRatio="none"><path d="M0 ${y}C100 ${y-50} 240 ${y+50} 400 ${y}V400H0Z" fill="${bg}"/><path d="M0 ${y}C100 ${y-50} 240 ${y+50} 400 ${y}" fill="none" stroke="#F0D060" stroke-opacity=".6" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
+      <header><span><small>${s.tag}</small><h2>${s.label}</h2></span><b>${rows.length}</b></header>
+      ${rows.length?`<div class="wp-cards">${rows.map(wfPathCardHtml).join('')}</div>`:'<p>لا توجد طلبات</p>'}
+    </section>`;}).join('')}</div>`;
+}
 function setWfStatFilter(key){
   window._wfStatFilter=(key==='all'||window._wfStatFilter===key)?null:key;
   renderWfKanbanView();
@@ -7395,7 +8388,7 @@ function renderWfKanbanView(){
     const _deptRoleKey={designer:'design',printer:'print',workshop:'workshop',external:'external'}[cu.type];
     const isStageLink=['design','external','print','workshop','delivery','completed'].includes(c.key)&&(!_deptRoleKey||c.key===_deptRoleKey);
     const stageLinkKey=c.key==='completed'?'done':c.key;
-    return `<div class="wf-kanban-col">
+    return `<div class="wf-kanban-col wk-${c.key}">
       <div class="wf-kanban-col-header"${isStageLink?` onclick="openDeptStagePage('${stageLinkKey}')" style="cursor:pointer;" title="عرض صفحة مستقلة كاملة للطلبات المكتملة"`:''}><span class="badge ${c.cls}"><i class="ti ${c.icon}"></i> ${c.label}</span><span class="wf-kanban-count">${list.length}</span></div>
       <div class="wf-kanban-list">${cardsHtml}</div>
     </div>`;
@@ -7409,7 +8402,7 @@ function renderWfKanbanView(){
     {key:'delivery',label:'التسليم',num:buckets.delivery.length+buckets.completed.length,icon:'ti-truck-delivery',grad:'radial-gradient(circle at 32% 26%,#6EE7B7 0%,#34D399 55%,#10B981 100%)',bar:'#34D399',bg:'#E6F7EE',accent:'#047857',pillBg:'rgba(16,185,129,.12)',pillFg:'#047857'}
   ].map(s=>({...s,pct:arr.length?Math.round(s.num/arr.length*100):0}));
   const statsHtml=`<div class="wf-stats-row">${_wfStats.map(s=>`
-    <div class="wf-stat-card${s.key===_activeStatKey?' wf-stat-active':''}" style="--wf-stat-bg:${s.bg};--wf-stat-accent:${s.accent};" onclick="setWfStatFilter('${s.key}')" title="${s.key==='all'?'إظهار كل المراحل':'فلترة حسب '+s.label}">
+    <div class="wf-stat-card wk-${s.key}${s.key===_activeStatKey?' wf-stat-active':''}" style="--wf-stat-bg:${s.bg};--wf-stat-accent:${s.accent};" onclick="setWfStatFilter('${s.key}')" title="${s.key==='all'?'إظهار كل المراحل':'فلترة حسب '+s.label}">
       <div class="wf-stat-top">
         <div class="wf-stat-icon" style="background:${s.grad};"><i class="ti ${s.icon}"></i></div>
         <div><div class="wf-stat-num">${s.num}</div><div class="wf-stat-lbl">${s.label}</div></div>
@@ -7583,10 +8576,16 @@ function stagePillHtml(dept){
 // stageBar()/buildOrderDetailsPage() already label them ("الخط الرئيسي" /
 // "خط إنتاج موازٍ #N"), so a multi-track order's full status is visible
 // directly in the row.
+function wfRouteBarsHtml(o){
+  if(o.cancelled||o.currentDept==='done')return'';
+  const seq=[...getActiveDepts(o),'delivery'],cur=seq.indexOf(o.currentDept||'design');
+  if(cur<0)return'';
+  return`<div class="wf-bars" aria-hidden="true">${seq.map((k,i)=>`<span class="${i<cur?'done':i===cur?'on':''}" title="${WF_DEPT_META[k].label}"></span>`).join('')}</div>`;
+}
 function stageCellHtml(o){
   const children=Object.entries(orders).filter(([,v])=>v.parentOrderKey===o._key)
     .sort((a,b)=>(a[1].productionLineIndex||0)-(b[1].productionLineIndex||0));
-  if(!children.length)return deptBadge(o.currentDept,o);
+  if(!children.length)return deptBadge(o.currentDept,o)+wfRouteBarsHtml(o);
   const lineChip=(label,dept,ord)=>`<div class="stage-line-chip"><span class="stage-line-chip-label">${label}</span>${deptBadge(dept,ord)}</div>`;
   return`<div class="stage-line-chips">${lineChip('الخط الرئيسي',o.currentDept,o)}${children.map(([,cv])=>lineChip('الخط الموازي #'+(cv.productionLineIndex||'؟'),cv.currentDept,cv)).join('')}</div>`;
 }
@@ -8143,7 +9142,7 @@ function renderWfListView(){
   // here by date-desc unconditionally silently overrode "الأقدم أولاً" and
   // every other sort mode whenever the List view was open. filter() preserves
   // the incoming order, so simply dropping the extra .sort() fixes it.
-  let arr=ordersArr().filter(o=>!o.parentOrderKey&&wfMatchesFilters(o,f));
+  let arr=ordersArr().filter(o=>(!o.parentOrderKey||HOME_COUNTERS[window._wfKpiFilterOnce])&&wfMatchesFilters(o,f));
   // KPI-card filter from dashGoto(). NOTE: this is deliberately NOT cleared
   // here anymore — nav('wf') calls _buildPage('wf') (which reaches this
   // function) TWICE per visit: once immediately, then again after its
@@ -8159,10 +9158,11 @@ function renderWfListView(){
   if(kpiMode==='active')arr=arr.filter(o=>o.currentDept!=='done');
   else if(kpiMode==='overdue')arr=arr.filter(o=>isOrderOverdue(o));
   else if(kpiMode==='urgent')arr=arr.filter(o=>o.priority==='عاجلة'&&o.currentDept!=='done');
-  const kpiLabels={active:'الطلبات الجارية فقط',overdue:'الطلبات المتأخرة / الحرجة فقط',urgent:'الطلبات العاجلة فقط'};
+  else if(HOME_COUNTERS[kpiMode])arr=arr.filter(HOME_COUNTERS[kpiMode].test);
+  const kpiLabels={hold:'الطلبات الموقوفة فقط',late:'الطلبات المتأخرة فقط',production:'الطلبات في الإنتاج فقط',today:'تسليم اليوم فقط',active:'الطلبات الجارية فقط',overdue:'الطلبات المتأخرة / الحرجة فقط',urgent:'الطلبات العاجلة فقط'};
   const kpiBanner=kpiMode?`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--gold-soft);border:1px solid var(--gold);border-radius:10px;padding:8px 14px;margin-bottom:10px;font-size:12px;font-weight:700;color:#8a6d1f;">
     <span><i class="ti ti-filter"></i> عرض مُفلتر: ${kpiLabels[kpiMode]||kpiMode} (${arr.length})</span>
-    <button class="btn btn-out btn-xs" onclick="window._wfKpiFilterOnce=null;renderWfListView();">إظهار كل الطلبات</button>
+    <button class="btn btn-out btn-xs" onclick="clearWfKpi();renderWfListView();">إظهار كل الطلبات</button>
   </div>`:'';
   const rowHtml=o=>{
     const overdue=isOrderOverdue(o);
@@ -8215,13 +9215,13 @@ function renderWfListView(){
   // (always LAST before التسليم, regardless of whatever stage/dept it's
   // nominally at — see the onHold check below) → تسليم.
   const WF_SECTIONS=[
-    {key:'todo',label:'🆕 طلب جديد'},
-    {key:'waiting',label:'📤 تم إرسال البروفة'},
-    {key:'inprogress',label:'⚙️ قيد التنفيذ'},
-    {key:'approved',label:'✅ تعميد'},
-    {key:'revision',label:'🔄 يتطلب تعديل'},
-    {key:'onhold',label:'⏸️ متوقفة'},
-    {key:'delivery',label:'🚚 التسليم'},
+    {key:'todo',label:'طلب جديد'},
+    {key:'waiting',label:'تم إرسال البروفة'},
+    {key:'inprogress',label:'قيد التنفيذ'},
+    {key:'approved',label:'تعميد'},
+    {key:'revision',label:'يتطلب تعديل'},
+    {key:'onhold',label:'متوقفة'},
+    {key:'delivery',label:'التسليم'},
   ];
   const wfBuckets={todo:[],waiting:[],revision:[],approved:[],inprogress:[],onhold:[],delivery:[]};
   activeArr.forEach(o=>{
@@ -8235,13 +9235,17 @@ function renderWfListView(){
     const proof=proofStatusForOrder(o);
     wfBuckets[proof?proof.key:'todo'].push(o);
   });
-  const wfSectionsHtml=activeArr.length?WF_SECTIONS.map(s=>wfBuckets[s.key].length?`<div class="status-section">
-      <div class="status-section-title">${s.label} <span class="status-section-count">${wfBuckets[s.key].length}</span></div>
+  // Unfiltered, all seven sections show (an empty one as a single line); a
+  // filter hides the ones it leaves empty.
+  const filtered=!!kpiMode||Object.values(f).some(Boolean);
+  const secTitle=(s,i)=>`<div class="status-section-title wf-sec-${s.key}"><span class="wf-sec-no">${i+1}</span>${s.label} <span class="status-section-count">${wfBuckets[s.key].length}</span></div>`;
+  const wfSectionsHtml=activeArr.length?WF_SECTIONS.map((s,i)=>wfBuckets[s.key].length?`<div class="status-section">
+      ${secTitle(s,i)}
       <div class="card"><div class="tbl-wrap"><table class="wf-dense-table">
         <thead>${theadHtml}</thead>
         <tbody>${wfBuckets[s.key].map(rowHtml).join('')}</tbody>
       </table></div></div>
-    </div>`:'').join('')
+    </div>`:filtered?'':`<div class="status-section wf-sec-empty">${secTitle(s,i)}</div>`).join('')
     :`<div class="card"><div class="tbl-wrap"><table class="wf-dense-table"><thead>${theadHtml}</thead><tbody><tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-3)">لا توجد طلبات نشطة مطابقة</td></tr></tbody></table></div></div>`;
   bodyEl.innerHTML=`
     ${kpiBanner}
@@ -18247,6 +19251,8 @@ async function saveEditTask(key){
 }
 function _buildPage(p){
   if(p==='dash')       buildDash();
+  else if(p==='home')  buildHomePage();
+  else if(p.startsWith('sec-')) buildSectionPage(p.slice(4));
   else if(p==='wf')    buildWfGrid(_currentWfTab||'active');
   else if(p==='designer') buildDesignerBoard();
   else if(p==='production') buildProductionQueue();
