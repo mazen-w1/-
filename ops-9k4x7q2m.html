@@ -1654,6 +1654,7 @@ body:has(#quote-preview-modal.open) .floating-teamchat{display:none;}
 .od-qa-btn{width:36px;height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;cursor:pointer;transition:.15s;}
 .od-qa-btn:hover{background:#fff;color:var(--maroon);transform:translateY(-2px);}
 .od-header .btn-close{color:#fff;}
+#print-area .rw-od{display:none!important;} /* المطبوع يحتفظ برأس الطلب الأصلي */
 .od-header .btn-close:hover{background:rgba(255,255,255,.15);}
 
 .od-progress{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:0;padding:10px 2px 14px;margin-bottom:6px;}
@@ -2530,12 +2531,6 @@ body:has(.modal-overlay.open) .header{z-index:150;}
 .brand{cursor:pointer;}
 .main{padding:18px clamp(14px,2.4vw,44px) 28px;}
 .body-wrap{padding-top:calc(var(--header-h) + 14px);}
-#sec-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;}
-#sec-nav:empty{display:none;}
-#sec-nav button{min-height:44px;padding:0 16px;display:inline-flex;align-items:center;gap:8px;flex:none;background:#fff;border:0;border-radius:10px;color:#1A0F0A;font:700 15px Cairo,sans-serif;cursor:pointer;}
-#sec-nav button:first-child{color:#4A0E17;}
-#sec-nav button:hover{background:#FBF6EC;}
-#sec-nav button.on{background:var(--gold);color:#2A070D;}
 .main:has(>.page-tiles.active){display:flex;flex-direction:column;}
 .page-tiles.active{flex:1;display:flex;flex-direction:column;gap:18px;}
 .home-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;}
@@ -2571,8 +2566,6 @@ body:has(.modal-overlay.open) .header{z-index:150;}
   .on-home .header{height:auto;min-height:var(--header-h);flex-wrap:wrap;padding-block:8px 12px;}
   .on-home .header-search-wrap{display:block;order:3;flex:1 0 100%;max-width:none;margin:8px 0 0;}
   .on-home .body-wrap{padding-top:calc(var(--header-h) + 78px);}
-  #sec-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding-inline:14px;}
-  #sec-nav::-webkit-scrollbar{display:none;}
   .page-tiles.active{gap:14px;}
   .home-top h1{font-size:24px;}
   .home-counters{width:100%;}.hc{flex:1 1 0;flex-direction:column;justify-content:center;gap:0;padding:8px 4px;font-size:13px;}
@@ -2635,6 +2628,10 @@ body:has(.modal-overlay.open) .header{z-index:150;}
 .wf-sec-no{width:32px;height:32px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#fff;color:#7A1A2B;font-size:16px;font-weight:800;}
 .wf-sec-revision .wf-sec-no,.wf-sec-onhold .wf-sec-no{background:var(--gold);color:#320A10;}
 .status-section-title[class*=wf-sec-]{display:flex;align-items:center;gap:10px;}
+#wf-view-body:not(.wf-searching) .wf-folded{margin-bottom:12px;}#wf-view-body:not(.wf-searching) .wf-folded>.card{display:none;}#wf-view-body:not(.wf-searching) .wf-folded>.wf-fold{margin-bottom:0;}
+button.wf-fold{width:100%;min-height:52px;padding:6px 14px;border:1px solid rgba(240,208,96,.3);border-radius:14px;background:#4B1622;font-family:Cairo,sans-serif;text-align:right;cursor:pointer;}
+button.wf-fold:hover{background:#5C1927;}
+.wf-fold-act{margin-right:auto;display:inline-flex;align-items:center;gap:6px;color:var(--gold-light);font-size:15px;font-weight:700;}.wf-fold-act i{font-size:20px;}
 .wf-sec-empty{margin-bottom:12px;}.wf-sec-empty .status-section-title{margin-bottom:0;}
 .wf-bars{display:flex;gap:4px;margin-top:6px;}.wf-bars span{width:24px;height:7px;border-radius:3px;background:#E3DBD1;}.wf-bars .done{background:#7A1A2B;}.wf-bars .on{background:var(--gold);}
 /* المسار */
@@ -2735,6 +2732,104 @@ select:not([multiple]){appearance:none;-webkit-appearance:none;background-image:
 @media(max-width:600px){#page-emp div:has(>input[type=date]){flex:1 1 100%;max-width:100%;min-width:0;}#page-emp div:has(>input[type=date])>input{flex:1 1 0!important;min-width:0!important;width:0!important;}}
 @media(max-width:520px){#ls .portal-wrap{padding-top:72px;}}
 @media(max-width:900px){#page-users th,#page-users td{padding-inline:10px;}#page-users th:nth-child(1){width:auto!important;}#page-users th:nth-child(4){width:126px!important;}}
+
+/* ================= الشريط الجانبي ومسار الصفحة (كل الصفحات عدا الرئيسية) ================= */
+#sec-nav,.rw-rail,#rw-new,#orderdetails-content .od-header{display:none;}
+@media screen{
+body.rw-in{--rail:68px;}
+body.rw-in.rw-wide{--rail:214px;}
+body.rw-in .app{padding-right:var(--rail);}
+body.rw-in .header{top:0;left:0;right:var(--rail);border-radius:0;background:#26060C;box-shadow:none;border-bottom:1px solid rgba(212,175,55,.45);padding-inline:clamp(14px,2.4vw,44px);}
+body.rw-in .body-wrap{padding-top:var(--header-h);}
+body.rw-in .header::before,body.rw-in .header::after{display:none;}
+body.rw-in .header .logo-box,body.rw-in .header .brand-ar{display:none;}
+body.rw-in .header .brand-en{font-size:14px!important;font-weight:800;color:#E0BE5A;white-space:nowrap;}
+body.rw-in .header-search-wrap{max-width:620px;}
+#rw-new{align-items:center;gap:8px;flex:none;min-height:44px;margin-inline-end:16px;padding:0 18px;border:0;border-radius:12px;background:var(--gold);color:#2A070D;font:800 15px Cairo,sans-serif;white-space:nowrap;cursor:pointer;}
+#rw-new:hover{background:var(--gold-light);}
+body.rw-in #rw-new.ok{display:inline-flex;}
+body.rw-in .rw-rail{position:fixed;top:0;right:0;bottom:0;width:var(--rail);z-index:140;display:flex;flex-direction:column;gap:8px;padding:10px;background:#26060C;border-left:1px solid rgba(212,175,55,.28);}
+body.rw-in.has-ticker .rw-rail{padding-bottom:46px;}
+.rw-logo{width:48px;height:48px;flex:none;margin-bottom:8px;padding:5px;border:1px solid rgba(212,175,55,.5);border-radius:50%;background:#4A0E17;cursor:pointer;}
+.rw-items{display:flex;flex-direction:column;gap:8px;}
+.rw-back,#sec-nav .rw-back-m{display:none;}
+.rw-back.show{width:100%;min-height:58px;flex:none;margin-bottom:8px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;border:0;border-radius:13px;background:#fff;color:#4A0E17;font:800 14px Cairo,sans-serif;line-height:1.3;cursor:pointer;}
+.rw-back i{font-size:24px;}
+.rw-back.show:hover{background:#F7ECD2;}
+.rw-wide .rw-back.show{min-height:48px;flex-direction:row;gap:10px;font-size:16px;}
+.rw-ri{position:relative;width:100%;min-height:48px;padding:0 12px;display:flex;align-items:center;gap:14px;border:0;border-radius:13px;background:transparent;color:#F3E4DC;font:700 16px Cairo,sans-serif;text-align:right;white-space:nowrap;cursor:pointer;}
+.rw-ri>i{font-size:24px;flex:none;}
+.rw-ri:hover{background:rgba(212,175,55,.14);}
+.rw-ri.on{background:var(--gold);color:#2A070D;}
+.rw-ri .lb{display:none;}.rw-wide .rw-ri .lb{display:block;}
+.rw-ri .tip{position:absolute;right:calc(100% + 12px);top:50%;transform:translateY(-50%);padding:5px 12px;border-radius:9px;background:#FBF3E2;color:#2A070D;font-size:14px;opacity:0;visibility:hidden;pointer-events:none;box-shadow:0 8px 20px rgba(20,3,7,.4);}
+.rw-ri:hover .tip,.rw-ri:focus-visible .tip{opacity:1;visibility:visible;}
+.rw-wide .rw-ri .tip{display:none;}
+.rw-ri .bd{position:absolute;top:2px;left:2px;min-width:19px;height:19px;padding:0 5px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#B42318;color:#fff;font-size:12px;font-weight:800;line-height:1;}
+.rw-ri .bd:empty{display:none;}
+.rw-x{margin-top:auto;}
+.rw-rail button:focus-visible,#rw-new:focus-visible,#sec-nav button:focus-visible{outline:3px solid var(--gold-light);outline-offset:2px;}
+body.rw-in .floating-teamchat{right:10px!important;bottom:72px!important;width:48px;height:48px;background:#4A0E17;color:#F0D060;border:1px solid rgba(212,175,55,.5);box-shadow:none;}
+body.rw-in.has-ticker .floating-teamchat{bottom:106px!important;}
+body.rw-in #sec-nav{display:flex;align-items:center;gap:6px;margin-bottom:8px;color:#fff;font-size:16px;font-weight:700;}
+#sec-nav button{min-height:44px;padding:0;border:0;background:none;color:#E0BE5A;font:700 16px Cairo,sans-serif;cursor:pointer;}
+#sec-nav button:hover{color:#fff;}
+#sec-nav i{font-size:16px;color:#E8D3D6;}
+#sec-nav span{min-width:0;overflow-wrap:anywhere;}
+/* أعلى صفحة الطلب */
+.rw-od-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:14px;position:relative;z-index:7;}
+.rw-od-title{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-width:0;color:#fff;}
+.rw-od-name{font-size:28px;font-weight:800;line-height:1.3;overflow-wrap:anywhere;}
+.rw-od-top .row-menu-wrap{position:static;}
+.rw-od-top .row-menu{left:0;right:auto;min-width:230px;margin-top:6px;}
+.rw-od-top .od-quick-actions{position:relative;flex-wrap:wrap;flex-shrink:1;}
+.rw-od-top .od-qa-btn{width:auto;min-width:46px;height:46px;padding:0 15px;gap:8px;font:700 15px Cairo,sans-serif;background:#4B1622;border-color:rgba(255,255,255,.35);backdrop-filter:none;}
+.rw-od-top .od-qa-btn i{font-size:20px;}
+.rw-od-top .od-qa-btn:hover{background:#fff;}
+.rw-dark{margin-bottom:14px;padding:18px 22px;border-radius:18px;background:#2C070E;color:#fff;}
+.rw-dark-h{display:flex;justify-content:space-between;margin-bottom:10px;font-size:17px;font-weight:800;}
+.rw-dark-h b{color:var(--gold-light);}
+.rw-segs{display:flex;gap:10px;}
+.rw-seg{position:relative;flex:1;min-width:0;padding-top:12px;color:#E8D3D6;font-size:15px;font-weight:600;}
+.rw-seg::before{content:'';position:absolute;top:0;left:0;right:0;height:6px;border-radius:3px;background:#5B3039;}
+.rw-seg.ok::before{background:#B8932B;}.rw-seg.now::before{background:var(--gold-light);}.rw-seg.now{color:#fff;font-weight:800;}
+.rw-data{display:flex;flex-wrap:wrap;gap:12px 36px;}
+.rw-data>div{min-width:0;color:#E8D3D6;font-size:14px;font-weight:600;}
+.rw-data strong{display:block;color:#fff;font-size:16px;font-weight:800;}
+}
+@media screen and (max-width:1180px){body.rw-in .clock-chip{display:none;}}
+@media screen and (max-width:980px) and (min-width:769px){body.rw-in .header .brand-text{display:none;}}
+@media screen and (max-width:768px){
+body.rw-in,body.rw-in.rw-wide{--rail:0px;}
+body.rw-in .header{height:auto;min-height:var(--header-h);flex-wrap:wrap;gap:8px;padding-block:8px;}
+body.rw-in .header .brand-text{display:none;}
+body.rw-in .header .logo-box{display:flex;}
+body.rw-in .header>div:first-child{flex:none;}
+body.rw-in .header-right{flex:1 1 calc(100% - 70px);justify-content:flex-end;}
+body.rw-in .header-search-wrap{display:block;order:3;flex:1 1 150px;max-width:none;margin:0;}
+body.rw-in #rw-new{order:4;margin:0;padding:0 14px;}
+body.rw-in .body-wrap{padding-top:calc(var(--header-h) + 58px);}
+body.rw-in .rw-rail{top:auto;left:0;width:auto;flex-direction:row;gap:0;padding:5px 6px;border-left:0;border-top:1px solid rgba(212,175,55,.45);}
+body.rw-in.has-ticker .rw-rail{bottom:36px;padding-bottom:5px;}
+.rw-logo,.rw-back,.rw-ri.rw-x,.rw-ri .tip{display:none!important;}
+#sec-nav .rw-back-m{min-height:44px;margin-inline-end:8px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;flex:none;border-radius:10px;background:#fff;color:#4A0E17;font-weight:800;}
+#sec-nav .rw-back-m:hover{color:#4A0E17;}#sec-nav .rw-back-m i{font-size:20px;color:#4A0E17;}
+.rw-items{flex:1;min-width:0;flex-direction:row;gap:2px;}
+.rw-ri{flex:1 1 0;min-width:0;min-height:56px;padding:0 1px;flex-direction:column;justify-content:center;gap:0;text-align:center;}
+.rw-ri .lb,.rw-wide .rw-ri .lb{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:0;}
+.rw-ri .lb::after{content:attr(data-s);font-size:12px;}
+body.rw-in .main{padding-bottom:140px;}body.rw-in.has-ticker .main{padding-bottom:176px;}
+body.rw-in .floating-teamchat{right:16px!important;bottom:82px!important;}
+body.rw-in.has-ticker .floating-teamchat{bottom:118px!important;}
+body.rw-in .upload-queue-widget{bottom:82px;}body.rw-in.has-ticker .upload-queue-widget{bottom:118px;}
+body.rw-in .q-bar,body.rw-in .aow-nav{bottom:70px;}body.rw-in.has-ticker .q-bar,body.rw-in.has-ticker .aow-nav{bottom:106px;}
+body.rw-in .ms-end{bottom:112px;}
+body.rw-in:has(#page-quote.active) .floating-teamchat{bottom:222px!important;}
+body.rw-in:has(#page-add.active) .floating-teamchat{bottom:180px!important;}
+.rw-od-top .row-menu{left:auto;right:0;}
+.rw-od-name{font-size:23px;}.rw-segs{gap:5px;}.rw-seg{font-size:13px;}.rw-dark{padding:14px 16px;}
+}
+@media screen and (max-width:560px){body.rw-in .global-ticker{height:36px;}}
 </style>
 <!--/theme-->
 </head>
@@ -2816,6 +2911,7 @@ select:not([multiple]){appearance:none;-webkit-appearance:none;background-image:
         </div>
         <div class="header-search-results" id="header-search-results" style="display:none;"></div>
       </div>
+      <button type="button" id="rw-new"><i class="ti ti-plus"></i> طلب جديد</button>
       <div class="header-right">
         <div class="clock-chip" id="header-clock"></div>
         <div class="notif-bell" id="gdrive-status-btn" onclick="showGDriveStatus()" title="ربط Google Drive لرفع الملفات الكبيرة (أكبر من 10 ميجابايت)">
@@ -2833,6 +2929,12 @@ select:not([multiple]){appearance:none;-webkit-appearance:none;background-image:
         </div>
       </div>
     </div>
+    <nav class="rw-rail" aria-label="الأقسام">
+      <button type="button" class="rw-logo" aria-label="الرئيسية" onclick="nav('home')"><svg aria-hidden="true" viewBox="0 0 100 100" width="36" height="36"><text x="54" y="52" text-anchor="middle" dominant-baseline="central" font-family="'Changa',sans-serif" font-weight="800" font-size="66" fill="#fff">ر</text><rect x="18" y="29" width="6" height="42" rx="3" fill="#D4AF37"/></svg></button>
+      <button type="button" class="rw-back" id="rw-back"><i class="ti ti-arrow-right"></i><span>رجوع</span></button>
+      <div class="rw-items" id="rw-items"></div>
+      <button type="button" class="rw-ri rw-x" id="rw-x" aria-label="توسيع أو تصغير الشريط" onclick="railToggle()"></button>
+    </nav>
     <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
     <div class="body-wrap">
       <!-- SIDEBAR -->
@@ -2853,7 +2955,7 @@ select:not([multiple]){appearance:none;-webkit-appearance:none;background-image:
       </div>
       <!-- MAIN CONTENT -->
       <div class="main">
-        <nav id="sec-nav" aria-label="الأقسام"></nav>
+        <nav id="sec-nav" aria-label="مكانك الآن"></nav>
         <div class="page page-tiles" id="page-home"></div>
         <div class="page page-tiles" id="page-sec-new"></div>
         <div class="page page-tiles" id="page-sec-flow"></div>
@@ -5787,16 +5889,74 @@ function prodDeptsHtml(t){
       <section class="pr-today"><h2>تسليم اليوم</h2>${today.slice(0,MAX).map(o=>row(o,'',o.currentDept==='delivery'?'جاهز للتسليم':'الآن في '+(PROD_NAMES[o.currentDept]||'التصميم'))).join('')||'<p>لا يوجد تسليم اليوم.</p>'}${more('today',today)}</section>
     </div>`;
 }
-// "الرئيسية" + section buttons on top of every inner page.
+// Right-hand icon rail + breadcrumb on every page except الرئيسية.
+// Same tiles, permissions and badges as the home page (_homeTiles).
+const RAIL_SHORT={'sec-flow':'الطلبات','sec-depts':'الإنتاج',wf:'الطلبات',production:'الإنتاج',my:'أعمالي',designer:'العمل',instanttasks:'المهام',requests:'الوارد',govobligations:'الالتزامات',extdash:'الخارجي',quote:'عرض سعر',measurements:'القياسات',maintreq:'صيانة',urgent:'عاجل',export:'تصدير'};
+function railOrigin(){
+  let p=window._orderFrom;
+  if(!p){try{p=sessionStorage.getItem('rawaee_order_from');}catch(e){}}
+  if(p&&document.getElementById('page-'+p))return p;
+  return['wf','designer','production'].find(x=>_homePages.some(h=>h.id===x))||'home';
+}
+function railPageLabel(p){
+  if(p==='home')return'الرئيسية';
+  if(p==='deptstage')return window._deptStageKey==='done'?'الطلبات المكتملة':(PROD_NAMES[window._deptStageKey]||'القسم');
+  const t=_homeTiles.find(x=>x.key===p)||_homePages.find(x=>x.id===p);
+  return t?t.label:({teamchat:'محادثة الفريق',govcat:'تفاصيل الالتزام',incomplete:'الطلبات غير المكتملة',measureview:'تفاصيل المقاس',dash:'لوحة التحكم',revenue:'الإيرادات',timeline:'توقيت المراحل'})[p]||'الصفحة';
+}
+// Same target as orderDetailsBackBtnHtml(): the client profile if the order
+// was opened from it, otherwise the page the order was opened from.
+function railOrderBack(){
+  if(window._orderDetailsBackClient){backFromOrderDetailsToClient();return;}
+  if(window._orderDirect){window._orderDirect=false;navBack();return;}
+  nav(railOrigin());
+}
+function railToggle(){
+  const w=document.body.classList.toggle('rw-wide');
+  try{localStorage.setItem('rawaee_rail_wide_'+cu._uname,w?'1':'0');}catch(e){}
+  updateSecNav(_curPage);
+}
 function updateSecNav(p){
-  const el=document.getElementById('sec-nav');if(!el)return;
+  const el=document.getElementById('sec-nav'),rail=document.getElementById('rw-items');if(!el||!rail)return;
   document.body.classList.toggle('on-home',p==='home');
+  document.body.classList.toggle('rw-in',p!=='home');
   if(p==='home'){el.innerHTML='';return;}
-  let cur=_homeTiles.find(t=>t.covers.includes(p));
-  if(!cur)for(const q of HOME_PARENT[p]||[]){cur=_homeTiles.find(t=>t.covers.includes(q));if(cur)break;}
-  el.innerHTML=`<button type="button" onclick="nav('home')"><i class="ti ti-arrow-right"></i>الرئيسية</button>`
-    +_homeTiles.map(t=>`<button type="button"${t===cur?' class="on" aria-current="true"':''} onclick="${t.go}">${esc(t.label)}</button>`).join('');
-  const on=el.querySelector('.on');if(on)el.scrollLeft=on.offsetLeft+on.offsetWidth/2-el.clientWidth/2;
+  let wide=false;try{wide=localStorage.getItem('rawaee_rail_wide_'+cu._uname)==='1';}catch(e){}
+  document.body.classList.toggle('rw-wide',wide);
+  const isOrder=p==='orderdetails'||p==='itemwork',from=isOrder?railOrigin():p;
+  let cur=_homeTiles.find(t=>t.covers.includes(from));
+  if(!cur)for(const q of HOME_PARENT[from]||HOME_PARENT[p]||[]){cur=_homeTiles.find(t=>t.covers.includes(q));if(cur)break;}
+  const add=_homeTiles.find(t=>t.key==='sec-new'||t.key==='add'),nb=document.getElementById('rw-new');
+  nb.classList.toggle('ok',!!add);if(add)nb.setAttribute('onclick',add.go);
+  rail.innerHTML=[{key:'home',label:'الرئيسية',icon:'ti-home',go:"nav('home')",badges:[]},..._homeTiles.filter(t=>t!==add)].map(t=>
+    `<button type="button" class="rw-ri${t===cur?' on':''}"${t===cur?' aria-current="true"':''} aria-label="${esc(t.label)}" onclick="${t.go}"><i class="ti ${t.icon}"></i><span class="lb" data-s="${esc(RAIL_SHORT[t.key]||t.label)}">${esc(t.label)}</span>${t.badges.length?`<span class="bd" data-badges="${t.badges.join(',')}"></span>`:''}<span class="tip">${esc(t.label)}</span></button>`).join('');
+  document.getElementById('rw-x').innerHTML=`<i class="ti ti-chevrons-${wide?'right':'left'}"></i><span class="lb">تصغير</span><span class="tip">توسيع</span>`;
+  syncTileBadges();
+  let up='الرئيسية',go="nav('home')",now=railPageLabel(p);
+  if(p==='orderdetails'){
+    const o=orders[window._orderDetailsKey]||{};
+    now=o.id||window._orderDetailsKey||'الطلب';go='railOrderBack()';
+    up=window._orderDetailsBackClient||(from==='wf'&&_homeTiles.some(t=>t.key==='sec-flow')?'متابعة الطلبات':railPageLabel(from));
+  }else if(p==='itemwork'){
+    const o=orders[window._itemworkKey]||{};
+    up=o.id||'الطلب';go='itemworkBack()';now=((o.orderItems||[])[window._itemworkIdx]||{}).name||'البند';
+  }else{
+    const sec=_homeTiles.find(t=>t.pages&&t.key!==p&&t.covers.includes(p));
+    if(sec){up=sec.label;go=sec.go;}
+    else if(!_homeTiles.some(t=>t.key===p))for(const q of HOME_PARENT[p]||[]){
+      const pg=q==='depts'?_homeTiles.find(t=>t.key==='sec-depts'):_homePages.find(h=>h.id===q);
+      if(pg){up=pg.label;go=`nav('${pg.key||pg.id}')`;break;}
+    }
+  }
+  // Order pages: a clear رجوع button at the top of the rail (on phones, at the right of the breadcrumb).
+  const back=document.getElementById('rw-back');
+  back.classList.toggle('show',isOrder);back.setAttribute('onclick',go);back.title='رجوع إلى '+up;
+  el.innerHTML=`${isOrder?`<button type="button" class="rw-back-m" onclick="${go}"><i class="ti ti-arrow-right"></i>رجوع</button>`:''}<button type="button" onclick="${go}">${esc(up)}</button><i class="ti ti-chevron-left"></i><span aria-current="page">${esc(now)}</span>`;
+}
+// Progress segments of the order page: the order's own route, then delivery and done.
+function orderSegsHtml(o){
+  const L={design:'تصميم',print:'طباعة',workshop:'ورشة',external:'تنفيذ خارجي',delivery:'تسليم',done:'مكتمل'},seq=[...getActiveDepts(o),'delivery','done'],at=seq.indexOf(o.currentDept);
+  return seq.map((k,i)=>`<div class="rw-seg ${o.currentDept==='done'||i<at?'ok':i===at?'now':''}">${i+1}. ${L[k]||k}</div>`).join('');
 }
 // Page names in the header search.
 function homePageMatches(q){
@@ -5857,6 +6017,13 @@ async function nav(p,skipHistory=false){
     window._wfKpiFresh=false;
     window._wfView=window._wfKpiFilterOnce?'list':wfSavedView();
   }
+  // Where the order was opened from: first part of its breadcrumb, and where it goes back to.
+  if(p==='orderdetails'&&!_isFirstNav&&_curPage!=='orderdetails'){
+    if(_curPage!=='itemwork'&&!window._navFromPop){
+      window._orderFrom=_curPage;window._orderDirect=!skipHistory;
+      try{sessionStorage.setItem('rawaee_order_from',_curPage);}catch(e){}
+    }else window._orderDirect=false;
+  }
   _curPage=p;
   if(cu&&cu._uname){
     try{
@@ -5914,6 +6081,8 @@ async function nav(p,skipHistory=false){
   if(pg)pg.classList.add('active');if(nb)nb.classList.add('active');
   updateSecNav(p);
   _buildPage(p);
+  // An opened order always starts at its top, not at the scroll position of the list behind it.
+  if(p==='orderdetails'&&!window._navFromPop&&_leavingPage&&_leavingPage!=='orderdetails'&&_leavingPage!=='itemwork')window.scrollTo({top:0,behavior:'instant'});
   _applyScrollRestore();
   // Every navigation used to unconditionally re-fetch the entire dataset
   // (loadData() alone fires 13+ Firebase requests) and rebuild the page a
@@ -5949,7 +6118,7 @@ window.addEventListener('popstate',e=>{
   window._navFromPop=true;
   try{nav(pg,true);}finally{window._navFromPop=false;}
 });
-function backBtnHtml(){return`<div style="margin-bottom:16px;"><button class="btn btn-out btn-sm" onclick="navBack()"><i class="ti ti-arrow-right"></i> رجوع</button></div>`;}
+function backBtnHtml(){return'';} // the breadcrumb (updateSecNav) goes back now
 // Order-details' own back button: when this order was opened from a
 // client's profile modal (openOrderPage(key,clientName) — see
 // openCustomerProfile()'s own order rows), "رجوع" must reopen that same
@@ -5958,10 +6127,6 @@ function backBtnHtml(){return`<div style="margin-bottom:16px;"><button class="bt
 // history at all), so navBack() landed on whatever page was open BEFORE
 // the client profile was even opened, several steps earlier, instead of
 // back to the client's own order list the way the user actually got here.
-function orderDetailsBackBtnHtml(){
-  const client=window._orderDetailsBackClient;
-  return`<div style="margin-bottom:16px;"><button class="btn btn-out btn-sm" onclick="${client?'backFromOrderDetailsToClient()':'navBack()'}"><i class="ti ti-arrow-right"></i> رجوع</button></div>`;
-}
 function backFromOrderDetailsToClient(){
   const name=window._orderDetailsBackClient;
   window._orderDetailsBackClient=null;
@@ -5970,7 +6135,7 @@ function backFromOrderDetailsToClient(){
 }
 // Item Workspace's own back button — see itemworkBack(): must return to the
 // parent order's modal, not the generic page-history stack navBack() uses.
-function itemworkBackBtnHtml(){return`<div style="margin-bottom:16px;"><button class="btn btn-out btn-sm" onclick="itemworkBack()"><i class="ti ti-arrow-right"></i> رجوع</button></div>`;}
+function itemworkBackBtnHtml(){return'';} // the breadcrumb (updateSecNav) goes back now
 function refreshCurrentPage(){
   const p=_curPage;
   if(p==='add'||p==='request'||p==='quote')return;
@@ -8644,6 +8809,9 @@ function wfListFiltersBarHtml(f){
 function setWfListSearch(v){
   window._wfFilters=window._wfFilters||{};window._wfFilters.q=v;
   const q=v.trim().toLowerCase();
+  const wb=document.getElementById('wf-view-body');
+  wb.classList.toggle('wf-searching',!!q); // folded sections open while searching
+  if(!q&&!wb.querySelector('.wf-fold')){renderWfListView();const i=document.getElementById('wf-list-q');if(i)i.focus();return;}
   document.querySelectorAll('#wf-view-body tbody tr[data-search]').forEach(r=>{
     r.style.display=(!q||(r.getAttribute('data-search')||'').includes(q))?'':'none';
   });
@@ -9135,6 +9303,15 @@ function closeWfDayPanel(){
 // function directly (never nav()/a full page rebuild), so it can never
 // disturb scroll position or reload the page.
 window._wfCollapseState=window._wfCollapseState||{};
+const WF_FOLDABLE=['onhold','delivery'];
+const wfFoldKey=k=>'rawaee_wf_fold_'+k+'_'+((cu&&cu._uname)||'');
+function wfFolded(k){try{return localStorage.getItem(wfFoldKey(k))==='1';}catch(e){return!!window._wfCollapseState['fold-'+k];}}
+function toggleWfFold(k){
+  const c=!wfFolded(k);window._wfCollapseState['fold-'+k]=c;
+  try{localStorage.setItem(wfFoldKey(k),c?'1':'0');}catch(e){}
+  renderWfListView();
+  const b=document.querySelector('#wf-view-body .wf-sec-'+k);if(b)b.focus({preventScroll:true});
+}
 function toggleWfCollapse(id){window._wfCollapseState[id]=!window._wfCollapseState[id];}
 function renderWfListView(){
   const bodyEl=document.getElementById('wf-view-body');if(!bodyEl)return;
@@ -9239,8 +9416,17 @@ function renderWfListView(){
   // Unfiltered, all seven sections show (an empty one as a single line); a
   // filter hides the ones it leaves empty.
   const filtered=!!kpiMode||Object.values(f).some(Boolean);
-  const secTitle=(s,i)=>`<div class="status-section-title wf-sec-${s.key}"><span class="wf-sec-no">${i+1}</span>${s.label} <span class="status-section-count">${wfBuckets[s.key].length}</span></div>`;
-  const wfSectionsHtml=activeArr.length?WF_SECTIONS.map((s,i)=>wfBuckets[s.key].length?`<div class="status-section">
+  // متوقفة / التسليم fold and unfold; each employee's choice is remembered.
+  // While a search or filter is on they stay open, so no match is ever hidden.
+  const canFold=s=>WF_FOLDABLE.includes(s.key)&&!filtered&&wfBuckets[s.key].length>0;
+  const isFolded=s=>canFold(s)&&wfFolded(s.key);
+  const secTitle=(s,i)=>{
+    const inner=`<span class="wf-sec-no">${i+1}</span>${s.label} <span class="status-section-count">${wfBuckets[s.key].length}</span>`;
+    if(!canFold(s))return`<div class="status-section-title wf-sec-${s.key}">${inner}</div>`;
+    const c=wfFolded(s.key);
+    return`<button type="button" class="status-section-title wf-sec-${s.key} wf-fold" aria-expanded="${!c}" onclick="toggleWfFold('${s.key}')">${inner}<span class="wf-fold-act">${c?'فتح':'طي'} <i class="ti ti-chevron-${c?'down':'up'}"></i></span></button>`;
+  };
+  const wfSectionsHtml=activeArr.length?WF_SECTIONS.map((s,i)=>wfBuckets[s.key].length?`<div class="status-section${isFolded(s)?' wf-folded':''}">
       ${secTitle(s,i)}
       <div class="card"><div class="tbl-wrap"><table class="wf-dense-table">
         <thead>${theadHtml}</thead>
@@ -15195,7 +15381,40 @@ function buildOrderDetailsPage(){
     ${renderChatSection(key,o.currentDept==='done')}
   </div>`;
   el.innerHTML=`
-    ${orderDetailsBackBtnHtml()}
+    <div class="rw-od">
+    <div class="rw-od-top">
+      <div class="rw-od-title"><span class="rw-od-name">${esc(o.client)}</span>${o.cancelled?cancelledBadge(o):deptBadge(o.currentDept,o)}${o.priority==='عاجلة'?gpbadge(o.priority,o.currentDept):''}${o.orderKind==='maintenance'?'<span class="urgent-tag" style="font-size:9px;background:linear-gradient(135deg,#991B1B,#DC2626);"><i class="ti ti-tool"></i>صيانة</span>':''}${o.isQuickTask?'<span class="urgent-tag" style="font-size:9px;"><i class="ti ti-bolt"></i>مهمة سريعة</span>':''}${o.staffReassigned?`<span class="urgent-tag" style="font-size:9px;background:linear-gradient(135deg,#7C3AED,#6D28D9);" title="${esc('آخر سبب: '+(o.lastReassignReason||'—'))}"><i class="ti ti-user-cog"></i>تمت إعادة تكليف الموظف</span>`:''}${o.onHold?`<span class="urgent-tag" style="font-size:9px;background:linear-gradient(135deg,#D97706,#B45309);" title="${esc(o.onHoldReason?('السبب: '+o.onHoldReason):'')}"><i class="ti ti-clock-pause"></i>متوقف / بانتظار العميل</span>`:''}${o.reverted?`<span class="urgent-tag" style="font-size:9px;background:linear-gradient(135deg,#7C3AED,#6D28D9);" title="${esc(o.revertedAt?('بتاريخ: '+fmtDateTime(o.revertedAt)):'')}"><i class="ti ti-arrow-back-up"></i>طلب مرجع</span>`:''}${o.cancelled?`<span class="urgent-tag" style="font-size:9px;background:linear-gradient(135deg,#991B1B,#DC2626);" title="${esc(o.cancelReason?('السبب: '+o.cancelReason):'')}"><i class="ti ti-ban"></i>طلب ملغى</span>`:''}</div>
+      <div class="od-quick-actions">
+        <button class="od-qa-btn" title="طباعة" onclick="printOrderDetails()"><i class="ti ti-printer"></i> طباعة</button>
+        ${(canSeeWhatsappBtn()&&o.phone&&o.phone!=='—')?`<button class="od-qa-btn" title="واتساب" onclick="openWhatsapp('${encodeURIComponent(o.phone)}')"><i class="ti ti-brand-whatsapp"></i> واتساب</button>`:''}
+        ${canEditOrderComposition()?`<button class="od-qa-btn" title="تعديل الطلب" onclick="openOrderEditModal('${key}')"><i class="ti ti-edit"></i> تعديل</button>`:''}
+        ${msIsAdmin()?`<button class="od-qa-btn" title="طلب أخذ مقاس" onclick="openMeasureForm('${key}')"><i class="ti ti-ruler-2"></i> القياسات</button>`:''}
+        <div class="row-menu-wrap">
+          <button class="od-qa-btn" title="أكثر" onclick="toggleRowMenu('od-more-${key}')"><i class="ti ti-dots"></i></button>
+          <div class="row-menu" id="od-more-${key}" style="display:none;">
+            ${canEditOrderComposition()?`<button onclick="closeAllRowMenus();openOrderEditModal('${key}')"><i class="ti ti-settings"></i> تعديل الطلب</button>`:''}
+            ${canEditOrderComposition()?`<button onclick="closeAllRowMenus();duplicateOrder('${key}')"><i class="ti ti-copy"></i> تكرار الطلب</button>`:''}
+            ${msIsAdmin()?`<button onclick="closeAllRowMenus();openMeasureForm('${key}')"><i class="ti ti-ruler-2"></i> طلب أخذ مقاس</button>`:''}
+            <button onclick="closeAllRowMenus();openTimelineModal('${key}')"><i class="ti ti-clock"></i> مراحل الطلب بالتفصيل</button>
+            ${(canEditOrderComposition()||isMine)?(o.onHold?`<button onclick="closeAllRowMenus();resumeOrderFromHold('${key}')" style="color:#059669;"><i class="ti ti-player-play"></i> استئناف العمل</button>`:`<button onclick="closeAllRowMenus();openHoldOrderModal('${key}')" style="color:#B45309;"><i class="ti ti-clock-pause"></i> إيقاف مؤقت / بانتظار العميل</button>`):''}
+            ${_canRevert?`<button onclick="closeAllRowMenus();openReturnOrderModal('${key}')"><i class="ti ti-arrow-back-up"></i> إرجاع لمرحلة سابقة</button>`:''}
+            ${_canArchive?`<button onclick="closeAllRowMenus();archiveOrder('${key}')" style="color:#DC2626;"><i class="ti ti-archive"></i> إنهاء الطلب وأرشفته</button>`:''}
+            ${canEditOrderComposition()?(o.cancelled?`<button onclick="closeAllRowMenus();reopenCancelledOrder('${key}')" style="color:#059669;"><i class="ti ti-rotate"></i> إعادة فتح الطلب الملغى</button>`:(o.currentDept!=='done'?`<button onclick="closeAllRowMenus();openCancelOrderModal('${key}')" style="color:#DC2626;"><i class="ti ti-ban"></i> إلغاء الطلب</button>`:'')):''}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="rw-dark"><div class="rw-dark-h"><span>التقدم الإجمالي</span><b>${orderProgress(o)}%</b></div><div class="rw-segs">${orderSegsHtml(o)}</div></div>
+    <div class="rw-dark"><div class="rw-dark-h"><span>بيانات الطلب</span></div><div class="rw-data">
+      <div>الخدمة<strong>${esc(o.service||'—')}</strong></div>
+      <div>المسؤول<strong>${esc(currentPersonName(o))}</strong></div>
+      <div>أنشئ بواسطة<strong>${esc(o.createdBy||'—')}</strong></div>
+      <div>التسليم<strong>${deadlineDateTime(o)} ${deadlineBadge(o.deadline,o.currentDept,o.onHold,o.cancelled)}</strong></div>
+      ${o.priority!=='عاجلة'||o.currentDept==='done'?`<div>الأولوية<strong>${esc(o.priority||'عادية')}</strong></div>`:''}
+      ${(()=>{const proof=proofStatusForOrder(o);return proof?`<div>البروفة<strong><span class="proof-pill proof-${proof.key}"><i class="ti ${proof.icon}"></i> ${proof.label}</span></strong></div>`:'';})()}
+      ${o.lastItemUpdateAt?`<div>آخر تحديث<strong>${(o.lastItemUpdateAt||'').split('T')[0]||'—'}</strong></div>`:''}
+    </div></div>
+    </div>
     <div class="od-header">
       <div class="od-header-main">
         <div class="od-header-title"><i class="ti ti-file-text"></i> ${o.id||key} — ${esc(o.client)}${o.orderKind==='maintenance'?'<span class="urgent-tag" style="font-size:9px;background:linear-gradient(135deg,#991B1B,#DC2626);"><i class="ti ti-tool"></i>صيانة</span>':''}${o.isQuickTask?'<span class="urgent-tag" style="font-size:9px;"><i class="ti ti-bolt"></i>مهمة سريعة</span>':''}${o.staffReassigned?`<span class="urgent-tag" style="font-size:9px;background:linear-gradient(135deg,#7C3AED,#6D28D9);" title="${esc('آخر سبب: '+(o.lastReassignReason||'—'))}"><i class="ti ti-user-cog"></i>تمت إعادة تكليف الموظف</span>`:''}${o.onHold?`<span class="urgent-tag" style="font-size:9px;background:linear-gradient(135deg,#D97706,#B45309);" title="${esc(o.onHoldReason?('السبب: '+o.onHoldReason):'')}"><i class="ti ti-clock-pause"></i>متوقف / بانتظار العميل</span>`:''}${o.reverted?`<span class="urgent-tag" style="font-size:9px;background:linear-gradient(135deg,#7C3AED,#6D28D9);" title="${esc(o.revertedAt?('بتاريخ: '+fmtDateTime(o.revertedAt)):'')}"><i class="ti ti-arrow-back-up"></i>طلب مرجع</span>`:''}${o.cancelled?`<span class="urgent-tag" style="font-size:9px;background:linear-gradient(135deg,#991B1B,#DC2626);" title="${esc(o.cancelReason?('السبب: '+o.cancelReason):'')}"><i class="ti ti-ban"></i>طلب ملغى</span>`:''}</div>
@@ -15210,25 +15429,6 @@ function buildOrderDetailsPage(){
           ${o.lastItemUpdateAt?`<span>آخر تحديث: <strong>${(o.lastItemUpdateAt||'').split('T')[0]||'—'}</strong></span>`:''}
         </div>
         <div class="od-header-progress"><span style="font-size:10.5px;color:rgba(255,255,255,.85);">التقدم الإجمالي</span><div class="od-header-progress-track"><div class="od-header-progress-fill" style="width:${orderProgress(o)}%;"></div></div><strong style="font-size:11px;color:#fff;">${orderProgress(o)}%</strong></div>
-      </div>
-      <div class="od-quick-actions">
-        <button class="od-qa-btn" title="طباعة" onclick="printOrderDetails()"><i class="ti ti-printer"></i></button>
-        ${(canSeeWhatsappBtn()&&o.phone&&o.phone!=='—')?`<button class="od-qa-btn" title="واتساب" onclick="openWhatsapp('${encodeURIComponent(o.phone)}')"><i class="ti ti-brand-whatsapp"></i></button>`:''}
-        ${canEditOrderComposition()?`<button class="od-qa-btn" title="تعديل الطلب" onclick="openOrderEditModal('${key}')"><i class="ti ti-edit"></i></button>`:''}
-        ${msIsAdmin()?`<button class="od-qa-btn" title="طلب أخذ مقاس" onclick="openMeasureForm('${key}')"><i class="ti ti-ruler-2"></i></button>`:''}
-        <div class="row-menu-wrap">
-          <button class="od-qa-btn" title="أكثر" onclick="toggleRowMenu('od-more-${key}')"><i class="ti ti-dots"></i></button>
-          <div class="row-menu" id="od-more-${key}" style="display:none;">
-            ${canEditOrderComposition()?`<button onclick="closeAllRowMenus();openOrderEditModal('${key}')"><i class="ti ti-settings"></i> تعديل الطلب</button>`:''}
-            ${canEditOrderComposition()?`<button onclick="closeAllRowMenus();duplicateOrder('${key}')"><i class="ti ti-copy"></i> تكرار الطلب</button>`:''}
-            ${msIsAdmin()?`<button onclick="closeAllRowMenus();openMeasureForm('${key}')"><i class="ti ti-ruler-2"></i> طلب أخذ مقاس</button>`:''}
-            <button onclick="closeAllRowMenus();openTimelineModal('${key}')"><i class="ti ti-clock"></i> مراحل الطلب بالتفصيل</button>
-            ${(canEditOrderComposition()||isMine)?(o.onHold?`<button onclick="closeAllRowMenus();resumeOrderFromHold('${key}')" style="color:#059669;"><i class="ti ti-player-play"></i> استئناف العمل</button>`:`<button onclick="closeAllRowMenus();openHoldOrderModal('${key}')" style="color:#B45309;"><i class="ti ti-clock-pause"></i> إيقاف مؤقت / بانتظار العميل</button>`):''}
-            ${_canRevert?`<button onclick="closeAllRowMenus();openReturnOrderModal('${key}')"><i class="ti ti-arrow-back-up"></i> إرجاع لمرحلة سابقة</button>`:''}
-            ${_canArchive?`<button onclick="closeAllRowMenus();archiveOrder('${key}')" style="color:#DC2626;"><i class="ti ti-archive"></i> إنهاء الطلب وأرشفته</button>`:''}
-            ${canEditOrderComposition()?(o.cancelled?`<button onclick="closeAllRowMenus();reopenCancelledOrder('${key}')" style="color:#059669;"><i class="ti ti-rotate"></i> إعادة فتح الطلب الملغى</button>`:(o.currentDept!=='done'?`<button onclick="closeAllRowMenus();openCancelOrderModal('${key}')" style="color:#DC2626;"><i class="ti ti-ban"></i> إلغاء الطلب</button>`:'')):''}
-          </div>
-        </div>
       </div>
     </div>
     ${fromQuoteHtml}
