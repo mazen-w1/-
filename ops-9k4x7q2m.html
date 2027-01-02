@@ -1032,6 +1032,12 @@ input[type="password"]{direction:rtl;text-align:right;padding-left:40px;padding-
   @page{size:A4;margin:6mm;}
 }
 #print-area{display:none;}
+.page-print :is(.btn,.qbtn,.tab-bar,.wf-vm,.wf-list-filterbar,.controls-row,.q-bar,.aow-nav,.row-menu,.row-menu-wrap,.wf-fold-act,.home-quick){display:none!important;}
+@media print{.page-print :is(.tile-waves,.pd>svg,.wp-step>svg,.arrow){display:none!important;}.page-print table{table-layout:auto!important;width:100%!important;min-width:0!important;}.page-print :is(th,td){width:auto!important;padding:6px 5px!important;}.page-print .tile,.page-print .hc{display:block;width:100%;padding:8px;margin:4px 0;background:none;border:1px solid #ddd;text-align:right;font:700 13px Cairo,sans-serif;}#print-area :is(.tbl-wrap,.card,.wf-kanban-list,.od-timeline-list){overflow:visible!important;max-height:none!important;}#print-area thead{display:table-header-group;}#print-area tr{break-inside:avoid;}}
+#download-link-bar{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:99999;max-width:92vw;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:12px 16px;border-radius:14px;background:#fff;color:#1A0F0A;border:2px solid #D4AF37;box-shadow:0 14px 40px rgba(0,0,0,.45);font:700 15px Cairo,sans-serif;}
+#download-link-bar span{max-width:60vw;overflow-wrap:anywhere;}
+#download-link-bar a{min-height:44px;padding:0 16px;display:inline-flex;align-items:center;gap:8px;border-radius:10px;background:#D4AF37;color:#2A070D;text-decoration:none;font-weight:800;}
+#download-link-bar button{width:44px;height:44px;border:0;background:none;color:#1A0F0A;font-size:24px;cursor:pointer;}
 /* Applied only while html2canvas captures the quote for PDF export — forces the
    capture root to a fully opaque white background and strips any shadow/backdrop/
    blend effects that could otherwise leave transparent pixels (which JPEG export
@@ -3216,18 +3222,48 @@ function isTextLikeFile(name){return TEXT_LIKE_EXTS.has(fileExt(name));}
 // forces a save instead of an inline navigation. Falls back to the plain
 // link behavior if the fetch itself fails (offline, an untrusted host with
 // no CORS headers, etc.) so the click never just silently does nothing.
+function saveBlobAs(blob,filename){
+  const blobUrl=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=blobUrl;a.download=filename||'file';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(blobUrl),60000);
+}
+// Drive never answers a plain fetch() from this page (no CORS), and the old
+// fallback — window.open() after that failed await — is blocked as a popup by
+// Safari and often by Chrome, so a PDF simply did nothing. The Drive API does
+// allow it with the same staff token the uploads already use.
+const DRIVE_BLOB_MAX_BYTES=300*1024*1024;
+async function downloadDriveFile(id,filename){
+  toast('⏳ جاري تحميل الملف...');
+  try{
+    const token=await getGoogleAccessToken();
+    const res=await fetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media&supportsAllDrives=true`,{headers:{Authorization:'Bearer '+token}});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    if(Number(res.headers.get('content-length')||0)>DRIVE_BLOB_MAX_BYTES){try{res.body.cancel();}catch(e){}throw new Error('too large for memory');}
+    saveBlobAs(await res.blob(),filename);
+    toast('✓ تم تحميل الملف');
+  }catch(e){
+    console.warn('Drive download via API failed, using the direct link',e);
+    showDownloadLink(`https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`,filename);
+  }
+}
+// Last resort: a real link for the person to press — never a popup.
+function showDownloadLink(url,filename){
+  let b=document.getElementById('download-link-bar');
+  if(!b){b=document.createElement('div');b.id='download-link-bar';document.body.appendChild(b);}
+  b.innerHTML=`<span>${esc(filename||'الملف')}</span><a href="${esc(safeUrl(url))}" target="_blank" rel="noopener noreferrer" onclick="this.parentNode.remove()"><i class="ti ti-download"></i> اضغط هنا للتحميل</a><button type="button" aria-label="إغلاق" onclick="this.parentNode.remove()">×</button>`;
+}
 async function forceDownloadFile(url,filename){
+  const driveId=gdriveFileId(url);
+  if(driveId)return downloadDriveFile(driveId,filename);
   try{
     const res=await fetch(url);
     if(!res.ok)throw new Error('HTTP '+res.status);
-    const blob=await res.blob();
-    const blobUrl=URL.createObjectURL(blob);
-    const a=document.createElement('a');
-    a.href=blobUrl;a.download=filename||'file';
-    document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(blobUrl),4000);
+    saveBlobAs(await res.blob(),filename);
   }catch(e){
-    window.open(url,'_blank','noopener,noreferrer');
+    console.warn('download failed, using a direct link',e);
+    showDownloadLink(url,filename);
   }
 }
 // Images/PDFs default to a full browser-page preview in a NEW TAB, taking
@@ -9616,6 +9652,49 @@ function toggleWfMultiMode(){
 // what produces images landing on the wrong page or getting split across a page
 // boundary. A short safety timeout per image means one broken/slow image can never
 // hang the whole export.
+// One way to print for the whole app. The sheet stays in #print-area after the
+// dialog opens: it used to be emptied half a second later, and a browser that
+// does not pause the page while printing (Safari, phones) printed a blank page.
+async function printSheet(title){
+  const el=document.getElementById('print-area');
+  try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]);}catch(e){}
+  await waitForPrintImages(el);
+  await new Promise(r=>setTimeout(r,250)); // the QR code is drawn shortly after the sheet
+  const orig=document.title;let over=false;
+  const done=()=>{if(over)return;over=true;window.removeEventListener('afterprint',done);window._appPrinting=false;document.title=orig;};
+  window.addEventListener('afterprint',done);setTimeout(done,60000);
+  if(title)document.title=title;
+  window._appPrinting=true;
+  window.print();
+}
+// Copies what is on screen into #print-area (values typed in fields included).
+function copyToPrintArea(src,pageMode){
+  const dest=document.getElementById('print-area');if(!src||!dest)return;
+  const copy=src.cloneNode(true);
+  const a=src.querySelectorAll('input,select,textarea,canvas'),b=copy.querySelectorAll('input,select,textarea,canvas');
+  a.forEach((el,i)=>{const c=b[i];
+    if(el.tagName==='CANVAS'){try{const im=new Image();im.src=el.toDataURL();im.width=el.width;c.replaceWith(im);}catch(e){}}
+    else if(el.tagName==='TEXTAREA')c.textContent=el.value;
+    else if(el.tagName==='SELECT')[...c.options].forEach((o,k)=>o.toggleAttribute('selected',k===el.selectedIndex));
+    else if(el.type==='checkbox'||el.type==='radio')c.toggleAttribute('checked',el.checked);
+    else if(el.type!=='file'&&el.type!=='password')c.setAttribute('value',el.value);
+  });
+  copy.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+  const w=document.createElement('div');w.style.cssText='padding:24px;direction:rtl;';w.className=pageMode?'page-print':'';
+  w.append(...copy.childNodes);dest.replaceChildren(w);
+}
+// Cmd/Ctrl+P and the browser's own Print menu: everything but #print-area is
+// hidden on paper, so without this they always gave a blank page.
+window.addEventListener('beforeprint',()=>{
+  if(window._appPrinting||!cu)return;
+  const dest=document.getElementById('print-area');
+  if(document.querySelector('#quote-preview-modal.open,#invoice-preview-modal.open')&&dest.innerHTML.trim())return; // that exact sheet
+  try{
+    if(_curPage==='quote'){const d=getQuoteData();if(d&&d.client&&d.lines.length){renderA4Quote(d);return;}}
+    if(_curPage==='orderdetails'){copyToPrintArea(document.getElementById('orderdetails-content'));return;}
+  }catch(e){console.warn('print: falling back to the page itself',e);}
+  copyToPrintArea(document.querySelector('.page.active'),true);
+});
 function waitForPrintImages(root){
   const imgs=root?[...root.querySelectorAll('img')]:[];
   if(!imgs.length)return Promise.resolve();
@@ -9636,9 +9715,17 @@ function waitForPrintImages(root){
 // (downloadOrderInvoicePDF), so this pipeline — every quirk of which was
 // hard-won (see the inline comments below) — only has to be gotten right
 // once instead of drifting between two near-duplicate copies.
+function _loadScript(src){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e);});}
+// The two PDF libraries come from a CDN; if it was blocked or slow at page
+// load, fetch them again (then from a second CDN) instead of giving up.
+async function ensurePdfLibs(){
+  const need=[[()=>typeof html2canvas!=='undefined','html2canvas/1.4.1/html2canvas.min.js','html2canvas@1.4.1/dist/html2canvas.min.js'],[()=>!!window.jspdf,'jspdf/2.5.1/jspdf.umd.min.js','jspdf@2.5.1/dist/jspdf.umd.min.js']];
+  for(const[has,a,b]of need)for(const src of['https://cdnjs.cloudflare.com/ajax/libs/'+a,'https://cdn.jsdelivr.net/npm/'+b]){if(has())break;try{await _loadScript(src);}catch(e){}}
+  return need.every(n=>n[0]());
+}
 async function _exportA4PdfFromPrintArea(data,key,filename){
-  if(typeof html2canvas==='undefined'||!window.jspdf){toast('الأدوات اللازمة للتنزيل لم تُحمّل بعد، حاول مجدداً بعد ثوانٍ');return;}
   showSaving('جاري تجهيز ملف PDF...');
+  if(!(await ensurePdfLibs())){hideSaving();toast('⚠️ تعذر تحميل أدوات PDF، تحقق من الإنترنت وحاول مجدداً');return;}
   const el=document.getElementById('print-area');
   try{
     renderA4Quote(data,key||'');
@@ -9817,11 +9904,8 @@ async function previewOrderInvoicePDF(key){
 }
 function printInvoiceFromPreview(){
   const p=window._invoicePreview;if(!p)return;
-  const origTitle=document.title;
-  document.title=p.filename.replace(/\.pdf$/i,'');
   renderA4Quote(p.data,p.key);
-  window.print();
-  setTimeout(()=>document.title=origTitle,2000);
+  printSheet(p.filename.replace(/\.pdf$/i,''));
 }
 async function downloadInvoiceFromPreview(){
   const p=window._invoicePreview;if(!p)return;
@@ -12897,20 +12981,15 @@ async function saveAndPreviewQuote(){
   if(!data.client){toast('يرجى تحديد العميل');return;}
   if(!data.lines.length){toast('يرجى إضافة بند واحد على الأقل');return;}
   // Set document title to client name so browser saves PDF with client name
-  const origTitle=document.title;
-  document.title='عرض_سعر_'+data.client+'_'+data.ref;
   renderA4Quote(data);
-  await waitForPrintImages(document.getElementById('print-area'));
-  window.print();
+  await printSheet('عرض_سعر_'+data.client+'_'+data.ref);
   clearQuoteDraft();
-  setTimeout(()=>document.title=origTitle,2000);
 }
 async function previewSavedQuote(key){
   const q=standaloneQuotes[key]||await fbGet(`standalone_quotes/${key}`).catch(()=>null);
   if(!q)return;
   renderA4Quote(q,key);
-  await waitForPrintImages(document.getElementById('print-area'));
-  window.print();
+  await printSheet('عرض_سعر_'+(q.client||'')+'_'+(q.ref||''));
 }
 function renderA4Quote(data,key=''){
   // Plain Western digits, always exactly 2 decimals, no thousands separator.
@@ -13495,7 +13574,12 @@ function openFilePreviewLightbox(url,nameEncoded,isPdf){
   // single overlay div, so switching between previews still never touches/
   // reloads the main page DOM.
   const isVideo=!isPdf&&isVideoFileUrl(name,url);
-  const previewHtml=isPdf?`<iframe src="${gdrivePreviewUrl(url)}" title="${esc(name)}"></iframe>`
+  let openUrl=url;
+  if(isPdf&&/^data:/i.test(url)){
+    try{const[h,d]=url.split(','),bin=atob(d),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+      openUrl=URL.createObjectURL(new Blob([u8],{type:'application/pdf'}));}catch(e){}
+  }
+  const previewHtml=isPdf?`<iframe src="${esc(gdrivePreviewUrl(openUrl))}" title="${esc(name)}"></iframe>`
     :isVideo?`<video src="${url}" controls autoplay playsinline style="max-width:100%;max-height:80vh;border-radius:10px;background:#000;"></video>`
     :`<img src="${url}" alt="${esc(name)}"/>`;
   // forceDownloadFile() (fetch-as-blob) instead of a plain [download] href —
@@ -13508,7 +13592,7 @@ function openFilePreviewLightbox(url,nameEncoded,isPdf){
   // variant specifically, so that fallback still triggers a real download
   // instead of landing on Drive's viewer page.
   const downloadUrl=gdriveDownloadUrl(url);
-  ov.innerHTML=`<button type="button" class="chat-lightbox-close" onclick="closeChatImageLightbox()">×</button><div class="chat-lightbox-card">${previewHtml}</div><a href="${downloadUrl}" download="${esc(name)}" class="chat-lightbox-download" onclick="event.preventDefault();event.stopPropagation();forceDownloadFile(this.href,this.getAttribute('download'));"><i class="ti ti-download"></i> تنزيل</a>`;
+  ov.innerHTML=`<button type="button" class="chat-lightbox-close" onclick="closeChatImageLightbox()">×</button><div class="chat-lightbox-card">${previewHtml}</div><a href="${downloadUrl}" download="${esc(name)}" class="chat-lightbox-download" onclick="event.preventDefault();event.stopPropagation();forceDownloadFile(this.href,this.getAttribute('download'));"><i class="ti ti-download"></i> تنزيل</a>${isPdf?`<a href="${esc(safeUrl(openUrl))}" target="_blank" rel="noopener noreferrer" class="chat-lightbox-download" onclick="event.stopPropagation();"><i class="ti ti-external-link"></i> فتح في صفحة جديدة</a>`:''}`;
   ov.classList.add('open');
   document.addEventListener('keydown',_chatLightboxEscHandler);
 }
@@ -14998,12 +15082,10 @@ function omJumpToDeptTools(){
 // second, separate print-layout template that could drift out of sync with
 // the on-screen one.
 function printOrderDetails(){
-  const src=document.getElementById('orderdetails-content');
-  const dest=document.getElementById('print-area');
-  if(!src||!dest)return;
-  dest.innerHTML=`<div style="padding:24px;direction:rtl;">${src.innerHTML}</div>`;
-  window.print();
-  setTimeout(()=>{dest.innerHTML='';},500);
+  const src=document.getElementById('orderdetails-content');if(!src)return;
+  const o=orders[window._orderDetailsKey]||{};
+  copyToPrintArea(src);
+  printSheet('طلب_'+(o.id||'')+'_'+(o.client||''));
 }
 // ============================================================
 // DAILY EXECUTIVE REPORT — admin/receiver dashboard button. Reuses the same
@@ -15091,11 +15173,8 @@ function buildDailyReportPrintHtml(){
 }
 function printDailyExecutiveReport(){
   const dest=document.getElementById('print-area');if(!dest)return;
-  const origTitle=document.title;
-  document.title='التقرير_اليومي_'+new Date().toISOString().slice(0,10);
   dest.innerHTML=buildDailyReportPrintHtml();
-  window.print();
-  setTimeout(()=>{dest.innerHTML='';document.title=origTitle;},500);
+  printSheet('التقرير_اليومي_'+new Date().toISOString().slice(0,10));
 }
 // Navigates to the dedicated full-page order view instead of opening a
 // modal — window._orderDetailsKey is read by buildOrderDetailsPage() below,
